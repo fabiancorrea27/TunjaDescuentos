@@ -1,0 +1,56 @@
+{
+  "restaurants": [
+    {
+      "id": "papas-burguer",
+      "name": "Papas Burguer",
+      "account": "papasburguertunja",
+      "category": "hamburguesas",
+      "zone": null,
+      "followers": null
+    },
+    {
+      "id": "papa-paay",
+      "name": "Papá Pa'ay",
+      "account": "papapaaytunja",
+      "category": "parrilla",
+      "zone": null,
+      "followers": null
+    }
+  ],
+  "offers": [
+    {
+      "id": "DW99McJjokR-0",
+      "restaurantId": "papas-burguer",
+      "title": "Combo con chicharrón de 300 g",
+      "description": "Carnes, chicharrón de 300 g con limón, guacamole, papitas a la francesa y Coca-Cola.",
+      "conditions": "La publicación no anuncia precio ni fecha de cierre. Confirma disponibilidad en el local.",
+      "type": "combo",
+      "value": "Combo completo",
+      "validFrom": "2026-10-20",
+      "validTo": "2026-11-09",
+      "publishedAt": "2026-04-10",
+      "shortcode": "DW99McJjokR",
+      "url": "https://www.instagram.com/p/DW99McJjokR/",
+      "confidence": 0.6,
+      "source": "instagram",
+      "moderation": "approved"
+    },
+    {
+      "id": "DbMD3a-Bh_J-0",
+      "restaurantId": "papa-paay",
+      "title": "La Veterana en XXL, para diez personas",
+      "description": "La pizza de la casa en presentación XXL, pensada para compartir entre diez.",
+      "conditions": "La publicación no anuncia precio ni fecha de cierre. Confirma disponibilidad en el local.",
+      "type": "combo",
+      "value": "Veterana XXL para 10",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-15",
+      "publishedAt": "2026-07-24",
+      "shortcode": "DbMD3a-Bh_J",
+      "url": "https://www.instagram.com/p/DbMD3a-Bh_J/",
+      "confidence": 0.55,
+      "source": "instagram",
+      "moderation": "approved"
+    }
+  ]
+}
