@@ -4,18 +4,22 @@ AGENTS.md
 
 # Private docs
 PROPUESTA.md
+docs/spec.md
+docs/adr/
 
 # Environment
 .env
 .env.*
 !.env.example
+*.pem
 
 # Node / Next
 node_modules/
 .next/
 out/
-dist/
 build/
+dist/
+.vercel/
 *.tsbuildinfo
 next-env.d.ts
 
