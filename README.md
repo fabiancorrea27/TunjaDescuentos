@@ -1,0 +1,32 @@
+# Ofertas Tunja
+
+A public directory of the food deals that restaurants in Tunja, Colombia, post every day on Instagram — collected in one place, organized by what is still valid today.
+
+## The problem
+
+A deal in Tunja lives for a few hours in an Instagram story, or gets buried under the next three posts. Nobody who is deciding where to eat scrolls through twenty restaurant accounts to find out what is on offer tonight, and the restaurant loses reach exactly when it matters.
+
+## What it does
+
+- Lists the offers that are valid today, ordered by how close they are to expiring.
+- Filters by category (burgers, fast food, coffee, etc.) and by zone of the city.
+- Gives each restaurant a page with its active offers and how to reach it.
+- Links every offer to the original post, so the source is one click away.
+- Expires offers on its own: a two-for-one that ended on Sunday stops showing on Monday.
+- Accepts offers submitted by restaurants through a public form, which go through moderation before publishing.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, React 19) |
+| Language | TypeScript, strict |
+| Styling | Tailwind CSS 4, shadcn/ui |
+| Database | PostgreSQL on Neon |
+| ORM | Prisma 7 |
+| Auth | Better Auth (single admin) |
+| Hosting | Vercel |
+
+## Attribution
+
+Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
