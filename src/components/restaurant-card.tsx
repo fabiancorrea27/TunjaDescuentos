@@ -1,0 +1,33 @@
+import type { RestaurantSummary } from "@/lib/offers/types";
+
+export function RestaurantCard({
+  restaurant,
+}: {
+  restaurant: RestaurantSummary;
+}) {
+  const offersText =
+    restaurant.activeOffers === 0
+      ? "Sin ofertas vigentes"
+      : `${restaurant.activeOffers} ${
+          restaurant.activeOffers === 1 ? "oferta vigente" : "ofertas vigentes"
+        }`;
+
+  return (
+    <article className="border-line rounded-xl border bg-white p-5">
+      <p className="text-muted text-xs tracking-wide uppercase">
+        {restaurant.category}
+        {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+      </p>
+      <h2 className="mt-1 text-lg font-semibold">{restaurant.name}</h2>
+      <p className="text-muted mt-2 text-sm">{offersText}</p>
+      <a
+        className="mt-4 inline-block text-sm underline underline-offset-4"
+        href={`https://www.instagram.com/${restaurant.account}/`}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        @{restaurant.account}
+      </a>
+    </article>
+  );
+}

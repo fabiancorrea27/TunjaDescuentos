@@ -37,3 +37,7 @@ export type OfferWithRestaurant = Offer & {
   restaurant: Restaurant;
   status: OfferStatus;
 };
+
+export type RestaurantSummary = Restaurant & {
+  activeOffers: number;
+};
