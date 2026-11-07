@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { RestaurantSummary } from "@/lib/offers/types";
 
 export function RestaurantCard({
@@ -18,7 +20,14 @@ export function RestaurantCard({
         {restaurant.category}
         {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
       </p>
-      <h2 className="mt-1 text-lg font-semibold">{restaurant.name}</h2>
+      <h2 className="mt-1 text-lg font-semibold">
+        <Link
+          className="hover:underline hover:underline-offset-4"
+          href={`/restaurantes/${restaurant.id}`}
+        >
+          {restaurant.name}
+        </Link>
+      </h2>
       <p className="text-muted mt-2 text-sm">{offersText}</p>
       <a
         className="mt-4 inline-block text-sm underline underline-offset-4"

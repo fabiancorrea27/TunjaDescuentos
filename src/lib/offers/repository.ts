@@ -152,3 +152,19 @@ export function getRestaurants(
     .filter((restaurant) => matchesRestaurant(restaurant, filters))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
+
+export function getRestaurantBySlug(
+  slug: string,
+  today: Date,
+): RestaurantSummary | undefined {
+  return getRestaurants(today).find((restaurant) => restaurant.id === slug);
+}
+
+export function getOffersByRestaurant(
+  restaurantId: string,
+  today: Date,
+): OfferWithRestaurant[] {
+  return getActiveOffers(today).filter(
+    (offer) => offer.restaurantId === restaurantId,
+  );
+}
