@@ -4,7 +4,7 @@ export type OfferSource = "instagram" | "form";
 
 export type ModerationState = "pending" | "approved" | "rejected";
 
-export type OfferStatus = "active" | "expiring" | "expired";
+export type OfferStatus = "scheduled" | "active" | "expiring" | "expired";
 
 export type Restaurant = {
   id: string;

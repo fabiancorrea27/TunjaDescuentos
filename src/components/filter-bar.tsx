@@ -13,16 +13,22 @@ type FilterBarProps = {
 };
 
 export function FilterBar({ basePath, filters, options }: FilterBarProps) {
+  if (options.categories.length === 0 && options.zones.length === 0) {
+    return null;
+  }
+
   return (
     <div className="border-line mt-6 flex flex-col gap-3 border-b pb-5 text-sm">
-      <FilterGroup
-        basePath={basePath}
-        filters={filters}
-        label="Categoría"
-        param="categoria"
-        selected={filters.category}
-        values={options.categories}
-      />
+      {options.categories.length > 0 ? (
+        <FilterGroup
+          basePath={basePath}
+          filters={filters}
+          label="Categoría"
+          param="categoria"
+          selected={filters.category}
+          values={options.categories}
+        />
+      ) : null}
       {options.zones.length > 0 ? (
         <FilterGroup
           basePath={basePath}

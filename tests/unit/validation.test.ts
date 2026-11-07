@@ -21,7 +21,7 @@ describe("getOfferStatus", () => {
     expect(getOfferStatus("2026-11-01", "2026-11-05", today)).toBe("expired");
   });
 
-  it("is expired before it starts, so it stays out of the listing", () => {
-    expect(getOfferStatus("2026-11-10", "2026-11-20", today)).toBe("expired");
+  it("is scheduled before it starts, so it waits for its day", () => {
+    expect(getOfferStatus("2026-11-10", "2026-11-20", today)).toBe("scheduled");
   });
 });
