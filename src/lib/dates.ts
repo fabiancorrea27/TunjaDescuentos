@@ -20,6 +20,10 @@ export function formatDay(value: string): string {
   return dayFormatter.format(toUtcDate(value));
 }
 
+export function formatLongDay(value: string): string {
+  return longFormatter.format(toUtcDate(value));
+}
+
 export function formatLongDate(date: Date): string {
   return longFormatter.format(date);
 }

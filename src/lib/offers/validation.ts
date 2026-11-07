@@ -38,6 +38,7 @@ export const catalogSchema = z.object({
 
 const DAY_MS = 86_400_000;
 const EXPIRING_DAYS = 7;
+export const WEEK_WINDOW_DAYS = 7;
 
 function toUtcDay(value: string): number {
   const [year, month, day] = value.split("-").map(Number);
@@ -55,12 +56,26 @@ export function getOfferStatus(
 ): OfferStatus {
   const current = currentUtcDay(today);
 
-  if (current < toUtcDay(validFrom) || current > toUtcDay(validTo)) {
+  if (current < toUtcDay(validFrom)) {
+    return "scheduled";
+  }
+
+  if (current > toUtcDay(validTo)) {
     return "expired";
   }
 
   const daysLeft = Math.floor((toUtcDay(validTo) - current) / DAY_MS);
   return daysLeft <= EXPIRING_DAYS ? "expiring" : "active";
+}
+
+export function startsWithinDays(
+  validFrom: string,
+  today: Date,
+  days: number,
+): boolean {
+  const start = toUtcDay(validFrom);
+  const current = currentUtcDay(today);
+  return start >= current && start <= current + days * DAY_MS;
 }
 
 export type OfferFilters = {

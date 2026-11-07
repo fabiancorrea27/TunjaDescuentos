@@ -1,14 +1,36 @@
 import catalogJson from "@/data/offers.json";
 
-import type { OfferWithRestaurant, Restaurant } from "./types";
+import type { Offer, OfferWithRestaurant, Restaurant } from "./types";
 import type { FilterOptions, OfferFilters } from "./validation";
-import { catalogSchema, getOfferStatus } from "./validation";
+import {
+  WEEK_WINDOW_DAYS,
+  catalogSchema,
+  getOfferStatus,
+  startsWithinDays,
+} from "./validation";
 
 const catalog = catalogSchema.parse(catalogJson);
 
 const restaurants = new Map<string, Restaurant>(
   catalog.restaurants.map((restaurant) => [restaurant.id, restaurant]),
 );
+
+function resolveOffers(today: Date): OfferWithRestaurant[] {
+  return catalog.offers
+    .filter((offer) => offer.moderation === "approved")
+    .flatMap((offer) => {
+      const restaurant = restaurants.get(offer.restaurantId);
+      if (!restaurant) return [];
+
+      return [
+        {
+          ...offer,
+          restaurant,
+          status: getOfferStatus(offer.validFrom, offer.validTo, today),
+        },
+      ];
+    });
+}
 
 function matchesFilters(
   offer: OfferWithRestaurant,
@@ -28,23 +50,38 @@ function matchesFilters(
   return true;
 }
 
+function isUsable(offer: OfferWithRestaurant): boolean {
+  return offer.status === "active" || offer.status === "expiring";
+}
+
 export function getActiveOffers(
   today: Date,
   filters: OfferFilters = {},
 ): OfferWithRestaurant[] {
-  return catalog.offers
-    .filter((offer) => offer.moderation === "approved")
-    .flatMap((offer) => {
-      const restaurant = restaurants.get(offer.restaurantId);
-      if (!restaurant) return [];
-
-      const status = getOfferStatus(offer.validFrom, offer.validTo, today);
-      if (status === "expired") return [];
-
-      return [{ ...offer, restaurant, status }];
-    })
+  return resolveOffers(today)
+    .filter(isUsable)
     .filter((offer) => matchesFilters(offer, filters))
     .sort((a, b) => a.validTo.localeCompare(b.validTo));
+}
+
+function byStartThenTitle(a: Offer, b: Offer): number {
+  return (
+    a.validFrom.localeCompare(b.validFrom) ||
+    a.title.localeCompare(b.title, "es")
+  );
+}
+
+export function getUpcomingOffers(
+  today: Date,
+  filters: OfferFilters = {},
+): OfferWithRestaurant[] {
+  return resolveOffers(today)
+    .filter((offer) => offer.status !== "expired")
+    .filter((offer) =>
+      startsWithinDays(offer.validFrom, today, WEEK_WINDOW_DAYS),
+    )
+    .filter((offer) => matchesFilters(offer, filters))
+    .sort(byStartThenTitle);
 }
 
 function sortedUnique(values: string[]): string[] {

@@ -2,12 +2,15 @@ import { formatDay } from "@/lib/dates";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 
 const statusLabel = {
+  scheduled: "Por empezar",
   active: "Vigente",
   expiring: "Por vencer",
   expired: "Vencida",
 } as const;
 
 export function OfferCard({ offer }: { offer: OfferWithRestaurant }) {
+  const isUpcoming = offer.status === "scheduled";
+
   return (
     <article className="border-line rounded-xl border bg-white p-5">
       <p className="text-muted text-xs tracking-wide uppercase">
@@ -17,8 +20,14 @@ export function OfferCard({ offer }: { offer: OfferWithRestaurant }) {
       <p className="text-muted mt-2 text-sm">{offer.description}</p>
       <p className="text-muted mt-3 text-sm">{offer.conditions}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-accent font-medium">
-          {statusLabel[offer.status]} hasta el {formatDay(offer.validTo)}
+        <span
+          className={
+            isUpcoming ? "text-muted font-medium" : "text-accent font-medium"
+          }
+        >
+          {isUpcoming
+            ? `${statusLabel.scheduled} el ${formatDay(offer.validFrom)}`
+            : `${statusLabel[offer.status]} hasta el ${formatDay(offer.validTo)}`}
         </span>
         <a
           className="underline underline-offset-4"
