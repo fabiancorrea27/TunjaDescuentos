@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+
+import { OfferCard } from "@/components/offer-card";
+import {
+  getOffersByRestaurant,
+  getRestaurantBySlug,
+} from "@/lib/offers/repository";
+
+export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const restaurant = getRestaurantBySlug(slug, new Date());
+
+  if (restaurant === undefined) {
+    return { title: "Restaurante no encontrado" };
+  }
+
+  const place =
+    restaurant.zone === null
+      ? "Tunja"
+      : `${restaurant.zone}, Tunja`;
+
+  return {
+    title: `${restaurant.name} · Ofertas Tunja`,
+    description: `Ofertas vigentes de ${restaurant.name}, ${restaurant.category} en ${place}.`,
+  };
+}
+
+export default async function RestaurantPage({
+  params,
+}: PageProps<"/restaurantes/[slug]">) {
+  await connection();
+
+  const { slug } = await params;
+  const today = new Date();
+  const restaurant = getRestaurantBySlug(slug, today);
+
+  if (restaurant === undefined) {
+    notFound();
+  }
+
+  const offers = getOffersByRestaurant(restaurant.id, today);
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-5 py-12">
+      <Link className="text-muted text-sm hover:text-ink" href="/restaurantes">
+        Volver a restaurantes
+      </Link>
+
+      <header className="border-line mt-6 border-b pb-6">
+        <p className="text-muted text-xs tracking-[0.12em] uppercase">
+          {restaurant.category}
+          {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+        </p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+          {restaurant.name}
+        </h1>
+        <p className="text-muted mt-2 text-sm">
+          {offers.length === 0
+            ? "Sin publicaciones recientes"
+            : `${offers.length} ${
+                offers.length === 1 ? "oferta vigente" : "ofertas vigentes"
+              }`}
+        </p>
+        <a
+          className="mt-3 inline-block text-sm underline underline-offset-4"
+          href={`https://www.instagram.com/${restaurant.account}/`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          @{restaurant.account}
+        </a>
+      </header>
+
+      <section
+        aria-label={`Ofertas de ${restaurant.name}`}
+        className="mt-6 flex flex-col gap-4"
+      >
+        {offers.length === 0 ? (
+          <p className="text-muted text-sm">
+            Este restaurante no tiene ofertas vigentes ahora. Sus publicaciones
+            se revisan todos los días.
+          </p>
+        ) : (
+          offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)
+        )}
+      </section>
+    </main>
+  );
+}
