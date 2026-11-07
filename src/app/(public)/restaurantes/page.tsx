@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -11,6 +12,13 @@ import {
 import { parseOfferFilters } from "@/lib/offers/validation";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Restaurantes",
+  description:
+    "Directorio de restaurantes de Tunja con ofertas vigentes, por categoría y zona.",
+  alternates: { canonical: "/restaurantes" },
+};
 
 export default async function RestaurantsPage({
   searchParams,

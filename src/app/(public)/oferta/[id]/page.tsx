@@ -35,6 +35,12 @@ export async function generateMetadata({
   return {
     title: `${offer.title} · ${offer.restaurant.name}`,
     description: offer.description,
+    alternates: { canonical: `/oferta/${offer.id}` },
+    openGraph: {
+      type: "article",
+      title: offer.title,
+      description: offer.description,
+    },
   };
 }
 
