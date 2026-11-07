@@ -5,7 +5,7 @@
       "name": "Papas Burguer",
       "account": "papasburguertunja",
       "category": "hamburguesas",
-      "zone": null,
+      "zone": "UPTC",
       "followers": null
     },
     {
@@ -13,7 +13,7 @@
       "name": "Papá Pa'ay",
       "account": "papapaaytunja",
       "category": "parrilla",
-      "zone": null,
+      "zone": "Las Quintas",
       "followers": null
     }
   ],
