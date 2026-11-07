@@ -1,6 +1,11 @@
 import catalogJson from "@/data/offers.json";
 
-import type { Offer, OfferWithRestaurant, Restaurant } from "./types";
+import type {
+  Offer,
+  OfferWithRestaurant,
+  Restaurant,
+  RestaurantSummary,
+} from "./types";
 import type { FilterOptions, OfferFilters } from "./validation";
 import {
   WEEK_WINDOW_DAYS,
@@ -32,22 +37,29 @@ function resolveOffers(today: Date): OfferWithRestaurant[] {
     });
 }
 
-function matchesFilters(
-  offer: OfferWithRestaurant,
+function matchesRestaurant(
+  restaurant: Restaurant,
   filters: OfferFilters,
 ): boolean {
   if (
     filters.category !== undefined &&
-    offer.restaurant.category !== filters.category
+    restaurant.category !== filters.category
   ) {
     return false;
   }
 
-  if (filters.zone !== undefined && offer.restaurant.zone !== filters.zone) {
+  if (filters.zone !== undefined && restaurant.zone !== filters.zone) {
     return false;
   }
 
   return true;
+}
+
+function matchesFilters(
+  offer: OfferWithRestaurant,
+  filters: OfferFilters,
+): boolean {
+  return matchesRestaurant(offer.restaurant, filters);
 }
 
 function isUsable(offer: OfferWithRestaurant): boolean {
@@ -108,4 +120,35 @@ export function getFilterOptions(
       ),
     ),
   };
+}
+
+export function getRestaurantFilterOptions(
+  restaurants: Restaurant[],
+): FilterOptions {
+  return {
+    categories: sortedUnique(restaurants.map((item) => item.category)),
+    zones: sortedUnique(
+      restaurants.flatMap((item) =>
+        item.zone === null ? [] : [item.zone],
+      ),
+    ),
+  };
+}
+
+export function getRestaurants(
+  today: Date,
+  filters: OfferFilters = {},
+): RestaurantSummary[] {
+  const counts = new Map<string, number>();
+  for (const offer of getActiveOffers(today)) {
+    counts.set(offer.restaurantId, (counts.get(offer.restaurantId) ?? 0) + 1);
+  }
+
+  return catalog.restaurants
+    .map((restaurant) => ({
+      ...restaurant,
+      activeOffers: counts.get(restaurant.id) ?? 0,
+    }))
+    .filter((restaurant) => matchesRestaurant(restaurant, filters))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
