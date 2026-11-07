@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { FilterBar } from "@/components/filter-bar";
+import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import { formatLongDate, formatLongDay } from "@/lib/dates";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { parseOfferFilters } from "@/lib/offers/validation";
+import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
 
@@ -61,6 +63,17 @@ export default async function WeekPage({
         </h1>
         <p className="text-muted mt-2 text-sm">{summary}</p>
       </header>
+
+      {offers.length > 0 ? (
+        <JsonLd
+          data={buildItemListJsonLd(
+            offers.map((offer) => ({
+              name: offer.title,
+              path: `/oferta/${offer.id}`,
+            })),
+          )}
+        />
+      ) : null}
 
       <FilterBar basePath="/semana" filters={filters} options={options} />
 

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
 import { getOfferById } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
+import { buildOfferJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
 
@@ -116,6 +118,8 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
           Ver la publicación original en Instagram
         </a>
       </article>
+
+      <JsonLd data={buildOfferJsonLd(offer)} />
     </main>
   );
 }

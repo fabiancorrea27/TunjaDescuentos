@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import {
   getOffersByRestaurant,
   getRestaurantBySlug,
 } from "@/lib/offers/repository";
+import { buildRestaurantJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
 
@@ -78,6 +80,8 @@ export default async function RestaurantPage({
           @{restaurant.account}
         </a>
       </header>
+
+      <JsonLd data={buildRestaurantJsonLd(restaurant)} />
 
       <section
         aria-label={`Ofertas de ${restaurant.name}`}
