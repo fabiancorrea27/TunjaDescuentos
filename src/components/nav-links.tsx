@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [{ href: "/", label: "Hoy" }] as const;
+
+export function NavLinks() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Secciones del sitio">
+      <ul className="flex items-center gap-4 text-sm">
+        {links.map((link) => {
+          const isCurrent =
+            link.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(link.href);
+
+          return (
+            <li key={link.href}>
+              <Link
+                aria-current={isCurrent ? "page" : undefined}
+                className={
+                  isCurrent
+                    ? "text-ink font-medium underline underline-offset-4"
+                    : "text-muted hover:text-ink"
+                }
+                href={link.href}
+              >
+                {link.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
