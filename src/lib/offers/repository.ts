@@ -71,6 +71,13 @@ function byStartThenTitle(a: Offer, b: Offer): number {
   );
 }
 
+export function getOfferById(
+  id: string,
+  today: Date,
+): OfferWithRestaurant | undefined {
+  return resolveOffers(today).find((offer) => offer.id === id);
+}
+
 export function getUpcomingOffers(
   today: Date,
   filters: OfferFilters = {},

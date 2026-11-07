@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatDay } from "@/lib/dates";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 
@@ -16,7 +18,14 @@ export function OfferCard({ offer }: { offer: OfferWithRestaurant }) {
       <p className="text-muted text-xs tracking-wide uppercase">
         {offer.restaurant.name}
       </p>
-      <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
+      <h2 className="mt-1 text-lg font-semibold">
+        <Link
+          className="hover:underline hover:underline-offset-4"
+          href={`/oferta/${offer.id}`}
+        >
+          {offer.title}
+        </Link>
+      </h2>
       <p className="text-muted mt-2 text-sm">{offer.description}</p>
       <p className="text-muted mt-3 text-sm">{offer.conditions}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
