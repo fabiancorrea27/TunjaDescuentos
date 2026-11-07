@@ -27,8 +27,9 @@ export async function generateMetadata({
       : `${restaurant.zone}, Tunja`;
 
   return {
-    title: `${restaurant.name} · Ofertas Tunja`,
+    title: restaurant.name,
     description: `Ofertas vigentes de ${restaurant.name}, ${restaurant.category} en ${place}.`,
+    alternates: { canonical: `/restaurantes/${restaurant.id}` },
   };
 }
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -8,6 +9,10 @@ import { getActiveOffers, getFilterOptions } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   await connection();

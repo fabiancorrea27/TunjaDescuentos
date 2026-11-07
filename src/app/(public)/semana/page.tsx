@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
@@ -12,6 +13,13 @@ import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { parseOfferFilters } from "@/lib/offers/validation";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Próximos siete días",
+  description:
+    "Ofertas de restaurantes de Tunja que empiezan en los próximos siete días.",
+  alternates: { canonical: "/semana" },
+};
 
 export default async function WeekPage({
   searchParams,

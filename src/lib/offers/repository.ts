@@ -90,6 +90,10 @@ export function getOfferById(
   return resolveOffers(today).find((offer) => offer.id === id);
 }
 
+export function getAllOffers(today: Date): OfferWithRestaurant[] {
+  return resolveOffers(today).filter((offer) => offer.status !== "expired");
+}
+
 export function getUpcomingOffers(
   today: Date,
   filters: OfferFilters = {},

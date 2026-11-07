@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
+
+const defaultTitle = `${siteName} — ofertas de restaurantes en Tunja`;
+
 export const metadata: Metadata = {
-  title: "Ofertas Tunja",
-  description: "Ofertas de restaurantes de Tunja, actualizadas desde Instagram.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: defaultTitle,
+    template: `%s · ${siteName}`,
+  },
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    siteName,
+    title: defaultTitle,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
