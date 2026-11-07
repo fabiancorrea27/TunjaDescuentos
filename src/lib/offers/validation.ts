@@ -62,3 +62,45 @@ export function getOfferStatus(
   const daysLeft = Math.floor((toUtcDay(validTo) - current) / DAY_MS);
   return daysLeft <= EXPIRING_DAYS ? "expiring" : "active";
 }
+
+export type OfferFilters = {
+  category?: string;
+  zone?: string;
+};
+
+export type FilterOptions = {
+  categories: string[];
+  zones: string[];
+};
+
+const filterValueSchema = z.string().trim().min(1);
+
+function firstValue(value: string | string[] | undefined): unknown {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function parseKnownValue(
+  value: unknown,
+  known: readonly string[],
+): string | undefined {
+  const parsed = filterValueSchema.safeParse(value);
+  return parsed.success && known.includes(parsed.data)
+    ? parsed.data
+    : undefined;
+}
+
+export function parseOfferFilters(
+  params: Record<string, string | string[] | undefined>,
+  options: FilterOptions,
+): OfferFilters {
+  const category = parseKnownValue(
+    firstValue(params.categoria),
+    options.categories,
+  );
+  const zone = parseKnownValue(firstValue(params.zona), options.zones);
+
+  return {
+    ...(category === undefined ? {} : { category }),
+    ...(zone === undefined ? {} : { zone }),
+  };
+}
