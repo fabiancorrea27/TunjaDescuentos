@@ -6,7 +6,8 @@ import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import { formatLongDate } from "@/lib/dates";
-import { getActiveOffers, getFilterOptions } from "@/lib/offers/repository";
+import { getFilterOptions } from "@/lib/offers/query";
+import { offerReader } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 
@@ -21,10 +22,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const params = await searchParams;
   const today = new Date();
-  const allOffers = getActiveOffers(today);
+  const allOffers = await offerReader.getActiveOffers(today);
   const options = getFilterOptions(allOffers);
   const filters = parseOfferFilters(params, options);
-  const offers = getActiveOffers(today, filters);
+  const offers = await offerReader.getActiveOffers(today, filters);
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const summary =

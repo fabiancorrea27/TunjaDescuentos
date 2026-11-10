@@ -41,3 +41,8 @@ export type OfferWithRestaurant = Offer & {
 export type RestaurantSummary = Restaurant & {
   activeOffers: number;
 };
+
+export type Catalog = {
+  restaurants: Restaurant[];
+  offers: Offer[];
+};

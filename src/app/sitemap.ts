@@ -1,19 +1,21 @@
 import type { MetadataRoute } from "next";
 
-import { getAllOffers, getRestaurants } from "@/lib/offers/repository";
+import { offerReader } from "@/lib/offers/repository";
 import { siteUrl } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const today = new Date();
 
   const paths = [
     "/",
     "/semana",
     "/restaurantes",
-    ...getRestaurants(today).map(
+    ...(await offerReader.getRestaurants(today)).map(
       (restaurant) => `/restaurantes/${restaurant.id}`,
     ),
-    ...getAllOffers(today).map((offer) => `/oferta/${offer.id}`),
+    ...(await offerReader.getAllOffers(today)).map(
+      (offer) => `/oferta/${offer.id}`,
+    ),
   ];
 
   return paths.map((path) => ({

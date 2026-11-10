@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { getActiveOffers, getFilterOptions } from "@/lib/offers/repository";
+import { fixtureCatalog } from "@/lib/offers/fixture";
+import { InMemoryOfferRepository } from "@/lib/offers/in-memory-repository";
+import { getFilterOptions } from "@/lib/offers/query";
+import type { OfferWithRestaurant } from "@/lib/offers/types";
 import type { FilterOptions } from "@/lib/offers/validation";
 import { parseOfferFilters } from "@/lib/offers/validation";
 
 const today = new Date("2026-11-06T12:00:00Z");
+
+let offerReader: InMemoryOfferRepository;
+
+beforeEach(() => {
+  offerReader = new InMemoryOfferRepository(fixtureCatalog);
+});
 
 const options: FilterOptions = {
   categories: ["hamburguesas", "parrilla"],
@@ -40,8 +49,8 @@ describe("parseOfferFilters", () => {
 });
 
 describe("getActiveOffers", () => {
-  it("returns only the offers running today", () => {
-    const offers = getActiveOffers(today);
+  it("returns only the offers running today", async () => {
+    const offers = await offerReader.getActiveOffers(today);
 
     expect(offers.length).toBeGreaterThan(1);
     expect(
@@ -51,41 +60,49 @@ describe("getActiveOffers", () => {
     ).toBe(true);
   });
 
-  it("filters by category", () => {
-    const offers = getActiveOffers(today, { category: "parrilla" });
+  it("filters by category", async () => {
+    const offers = await offerReader.getActiveOffers(today, {
+      category: "parrilla",
+    });
 
-    expect(offers.every((offer) => offer.restaurant.category === "parrilla")).toBe(
-      true,
-    );
+    expect(
+      offers.every((offer) => offer.restaurant.category === "parrilla"),
+    ).toBe(true);
     expect(offers.map((offer) => offer.id)).toEqual([
       "DbMD3a-Bh_J-0",
       "CORRALFam-0",
     ]);
   });
 
-  it("filters by zone", () => {
-    const offers = getActiveOffers(today, { zone: "UPTC" });
+  it("filters by zone", async () => {
+    const offers = await offerReader.getActiveOffers(today, { zone: "UPTC" });
 
     expect(offers.every((offer) => offer.restaurant.zone === "UPTC")).toBe(true);
     expect(offers.map((offer) => offer.id)).toEqual(["DW99McJjokR-0"]);
   });
 
-  it("returns nothing when both filters point at different restaurants", () => {
+  it("returns nothing when both filters point at different restaurants", async () => {
     expect(
-      getActiveOffers(today, { category: "parrilla", zone: "UPTC" }),
+      await offerReader.getActiveOffers(today, {
+        category: "parrilla",
+        zone: "UPTC",
+      }),
     ).toHaveLength(0);
   });
 
-  it("sorts by the end of the validity window", () => {
-    const endsAt = getActiveOffers(today).map((offer) => offer.validTo);
+  it("sorts by the end of the validity window", async () => {
+    const endsAt = (await offerReader.getActiveOffers(today)).map(
+      (offer) => offer.validTo,
+    );
 
     expect(endsAt).toEqual([...endsAt].sort());
   });
 });
 
 describe("getFilterOptions", () => {
-  it("lists the categories and zones present, without duplicates and sorted", () => {
-    const offers = getActiveOffers(today);
+  it("lists the categories and zones present, without duplicates and sorted", async () => {
+    const offers: OfferWithRestaurant[] =
+      await offerReader.getActiveOffers(today);
     const categories = sortedUnique(
       offers.map((offer) => offer.restaurant.category),
     );

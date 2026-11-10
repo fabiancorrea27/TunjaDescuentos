@@ -6,10 +6,8 @@ import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { RestaurantCard } from "@/components/restaurant-card";
 import { formatLongDate } from "@/lib/dates";
-import {
-  getRestaurantFilterOptions,
-  getRestaurants,
-} from "@/lib/offers/repository";
+import { getRestaurantFilterOptions } from "@/lib/offers/query";
+import { offerReader } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 
@@ -29,10 +27,10 @@ export default async function RestaurantsPage({
 
   const params = await searchParams;
   const today = new Date();
-  const allRestaurants = getRestaurants(today);
+  const allRestaurants = await offerReader.getRestaurants(today);
   const options = getRestaurantFilterOptions(allRestaurants);
   const filters = parseOfferFilters(params, options);
-  const restaurants = getRestaurants(today, filters);
+  const restaurants = await offerReader.getRestaurants(today, filters);
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const summary =

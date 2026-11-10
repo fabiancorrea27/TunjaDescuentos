@@ -5,7 +5,7 @@ import { connection } from "next/server";
 
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
-import { getOfferById } from "@/lib/offers/repository";
+import { offerReader } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { buildOfferJsonLd } from "@/lib/seo/structured-data";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/oferta/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const offer = getOfferById(id, new Date());
+  const offer = await offerReader.getOfferById(id, new Date());
 
   if (offer === undefined) {
     return { title: "Oferta no encontrada" };
@@ -50,7 +50,7 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
   await connection();
 
   const { id } = await params;
-  const offer = getOfferById(id, new Date());
+  const offer = await offerReader.getOfferById(id, new Date());
 
   if (offer === undefined) {
     notFound();
