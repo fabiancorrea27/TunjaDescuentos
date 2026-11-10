@@ -5,10 +5,7 @@ import { connection } from "next/server";
 
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
-import {
-  getOffersByRestaurant,
-  getRestaurantBySlug,
-} from "@/lib/offers/repository";
+import { offerReader } from "@/lib/offers/repository";
 import { buildRestaurantJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
@@ -17,7 +14,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const restaurant = getRestaurantBySlug(slug, new Date());
+  const restaurant = await offerReader.getRestaurantBySlug(slug, new Date());
 
   if (restaurant === undefined) {
     return { title: "Restaurante no encontrado" };
@@ -42,13 +39,13 @@ export default async function RestaurantPage({
 
   const { slug } = await params;
   const today = new Date();
-  const restaurant = getRestaurantBySlug(slug, today);
+  const restaurant = await offerReader.getRestaurantBySlug(slug, today);
 
   if (restaurant === undefined) {
     notFound();
   }
 
-  const offers = getOffersByRestaurant(restaurant.id, today);
+  const offers = await offerReader.getOffersByRestaurant(restaurant.id, today);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-12">

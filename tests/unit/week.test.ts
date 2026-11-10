@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { getUpcomingOffers } from "@/lib/offers/repository";
+import { fixtureCatalog } from "@/lib/offers/fixture";
+import { InMemoryOfferRepository } from "@/lib/offers/in-memory-repository";
 import { WEEK_WINDOW_DAYS, startsWithinDays } from "@/lib/offers/validation";
 
 const today = new Date("2026-11-06T12:00:00Z");
+const offerReader = new InMemoryOfferRepository(fixtureCatalog);
 
 describe("startsWithinDays", () => {
   it("takes an offer that starts today", () => {
@@ -24,8 +26,8 @@ describe("startsWithinDays", () => {
 });
 
 describe("getUpcomingOffers", () => {
-  it("leaves out the offers already running today", () => {
-    const upcoming = getUpcomingOffers(today);
+  it("leaves out the offers already running today", async () => {
+    const upcoming = await offerReader.getUpcomingOffers(today);
 
     expect(upcoming.map((offer) => offer.id)).toEqual(["VERDEBowls-0"]);
     expect(upcoming.every((offer) => offer.validFrom >= "2026-11-06")).toBe(
@@ -33,8 +35,10 @@ describe("getUpcomingOffers", () => {
     );
   });
 
-  it("leaves out an offer that starts after the window", () => {
-    const ids = getUpcomingOffers(today).map((offer) => offer.id);
+  it("leaves out an offer that starts after the window", async () => {
+    const ids = (await offerReader.getUpcomingOffers(today)).map(
+      (offer) => offer.id,
+    );
 
     expect(ids).not.toContain("TAQUERIA3-0");
   });

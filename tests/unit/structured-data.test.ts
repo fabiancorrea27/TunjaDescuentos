@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { getActiveOffers, getOfferById } from "@/lib/offers/repository";
+import { fixtureCatalog } from "@/lib/offers/fixture";
+import { InMemoryOfferRepository } from "@/lib/offers/in-memory-repository";
 import {
   buildItemListJsonLd,
   buildOfferJsonLd,
@@ -10,10 +11,11 @@ import {
 import { siteUrl } from "@/lib/site";
 
 const today = new Date("2026-11-06T12:00:00Z");
+const offerReader = new InMemoryOfferRepository(fixtureCatalog);
 
 describe("buildOfferJsonLd", () => {
-  it("describes the offer with its validity window and seller", () => {
-    const offer = getOfferById("DW99McJjokR-0", today);
+  it("describes the offer with its validity window and seller", async () => {
+    const offer = await offerReader.getOfferById("DW99McJjokR-0", today);
     if (offer === undefined) throw new Error("fixture offer missing");
 
     const jsonLd = buildOfferJsonLd(offer);
@@ -59,8 +61,8 @@ describe("buildRestaurantJsonLd", () => {
 });
 
 describe("buildItemListJsonLd", () => {
-  it("numbers the entries from one", () => {
-    const offers = getActiveOffers(today);
+  it("numbers the entries from one", async () => {
+    const offers = await offerReader.getActiveOffers(today);
     const jsonLd = buildItemListJsonLd(
       offers.map((offer) => ({
         name: offer.title,
