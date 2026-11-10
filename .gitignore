@@ -28,6 +28,9 @@ coverage/
 playwright-report/
 test-results/
 
+# Prisma generated client
+src/generated/
+
 # Prisma / local SQLite
 *.db
 *.db-journal
