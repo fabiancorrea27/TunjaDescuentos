@@ -11,6 +11,10 @@ const options: FilterOptions = {
   zones: ["Las Quintas", "UPTC"],
 };
 
+function sortedUnique(values: string[]): string[] {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b, "es"));
+}
+
 describe("parseOfferFilters", () => {
   it("keeps the values that exist in the catalog", () => {
     expect(
@@ -36,24 +40,34 @@ describe("parseOfferFilters", () => {
 });
 
 describe("getActiveOffers", () => {
-  it("returns every active offer without filters", () => {
-    expect(getActiveOffers(today)).toHaveLength(2);
+  it("returns only the offers running today", () => {
+    const offers = getActiveOffers(today);
+
+    expect(offers.length).toBeGreaterThan(1);
+    expect(
+      offers.every(
+        (offer) => offer.status === "active" || offer.status === "expiring",
+      ),
+    ).toBe(true);
   });
 
   it("filters by category", () => {
-    const ids = getActiveOffers(today, { category: "parrilla" }).map(
-      (offer) => offer.id,
-    );
+    const offers = getActiveOffers(today, { category: "parrilla" });
 
-    expect(ids).toEqual(["DbMD3a-Bh_J-0"]);
+    expect(offers.every((offer) => offer.restaurant.category === "parrilla")).toBe(
+      true,
+    );
+    expect(offers.map((offer) => offer.id)).toEqual([
+      "DbMD3a-Bh_J-0",
+      "CORRALFam-0",
+    ]);
   });
 
   it("filters by zone", () => {
-    const ids = getActiveOffers(today, { zone: "UPTC" }).map(
-      (offer) => offer.id,
-    );
+    const offers = getActiveOffers(today, { zone: "UPTC" });
 
-    expect(ids).toEqual(["DW99McJjokR-0"]);
+    expect(offers.every((offer) => offer.restaurant.zone === "UPTC")).toBe(true);
+    expect(offers.map((offer) => offer.id)).toEqual(["DW99McJjokR-0"]);
   });
 
   it("returns nothing when both filters point at different restaurants", () => {
@@ -61,13 +75,28 @@ describe("getActiveOffers", () => {
       getActiveOffers(today, { category: "parrilla", zone: "UPTC" }),
     ).toHaveLength(0);
   });
+
+  it("sorts by the end of the validity window", () => {
+    const endsAt = getActiveOffers(today).map((offer) => offer.validTo);
+
+    expect(endsAt).toEqual([...endsAt].sort());
+  });
 });
 
 describe("getFilterOptions", () => {
-  it("lists the categories and zones present, sorted", () => {
-    expect(getFilterOptions(getActiveOffers(today))).toEqual({
-      categories: ["hamburguesas", "parrilla"],
-      zones: ["Las Quintas", "UPTC"],
-    });
+  it("lists the categories and zones present, without duplicates and sorted", () => {
+    const offers = getActiveOffers(today);
+    const categories = sortedUnique(
+      offers.map((offer) => offer.restaurant.category),
+    );
+    const zones = sortedUnique(
+      offers.flatMap((offer) =>
+        offer.restaurant.zone === null ? [] : [offer.restaurant.zone],
+      ),
+    );
+
+    expect(getFilterOptions(offers)).toEqual({ categories, zones });
+    expect(categories).toContain("cafetería");
+    expect(zones).toContain("Centro");
   });
 });

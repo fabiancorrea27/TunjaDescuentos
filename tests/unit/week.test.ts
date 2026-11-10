@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getActiveOffers, getUpcomingOffers } from "@/lib/offers/repository";
+import { getUpcomingOffers } from "@/lib/offers/repository";
 import { WEEK_WINDOW_DAYS, startsWithinDays } from "@/lib/offers/validation";
 
 const today = new Date("2026-11-06T12:00:00Z");
@@ -25,7 +25,17 @@ describe("startsWithinDays", () => {
 
 describe("getUpcomingOffers", () => {
   it("leaves out the offers already running today", () => {
-    expect(getActiveOffers(today)).toHaveLength(2);
-    expect(getUpcomingOffers(today)).toHaveLength(0);
+    const upcoming = getUpcomingOffers(today);
+
+    expect(upcoming.map((offer) => offer.id)).toEqual(["VERDEBowls-0"]);
+    expect(upcoming.every((offer) => offer.validFrom >= "2026-11-06")).toBe(
+      true,
+    );
+  });
+
+  it("leaves out an offer that starts after the window", () => {
+    const ids = getUpcomingOffers(today).map((offer) => offer.id);
+
+    expect(ids).not.toContain("TAQUERIA3-0");
   });
 });

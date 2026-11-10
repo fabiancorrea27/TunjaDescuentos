@@ -7,6 +7,7 @@ import {
   buildRestaurantJsonLd,
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
+import { siteUrl } from "@/lib/site";
 
 const today = new Date("2026-11-06T12:00:00Z");
 
@@ -18,9 +19,9 @@ describe("buildOfferJsonLd", () => {
     const jsonLd = buildOfferJsonLd(offer);
 
     expect(jsonLd["@type"]).toBe("Offer");
-    expect(jsonLd.validFrom).toBe("2026-10-20");
-    expect(jsonLd.validThrough).toBe("2026-11-09");
-    expect(jsonLd.url).toBe("http://localhost:3000/oferta/DW99McJjokR-0");
+    expect(jsonLd.validFrom).toBe(offer.validFrom);
+    expect(jsonLd.validThrough).toBe(offer.validTo);
+    expect(jsonLd.url).toBe(`${siteUrl}/oferta/${offer.id}`);
     expect(jsonLd.seller).toMatchObject({ "@type": "Restaurant" });
   });
 });
@@ -37,7 +38,9 @@ describe("buildRestaurantJsonLd", () => {
     });
 
     expect(jsonLd["@type"]).toBe("Restaurant");
-    expect(jsonLd.sameAs).toEqual(["https://www.instagram.com/papasburguertunja/"]);
+    expect(jsonLd.sameAs).toEqual([
+      "https://www.instagram.com/papasburguertunja/",
+    ]);
     expect(jsonLd.areaServed).toBe("UPTC");
   });
 
@@ -67,8 +70,10 @@ describe("buildItemListJsonLd", () => {
 
     const elements = jsonLd.itemListElement as Array<Record<string, unknown>>;
 
-    expect(elements.map((element) => element.position)).toEqual([1, 2]);
-    expect(elements[0]?.url).toBe("http://localhost:3000/oferta/DW99McJjokR-0");
+    expect(elements.map((element) => element.position)).toEqual(
+      offers.map((_, index) => index + 1),
+    );
+    expect(elements[0]?.url).toBe(`${siteUrl}/oferta/${offers[0]?.id}`);
   });
 });
 
