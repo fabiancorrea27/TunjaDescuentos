@@ -10,5 +10,8 @@ export default defineConfig({
   },
   datasource: {
     url: process.env.DATABASE_URL ?? "",
+    // Replay target for `migrate diff` and `migrate dev`: the throwaway
+    // container on 5434, never the database the app is using.
+    shadowDatabaseUrl: process.env.DATABASE_URL_TEST,
   },
 });

@@ -27,6 +27,25 @@ A deal in Tunja lives for a few hours in an Instagram story, or gets buried unde
 | Auth | Better Auth (single admin) |
 | Hosting | Vercel |
 
+## Migrations
+
+Migrations live in `prisma/migrations` and are applied with `prisma migrate deploy`. They are never generated against a database somebody is using.
+
+Before a migration reaches the main database, rehearse it on a Neon branch:
+
+```powershell
+$env:DATABASE_URL = "postgresql://<user>:<password>@<branch-host>.neon.tech/ofertas?sslmode=require"
+npm run db:migrate
+```
+
+Then confirm the migrations still describe `prisma/schema.prisma`. `db:drift` replays them into the throwaway container on port 5434 (`npm run db:test:up`, `DATABASE_URL_TEST`) and exits 2 when a change in the schema has no migration behind it:
+
+```powershell
+npm run db:drift
+```
+
+Only when both steps are clean, point `DATABASE_URL` at the main branch and run `npm run db:migrate` again.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
