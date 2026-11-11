@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ErrorScreen } from "@/components/error-screen";
 import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { RestaurantCard } from "@/components/restaurant-card";
 import { formatLongDate } from "@/lib/dates";
 import { getRestaurantFilterOptions } from "@/lib/offers/query";
+import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
@@ -27,10 +29,21 @@ export default async function RestaurantsPage({
 
   const params = await searchParams;
   const today = new Date();
-  const allRestaurants = await offerReader.getRestaurants(today);
+  const allRestaurants = await readOrUnavailable(() =>
+    offerReader.getRestaurants(today),
+  );
+  if (allRestaurants === null) {
+    return <ErrorScreen />;
+  }
+
   const options = getRestaurantFilterOptions(allRestaurants);
   const filters = parseOfferFilters(params, options);
-  const restaurants = await offerReader.getRestaurants(today, filters);
+  const restaurants = await readOrUnavailable(() =>
+    offerReader.getRestaurants(today, filters),
+  );
+  if (restaurants === null) {
+    return <ErrorScreen />;
+  }
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const summary =

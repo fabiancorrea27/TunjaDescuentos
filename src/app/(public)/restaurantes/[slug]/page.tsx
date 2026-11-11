@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { ErrorScreen } from "@/components/error-screen";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
+import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { buildRestaurantJsonLd } from "@/lib/seo/structured-data";
 
@@ -14,7 +16,13 @@ export async function generateMetadata({
   params,
 }: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const restaurant = await offerReader.getRestaurantBySlug(slug, new Date());
+  const restaurant = await readOrUnavailable(() =>
+    offerReader.getRestaurantBySlug(slug, new Date()),
+  );
+
+  if (restaurant === null) {
+    return {};
+  }
 
   if (restaurant === undefined) {
     return { title: "Restaurante no encontrado" };
@@ -39,13 +47,24 @@ export default async function RestaurantPage({
 
   const { slug } = await params;
   const today = new Date();
-  const restaurant = await offerReader.getRestaurantBySlug(slug, today);
+  const restaurant = await readOrUnavailable(() =>
+    offerReader.getRestaurantBySlug(slug, today),
+  );
+
+  if (restaurant === null) {
+    return <ErrorScreen />;
+  }
 
   if (restaurant === undefined) {
     notFound();
   }
 
-  const offers = await offerReader.getOffersByRestaurant(restaurant.id, today);
+  const offers = await readOrUnavailable(() =>
+    offerReader.getOffersByRestaurant(restaurant.id, today),
+  );
+  if (offers === null) {
+    return <ErrorScreen />;
+  }
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-12">

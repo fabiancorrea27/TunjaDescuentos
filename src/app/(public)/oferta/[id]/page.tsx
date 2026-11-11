@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { ErrorScreen } from "@/components/error-screen";
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
+import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { buildOfferJsonLd } from "@/lib/seo/structured-data";
@@ -28,7 +30,13 @@ export async function generateMetadata({
   params,
 }: PageProps<"/oferta/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const offer = await offerReader.getOfferById(id, new Date());
+  const offer = await readOrUnavailable(() =>
+    offerReader.getOfferById(id, new Date()),
+  );
+
+  if (offer === null) {
+    return {};
+  }
 
   if (offer === undefined) {
     return { title: "Oferta no encontrada" };
@@ -50,7 +58,13 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
   await connection();
 
   const { id } = await params;
-  const offer = await offerReader.getOfferById(id, new Date());
+  const offer = await readOrUnavailable(() =>
+    offerReader.getOfferById(id, new Date()),
+  );
+
+  if (offer === null) {
+    return <ErrorScreen />;
+  }
 
   if (offer === undefined) {
     notFound();
