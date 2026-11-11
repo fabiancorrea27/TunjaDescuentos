@@ -14,11 +14,14 @@
     "db:down": "docker compose down",
     "db:test:up": "docker compose up -d db-test",
     "db:migrate": "prisma migrate deploy",
+    "db:admin": "tsx prisma/seed-admin.ts",
     "db:drift": "prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.20",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.20",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
