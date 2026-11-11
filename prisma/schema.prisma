@@ -1,0 +1,70 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+enum OfferType {
+  discount
+  two_for_one
+  combo
+  freebie
+}
+
+enum OfferSource {
+  instagram
+  form
+}
+
+enum ModerationState {
+  pending
+  approved
+  rejected
+}
+
+model Restaurant {
+  id        String  @id
+  name      String
+  account   String  @unique
+  category  String
+  zone      String?
+  followers Int?
+
+  offers Offer[]
+
+  @@index([category])
+  @@index([zone])
+}
+
+model Offer {
+  id           String     @id
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  title       String
+  description String
+  conditions  String
+  type        OfferType
+  value       String
+
+  validFrom   DateTime @db.Date
+  validTo     DateTime @db.Date
+  publishedAt DateTime @db.Date
+
+  shortcode  String @unique
+  url        String
+  confidence Float
+
+  source     OfferSource
+  moderation ModerationState @default(pending)
+
+  reviewedBy String?
+  reviewedAt DateTime?
+
+  @@index([restaurantId])
+  @@index([validTo])
+  @@index([moderation])
+}
