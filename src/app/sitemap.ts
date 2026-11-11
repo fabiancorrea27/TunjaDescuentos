@@ -21,9 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ];
 
+  // No lastmod: the schema keeps no updated timestamp, so any date here is a
+  // guess, and a date that changes on every request teaches crawlers to ignore it.
   return paths.map((path) => ({
     url: `${siteUrl}${path}`,
-    lastModified: today,
     changeFrequency: "daily",
     priority: path === "/" ? 1 : 0.6,
   }));
