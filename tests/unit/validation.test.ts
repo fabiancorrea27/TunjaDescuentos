@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { getOfferStatus } from "../../src/lib/offers/validation";
+import { daysLeft, getOfferStatus } from "../../src/lib/offers/validation";
 
 const today = new Date("2026-11-06T12:00:00Z");
+
+describe("daysLeft", () => {
+  it("counts whole days until the last valid day", () => {
+    expect(daysLeft("2026-11-09", today)).toBe(3);
+  });
+
+  it("is zero on the last valid day", () => {
+    expect(daysLeft("2026-11-06", today)).toBe(0);
+  });
+
+  it("is negative once the offer ended", () => {
+    expect(daysLeft("2026-11-05", today)).toBe(-1);
+  });
+});
 
 describe("getOfferStatus", () => {
   it("is active more than a week before it ends", () => {

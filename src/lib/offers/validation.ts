@@ -49,6 +49,10 @@ function currentUtcDay(today: Date): number {
   return Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 }
 
+export function daysLeft(validTo: string, today: Date): number {
+  return Math.floor((toUtcDay(validTo) - currentUtcDay(today)) / DAY_MS);
+}
+
 export function getOfferStatus(
   validFrom: string,
   validTo: string,
@@ -64,8 +68,7 @@ export function getOfferStatus(
     return "expired";
   }
 
-  const daysLeft = Math.floor((toUtcDay(validTo) - current) / DAY_MS);
-  return daysLeft <= EXPIRING_DAYS ? "expiring" : "active";
+  return daysLeft(validTo, today) <= EXPIRING_DAYS ? "expiring" : "active";
 }
 
 export function startsWithinDays(

@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #fbf8f3;
-  --color-ink: #1f1a15;
-  --color-muted: #6f665c;
-  --color-line: #e6ddd1;
-  --color-accent: #0f7a5a;
+  --color-canvas: oklch(0.975 0.008 85);
+  --color-surface: oklch(0.995 0.003 85);
+  --color-ink: oklch(0.24 0.014 70);
+  --color-muted: oklch(0.53 0.014 70);
+  --color-line: oklch(0.88 0.012 80);
+  --color-accent: oklch(0.47 0.1 162);
+  --color-accent-strong: oklch(0.395 0.088 162);
+  --color-urgent: oklch(0.46 0.125 62);
+  --color-danger: oklch(0.48 0.16 28);
 }
 
 @layer base {
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
   }
 

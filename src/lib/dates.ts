@@ -27,3 +27,15 @@ export function formatLongDay(value: string): string {
 export function formatLongDate(date: Date): string {
   return longFormatter.format(date);
 }
+
+export function formatDue(days: number): string {
+  if (days <= 0) {
+    return "Vence hoy";
+  }
+
+  if (days === 1) {
+    return "Vence mañana";
+  }
+
+  return `Vence en ${days} días`;
+}

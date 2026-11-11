@@ -46,23 +46,20 @@ export default async function RestaurantsPage({
   }
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
-  const summary =
-    restaurants.length === 0
-      ? filtered
-        ? "Ningún restaurante coincide con los filtros"
-        : "Todavía no hay restaurantes cargados"
-      : `${restaurants.length} ${
-          restaurants.length === 1 ? "restaurante" : "restaurantes"
-        } en Tunja`;
+  const summary = `${restaurants.length} ${
+    restaurants.length === 1 ? "restaurante" : "restaurantes"
+  } en Tunja`;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
+    <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <header className="border-line border-b pb-6">
-        <p className="text-muted text-sm capitalize">{formatLongDate(today)}</p>
+        <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
           Restaurantes
         </h1>
-        <p className="text-muted mt-2 text-sm">{summary}</p>
+        {restaurants.length > 0 ? (
+          <p className="text-muted mt-2 text-sm">{summary}</p>
+        ) : null}
       </header>
 
       {restaurants.length > 0 ? (
@@ -76,32 +73,40 @@ export default async function RestaurantsPage({
         />
       ) : null}
 
-      <FilterBar
-        basePath="/restaurantes"
-        filters={filters}
-        options={options}
-      />
+      <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="lg:sticky lg:top-6">
+          <FilterBar
+            basePath="/restaurantes"
+            filters={filters}
+            options={options}
+          />
+        </div>
 
-      <section
-        aria-label="Restaurantes"
-        className="mt-6 flex flex-col gap-4"
-      >
-        {restaurants.length === 0 ? (
-          <p className="text-muted text-sm">
-            No hay restaurantes con estos filtros.{" "}
-            <Link
-              className="text-ink underline underline-offset-4"
-              href="/restaurantes"
-            >
-              Ver todos
-            </Link>
-          </p>
-        ) : (
-          restaurants.map((restaurant) => (
-            <RestaurantCard key={restaurant.id} restaurant={restaurant} />
-          ))
-        )}
-      </section>
+        <section
+          aria-label="Restaurantes"
+          className="mt-8 grid gap-4 sm:grid-cols-2 lg:mt-0 xl:grid-cols-3"
+        >
+          {restaurants.length === 0 ? (
+            <p className="text-muted text-sm sm:col-span-full">
+              {filtered
+                ? "No hay restaurantes con estos filtros."
+                : "Todavía no hay restaurantes cargados."}{" "}
+              {filtered ? (
+                <Link
+                  className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
+                  href="/restaurantes"
+                >
+                  Ver todos
+                </Link>
+              ) : null}
+            </p>
+          ) : (
+            restaurants.map((restaurant) => (
+              <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+            ))
+          )}
+        </section>
+      </div>
     </main>
   );
 }

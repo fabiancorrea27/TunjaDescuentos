@@ -27,8 +27,8 @@ export function NavLinks() {
                 aria-current={isCurrent ? "page" : undefined}
                 className={
                   isCurrent
-                    ? "text-ink font-medium underline underline-offset-4"
-                    : "text-muted hover:text-ink"
+                    ? "inline-flex min-h-11 items-center text-ink font-medium underline underline-offset-4"
+                    : "inline-flex min-h-11 items-center text-muted hover:text-ink active:text-ink"
                 }
                 href={link.href}
               >
