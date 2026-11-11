@@ -35,6 +35,14 @@ describe("sitemap", () => {
       ),
     );
   });
+
+  it("declares no lastmod, because no stored timestamp backs it", async () => {
+    const entries = await sitemap();
+
+    expect(entries.every((entry) => entry.lastModified === undefined)).toBe(
+      true,
+    );
+  });
 });
 
 describe("getAllOffers", () => {
