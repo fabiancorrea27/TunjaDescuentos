@@ -3,7 +3,7 @@ import "./globals.css";
 
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const defaultTitle = `${siteName} — ofertas de restaurantes en Tunja`;
+const defaultTitle = `${siteName} · ofertas de restaurantes en Tunja`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

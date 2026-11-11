@@ -18,7 +18,7 @@ export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   }
 
   return (
-    <div className="border-line mt-6 flex flex-col gap-3 border-b pb-5 text-sm">
+    <div className="border-line mt-6 flex flex-col gap-3 border-b pb-5 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
       {options.categories.length > 0 ? (
         <FilterGroup
           basePath={basePath}
@@ -62,7 +62,7 @@ function FilterGroup({
 }: FilterGroupProps) {
   return (
     <nav aria-label={`Filtrar por ${label.toLowerCase()}`}>
-      <ul className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:flex-col lg:items-start lg:gap-x-0">
         <li className="text-muted text-xs tracking-[0.12em] uppercase">
           {label}
         </li>
@@ -103,8 +103,8 @@ function FilterLink({
       aria-current={active ? "true" : undefined}
       className={
         active
-          ? "text-ink font-medium underline underline-offset-4"
-          : "text-muted hover:text-ink"
+          ? "inline-flex min-h-11 items-center text-ink font-medium underline underline-offset-4"
+          : "inline-flex min-h-11 items-center text-muted hover:text-ink active:text-ink"
       }
       href={href}
     >

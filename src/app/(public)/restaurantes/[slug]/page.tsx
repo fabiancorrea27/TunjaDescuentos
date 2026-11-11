@@ -67,8 +67,11 @@ export default async function RestaurantPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <Link className="text-muted text-sm hover:text-ink" href="/restaurantes">
+    <main className="mx-auto w-full max-w-6xl px-5 py-12">
+      <Link
+        className="text-muted inline-flex min-h-11 items-center text-sm hover:text-ink"
+        href="/restaurantes"
+      >
         Volver a restaurantes
       </Link>
 
@@ -88,7 +91,7 @@ export default async function RestaurantPage({
               }`}
         </p>
         <a
-          className="mt-3 inline-block text-sm underline underline-offset-4"
+          className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
           href={`https://www.instagram.com/${restaurant.account}/`}
           rel="noopener noreferrer"
           target="_blank"
@@ -101,10 +104,10 @@ export default async function RestaurantPage({
 
       <section
         aria-label={`Ofertas de ${restaurant.name}`}
-        className="mt-6 flex flex-col gap-4"
+        className="mt-6 grid gap-4 sm:grid-cols-2"
       >
         {offers.length === 0 ? (
-          <p className="text-muted text-sm">
+          <p className="text-muted text-sm sm:col-span-full">
             Este restaurante no tiene ofertas vigentes ahora. Sus publicaciones
             se revisan todos los días.
           </p>

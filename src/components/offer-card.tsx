@@ -1,48 +1,44 @@
 import Link from "next/link";
 
-import { formatDay } from "@/lib/dates";
+import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
+import { daysLeft } from "@/lib/offers/validation";
 
-const statusLabel = {
-  scheduled: "Por empezar",
-  active: "Vigente",
-  expiring: "Por vencer",
-  expired: "Vencida",
-} as const;
-
-export function OfferCard({ offer }: { offer: OfferWithRestaurant }) {
-  const isUpcoming = offer.status === "scheduled";
+export function OfferCard({
+  offer,
+  level = 2,
+}: {
+  offer: OfferWithRestaurant;
+  level?: 2 | 3;
+}) {
+  const days = daysLeft(offer.validTo, new Date());
+  const Heading = level === 3 ? "h3" : "h2";
 
   return (
-    <article className="border-line rounded-xl border bg-white p-5">
+    <article className="border-line bg-surface flex h-full flex-col rounded-xl border p-5">
       <p className="text-muted text-xs tracking-wide uppercase">
         {offer.restaurant.name}
+        {offer.restaurant.zone === null ? "" : ` · ${offer.restaurant.zone}`}
       </p>
-      <h2 className="mt-1 text-lg font-semibold">
+      <Heading className="mt-1 text-lg font-semibold">
         <Link
-          className="hover:underline hover:underline-offset-4"
+          className="-my-2 inline-flex min-h-11 items-center hover:underline hover:underline-offset-4"
           href={`/oferta/${offer.id}`}
         >
           {offer.title}
         </Link>
-      </h2>
+      </Heading>
       <p className="text-muted mt-2 text-sm">{offer.description}</p>
       <p className="text-muted mt-3 text-sm">{offer.conditions}</p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span
-          className={
-            isUpcoming ? "text-muted font-medium" : "text-accent font-medium"
-          }
-        >
-          {isUpcoming
-            ? `${statusLabel.scheduled} el ${formatDay(offer.validFrom)}`
-            : `${statusLabel[offer.status]} hasta el ${formatDay(offer.validTo)}`}
+      <div className="border-line mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
+        <span className={`font-medium ${offerStatusTone(offer.status)}`}>
+          {offerStatusLabel(offer, days)}
         </span>
         <a
-          className="underline underline-offset-4"
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
           href={offer.url}
-          target="_blank"
           rel="noopener noreferrer"
+          target="_blank"
         >
           Ver publicación
         </a>
