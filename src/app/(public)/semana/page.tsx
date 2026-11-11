@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ErrorScreen } from "@/components/error-screen";
 import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import { formatLongDate, formatLongDay } from "@/lib/dates";
 import { getFilterOptions } from "@/lib/offers/query";
+import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { parseOfferFilters } from "@/lib/offers/validation";
@@ -28,9 +30,21 @@ export default async function WeekPage({
 
   const params = await searchParams;
   const today = new Date();
-  const options = getFilterOptions(await offerReader.getUpcomingOffers(today));
+  const upcoming = await readOrUnavailable(() =>
+    offerReader.getUpcomingOffers(today),
+  );
+  if (upcoming === null) {
+    return <ErrorScreen />;
+  }
+
+  const options = getFilterOptions(upcoming);
   const filters = parseOfferFilters(params, options);
-  const offers = await offerReader.getUpcomingOffers(today, filters);
+  const offers = await readOrUnavailable(() =>
+    offerReader.getUpcomingOffers(today, filters),
+  );
+  if (offers === null) {
+    return <ErrorScreen />;
+  }
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const days = new Map<string, OfferWithRestaurant[]>();

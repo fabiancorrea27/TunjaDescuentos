@@ -1,10 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import sitemap from "@/app/sitemap";
-import { fixtureCatalog } from "@/lib/offers/fixture";
-import { InMemoryOfferRepository } from "@/lib/offers/in-memory-repository";
+import { offerReader } from "@/lib/offers/repository";
 
-const offerReader = new InMemoryOfferRepository(fixtureCatalog);
+vi.mock("@/lib/offers/repository", async () => {
+  const [{ fixtureCatalog }, { InMemoryOfferRepository }] = await Promise.all([
+    import("@/lib/offers/fixture"),
+    import("@/lib/offers/in-memory-repository"),
+  ]);
+
+  return { offerReader: new InMemoryOfferRepository(fixtureCatalog) };
+});
+
+vi.mock("next/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/server")>();
+
+  return { ...actual, connection: async () => {} };
+});
 
 describe("sitemap", () => {
   it("lists the static routes, every restaurant and every current offer", async () => {

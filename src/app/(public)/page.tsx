@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { ErrorScreen } from "@/components/error-screen";
 import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import { formatLongDate } from "@/lib/dates";
 import { getFilterOptions } from "@/lib/offers/query";
+import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
@@ -22,10 +24,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const params = await searchParams;
   const today = new Date();
-  const allOffers = await offerReader.getActiveOffers(today);
+  const allOffers = await readOrUnavailable(() =>
+    offerReader.getActiveOffers(today),
+  );
+  if (allOffers === null) {
+    return <ErrorScreen />;
+  }
+
   const options = getFilterOptions(allOffers);
   const filters = parseOfferFilters(params, options);
-  const offers = await offerReader.getActiveOffers(today, filters);
+  const offers = await readOrUnavailable(() =>
+    offerReader.getActiveOffers(today, filters),
+  );
+  if (offers === null) {
+    return <ErrorScreen />;
+  }
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const summary =
