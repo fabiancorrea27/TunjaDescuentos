@@ -5,10 +5,11 @@ import { parseEnv } from "@/lib/env";
 const valid = {
   DATABASE_URL: "postgresql://postgres:postgres@localhost:5433/ofertas",
   NEXT_PUBLIC_SITE_URL: "https://ofertas-tunja.test",
+  BETTER_AUTH_SECRET: "a-secret-long-enough-to-pass-the-check",
 };
 
 describe("parseEnv", () => {
-  it("returns the values when both variables are valid", () => {
+  it("returns the values when the variables are valid", () => {
     expect(parseEnv(valid)).toEqual(valid);
   });
 
@@ -28,5 +29,17 @@ describe("parseEnv", () => {
     expect(() =>
       parseEnv({ ...valid, NEXT_PUBLIC_SITE_URL: "localhost:3000" }),
     ).toThrow(/NEXT_PUBLIC_SITE_URL/);
+  });
+
+  it("names the missing auth secret", () => {
+    expect(() => parseEnv({ ...valid, BETTER_AUTH_SECRET: undefined })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
+  });
+
+  it("rejects an auth secret that is too short to sign with", () => {
+    expect(() => parseEnv({ ...valid, BETTER_AUTH_SECRET: "short" })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
   });
 });
