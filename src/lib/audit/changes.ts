@@ -22,7 +22,7 @@ function asText(value: unknown): string {
 }
 
 // Only the fields that actually differ: a moderation entry changes two of the
-// three columns it snapshots, and listing the unchanged one is noise.
+// three columns it snapshots.
 export function changedFields(before: unknown, after: unknown): FieldChange[] {
   if (
     typeof before !== "object" ||

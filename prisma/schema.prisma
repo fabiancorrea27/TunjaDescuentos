@@ -23,6 +23,7 @@ enum ModerationState {
   pending
   approved
   rejected
+  withdrawn
 }
 
 enum AuditAction {
@@ -30,6 +31,7 @@ enum AuditAction {
   reject
   edit
   withdraw
+  restore
 }
 
 enum AuditEntity {

@@ -1,0 +1,149 @@
+"use client";
+
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+import { saveOfferEdit } from "@/app/admin/actions";
+import type { EditState } from "@/lib/moderation/edit";
+import type { PublishedOffer } from "@/lib/moderation/published";
+
+const initialState: EditState = { status: "idle" };
+
+function SaveButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
+      disabled={pending}
+      type="submit"
+    >
+      {pending ? "Guardando…" : "Guardar cambios"}
+    </button>
+  );
+}
+
+type FieldProps = {
+  name: string;
+  label: string;
+  defaultValue: string;
+  error?: string;
+  rows?: number;
+  type?: string;
+};
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <p className="text-danger text-sm" id={id}>
+      {message}
+    </p>
+  );
+}
+
+function TextField({
+  name,
+  label,
+  defaultValue,
+  error,
+  rows,
+  type = "text",
+}: FieldProps) {
+  const errorId = `${name}-error`;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-ink text-sm font-medium" htmlFor={name}>
+        {label}
+      </label>
+      {rows === undefined ? (
+        <input
+          aria-describedby={error ? errorId : undefined}
+          aria-invalid={error ? true : undefined}
+          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+          defaultValue={defaultValue}
+          id={name}
+          name={name}
+          type={type}
+        />
+      ) : (
+        <textarea
+          aria-describedby={error ? errorId : undefined}
+          aria-invalid={error ? true : undefined}
+          className="border-line bg-surface text-ink min-h-24 rounded-lg border px-3 py-2 text-base"
+          defaultValue={defaultValue}
+          id={name}
+          name={name}
+          rows={rows}
+        />
+      )}
+      {error ? <FieldError id={errorId} message={error} /> : null}
+    </div>
+  );
+}
+
+export function EditOfferForm({ offer }: { offer: PublishedOffer }) {
+  const [state, action] = useActionState(saveOfferEdit, initialState);
+  const errors = state.status === "invalid" ? state.errors : {};
+
+  return (
+    <form action={action} className="mt-4 flex flex-col gap-4" noValidate>
+      <input name="id" type="hidden" value={offer.id} />
+
+      {state.status === "ok" ? (
+        <p className="text-sm" role="status">
+          Cambios guardados.
+        </p>
+      ) : null}
+      {state.status === "error" ? (
+        <p className="text-danger text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+
+      <TextField
+        defaultValue={offer.title}
+        error={errors.title}
+        label="Título"
+        name="title"
+      />
+      <TextField
+        defaultValue={offer.description}
+        error={errors.description}
+        label="Descripción"
+        name="description"
+        rows={3}
+      />
+      <TextField
+        defaultValue={offer.conditions}
+        error={errors.conditions}
+        label="Condiciones"
+        name="conditions"
+      />
+      <TextField
+        defaultValue={offer.value}
+        error={errors.value}
+        label="Valor"
+        name="value"
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          defaultValue={offer.validFrom}
+          error={errors.validFrom}
+          label="Empieza el"
+          name="validFrom"
+          type="date"
+        />
+        <TextField
+          defaultValue={offer.validTo}
+          error={errors.validTo}
+          label="Termina el"
+          name="validTo"
+          type="date"
+        />
+      </div>
+
+      <SaveButton />
+    </form>
+  );
+}

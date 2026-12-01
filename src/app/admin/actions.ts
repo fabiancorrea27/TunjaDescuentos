@@ -6,9 +6,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { ADMIN_LOGIN_PATH, ADMIN_PANEL_PATH } from "@/lib/auth/admin-access";
+import {
+  ADMIN_LOGIN_PATH,
+  ADMIN_OFFERS_PATH,
+  ADMIN_PANEL_PATH,
+} from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
 import { getAdminSession } from "@/lib/auth/session";
+import { fieldErrors } from "@/lib/offers/submission";
+import { offerEdit, type EditState } from "@/lib/moderation/edit";
+import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
 import { setOfferModeration } from "@/lib/moderation/queue";
 
 export type SignInState = { error: string } | null;
@@ -83,4 +90,82 @@ export async function moderateOffer(formData: FormData): Promise<void> {
   // Both pages are dynamic, so only the client Router Cache needs clearing.
   revalidatePath(ADMIN_PANEL_PATH);
   revalidatePath("/");
+}
+
+export async function saveOfferEdit(
+  _previous: EditState,
+  formData: FormData,
+): Promise<EditState> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const id = z.string().min(1).safeParse(formData.get("id"));
+  if (!id.success) {
+    return { status: "error", message: "No sabemos qué oferta editar." };
+  }
+
+  const parsed = offerEdit.safeParse({
+    title: formData.get("title"),
+    description: formData.get("description"),
+    conditions: formData.get("conditions"),
+    value: formData.get("value"),
+    validFrom: formData.get("validFrom"),
+    validTo: formData.get("validTo"),
+  });
+
+  if (!parsed.success) {
+    return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
+  }
+
+  try {
+    await editOffer(id.data, parsed.data, {
+      id: session.user.id,
+      email: session.user.email,
+    });
+  } catch (error) {
+    console.error("offer edit failed", error);
+    return {
+      status: "error",
+      message: "No se pudo guardar el cambio ahora mismo. Inténtalo de nuevo.",
+    };
+  }
+
+  revalidatePath(ADMIN_PANEL_PATH);
+  revalidatePath(ADMIN_OFFERS_PATH);
+  revalidatePath("/");
+
+  return { status: "ok" };
+}
+
+// Withdraw and restore differ only in the write, so the session check, the id
+// parse and the cache clearing live here once.
+async function changePublication(
+  formData: FormData,
+  write: (id: string, actor: { id: string; email: string }) => Promise<void>,
+): Promise<void> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const id = z.string().min(1).safeParse(formData.get("id"));
+  if (!id.success) {
+    return;
+  }
+
+  await write(id.data, { id: session.user.id, email: session.user.email });
+
+  revalidatePath(ADMIN_PANEL_PATH);
+  revalidatePath(ADMIN_OFFERS_PATH);
+  revalidatePath("/");
+}
+
+export async function withdrawPublishedOffer(formData: FormData): Promise<void> {
+  await changePublication(formData, withdrawOffer);
+}
+
+export async function restorePublishedOffer(formData: FormData): Promise<void> {
+  await changePublication(formData, restoreOffer);
 }
