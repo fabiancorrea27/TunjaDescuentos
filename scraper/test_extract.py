@@ -5,8 +5,13 @@ Run with: python -m unittest discover -s scraper -p "test_*.py"
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
 
 import extract
 
@@ -220,23 +225,29 @@ class ExtractPostTest(unittest.TestCase):
 
 
 class ExtractRunTest(unittest.TestCase):
-    def test_sends_a_post_with_a_weak_signal_to_review(self):
+    def test_a_weak_signal_still_becomes_an_offer_flagged_for_review(self):
         result = extract.extract_run(
             [post("junto al combo de La Moncha, puro rap", "DY8SkxhETbY")]
         )
 
-        self.assertEqual(result["offers"], [])
-        self.assertEqual(len(result["review"]), 1)
-        self.assertEqual(result["review"][0]["shortcode"], "DY8SkxhETbY")
-        self.assertIn("combo", result["review"][0]["signals"])
+        self.assertEqual(len(result["offers"]), 1)
+        offer = result["offers"][0]
+        self.assertEqual(offer["shortcode"], "DY8SkxhETbY")
+        self.assertTrue(offer["needsReview"])
+        self.assertIn("combo", offer["evidence"]["signals"])
+
+    def test_a_strong_signal_arrives_ready_to_approve(self):
+        result = extract.extract_run([post("2x1 en cortes de res", "OFFER")])
+
+        self.assertEqual(len(result["offers"]), 1)
+        self.assertFalse(result["offers"][0]["needsReview"])
 
     def test_ignores_a_post_with_no_signal_at_all(self):
         result = extract.extract_run([post("Nuestra ventana ya está en modo Navidad")])
 
         self.assertEqual(result["offers"], [])
-        self.assertEqual(result["review"], [])
 
-    def test_does_not_send_urgency_only_posts_to_review(self):
+    def test_does_not_turn_urgency_only_posts_into_drafts(self):
         # Six of the twenty real captions said "hoy" and offered nothing.
         result = extract.extract_run(
             [
@@ -246,9 +257,8 @@ class ExtractRunTest(unittest.TestCase):
         )
 
         self.assertEqual(result["offers"], [])
-        self.assertEqual(result["review"], [])
 
-    def test_splits_a_capture_into_both_lists(self):
+    def test_drafts_and_finished_offers_travel_in_the_same_list(self):
         result = extract.extract_run(
             [
                 post("2x1 en cortes de res", "OFFER"),
@@ -257,8 +267,75 @@ class ExtractRunTest(unittest.TestCase):
             ]
         )
 
-        self.assertEqual([o["shortcode"] for o in result["offers"]], ["OFFER"])
-        self.assertEqual([r["shortcode"] for r in result["review"]], ["WEAK"])
+        self.assertEqual(
+            [(o["shortcode"], o["needsReview"]) for o in result["offers"]],
+            [("OFFER", False), ("WEAK", True)],
+        )
+
+
+class ContractTest(unittest.TestCase):
+    """The scraper and the endpoint read the same file; this pins that they do."""
+
+    def test_limits_are_read_from_the_shared_contract(self):
+        self.assertEqual(
+            extract.LIMITS,
+            json.loads(extract.CONTRACT_PATH.read_text(encoding="utf-8"))["maxLength"],
+        )
+
+    def test_every_field_the_scraper_writes_is_capped_by_the_contract(self):
+        long_text = "2x1 " + "condicion " * 400
+        offer = extract.extract_post(
+            post(long_text, published="2026-12-01")
+        )[0]
+
+        for field in ("title", "description", "conditions", "value"):
+            with self.subTest(field=field):
+                self.assertLessEqual(len(offer[field]), extract.LIMITS[field])
+
+    def test_the_caption_in_the_evidence_is_capped_too(self):
+        offer = extract.extract_post(
+            post("2x1 " + "x" * 5000, published="2026-12-01")
+        )[0]
+
+        self.assertLessEqual(
+            len(offer["evidence"]["caption"]), extract.LIMITS["caption"]
+        )
+
+
+class MainInputTest(unittest.TestCase):
+    def write(self, text: str) -> Path:
+        path = Path(tempfile.mkdtemp()) / "capture.json"
+        path.write_text(text, encoding="utf-8")
+        self.addCleanup(lambda: path.unlink(missing_ok=True))
+        return path
+
+    def run_main(self, path: Path) -> tuple[int, str]:
+        with contextlib.redirect_stderr(io.StringIO()) as error, contextlib.redirect_stdout(
+            io.StringIO()
+        ):
+            code = extract.main([str(path), "--dry-run"])
+        return code, error.getvalue()
+
+    def test_explains_a_file_that_is_not_a_capture(self):
+        # A single object instead of the array capture.py writes used to end in
+        # an AttributeError traceback, which says nothing about the real problem.
+        code, error = self.run_main(self.write('{"shortcode": "SC1"}'))
+
+        self.assertEqual(code, extract.EXIT_BAD_INPUT)
+        self.assertIn("expected a JSON array", error)
+
+    def test_explains_a_file_that_is_not_json(self):
+        code, error = self.run_main(self.write("{not json"))
+
+        self.assertEqual(code, extract.EXIT_BAD_INPUT)
+        self.assertIn("not valid JSON", error)
+
+    def test_reads_a_capture_written_by_an_editor_with_a_bom(self):
+        path = self.write("\ufeff" + json.dumps([post("2x1 en cortes")]))
+
+        code, _ = self.run_main(path)
+
+        self.assertEqual(code, extract.EXIT_OK)
 
 
 if __name__ == "__main__":

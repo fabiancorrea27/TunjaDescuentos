@@ -12,11 +12,15 @@ export type PendingOffer = {
   id: string;
   title: string;
   description: string;
+  conditions: string;
+  value: string;
   restaurantName: string;
   source: string;
   publishedAt: string;
   validFrom: string;
   validTo: string;
+  confidence: number;
+  needsReview: boolean;
 };
 
 function toDay(value: Date): string {
@@ -34,11 +38,15 @@ export async function getPendingOffers(): Promise<PendingOffer[]> {
     id: row.id,
     title: row.title,
     description: row.description,
+    conditions: row.conditions,
+    value: row.value,
     restaurantName: row.restaurant.name,
     source: row.source,
     publishedAt: toDay(row.publishedAt),
     validFrom: toDay(row.validFrom),
     validTo: toDay(row.validTo),
+    confidence: row.confidence,
+    needsReview: row.needsReview,
   }));
 }
 

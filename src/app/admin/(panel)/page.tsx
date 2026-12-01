@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { moderateOffer } from "@/app/admin/actions";
+import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getPendingOffers } from "@/lib/moderation/queue";
 
@@ -50,12 +51,42 @@ export default async function ModerationQueue() {
               <p className="text-muted text-xs tracking-wide uppercase">
                 {offer.restaurantName}
               </p>
+              {offer.needsReview ? (
+                <p className="text-danger mt-1 text-xs font-medium">
+                  Borrador: la extracción no alcanzó a completarla. Revísala
+                  antes de aprobar.
+                </p>
+              ) : null}
               <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
               <p className="text-muted mt-2 text-sm">{offer.description}</p>
               <p className="text-muted mt-2 text-xs">
                 Publicada el {offer.publishedAt} · Vigencia del {offer.validFrom}{" "}
-                al {offer.validTo} · Origen {offer.source}
+                al {offer.validTo} · Origen {offer.source} · Confianza{" "}
+                {(offer.confidence * 100).toFixed(0)}%
               </p>
+
+              <details className="group border-line mt-4 border-t pt-3">
+                <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Editar antes de decidir</span>
+                  <span className="hidden group-open:inline">Cerrar</span>
+                  <svg
+                    aria-hidden="true"
+                    className="transition-transform group-open:rotate-180"
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    width="16"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+
+                <EditOfferForm offer={offer} />
+              </details>
 
               <div className="border-line mt-4 flex flex-wrap gap-3 border-t pt-4">
                 <form action={moderateOffer}>

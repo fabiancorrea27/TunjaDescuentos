@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import type { OfferStatus } from "./types";
+import type { OfferStatus } from "./vocabulary";
+import { moderationStateSchema, offerSourceSchema, offerTypeSchema } from "./vocabulary";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 
@@ -19,7 +20,7 @@ export const offerSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   conditions: z.string().min(1),
-  type: z.enum(["discount", "two_for_one", "combo", "freebie"]),
+  type: offerTypeSchema,
   value: z.string().min(1),
   validFrom: dateSchema,
   validTo: dateSchema,
@@ -27,8 +28,8 @@ export const offerSchema = z.object({
   shortcode: z.string().min(1).nullable(),
   url: z.url().nullable(),
   confidence: z.number().min(0).max(1),
-  source: z.enum(["instagram", "form"]),
-  moderation: z.enum(["pending", "approved", "rejected", "withdrawn"]),
+  source: offerSourceSchema,
+  moderation: moderationStateSchema,
 });
 
 export const catalogSchema = z.object({

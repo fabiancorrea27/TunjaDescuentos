@@ -72,6 +72,10 @@ model Offer {
   url        String?
   confidence Float
 
+  // The extraction could not finish this offer by itself: it waits in the queue
+  // as a draft, for a moderator to complete before approving.
+  needsReview Boolean @default(false)
+
   source     OfferSource
   moderation ModerationState @default(pending)
 

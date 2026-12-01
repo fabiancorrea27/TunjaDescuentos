@@ -44,6 +44,32 @@ scheduled run can point somewhere else without editing anything.
 
 ## Run
 
+One command does the whole run: capture, extract and deliver.
+
+```powershell
+python scraper/run.py                       # every account in the list
+python scraper/run.py --limit 3             # posts per profile
+python scraper/run.py --dry-run             # capture and extract, deliver nothing
+python scraper/run.py tiger_food_colombia   # only one account
+```
+
+Nothing runs on a schedule: the run happens when it is started. Instagram limits
+anonymous access per IP, and leaving a task waking the PC up by itself is not
+something this project depends on.
+
+Each step leaves its file in `scraper/output/`, so a failure halfway through is
+retried from that file instead of going back to Instagram:
+
+| Step | Reads | Writes |
+|---|---|---|
+| `capture.py` | the account list | `capture-*.json` |
+| `extract.py` | a capture | `offers-*.json` |
+| `deliver.py` | an extraction | `POST /api/ingest` |
+
+Each still runs alone, which is what to do when only the delivery failed.
+
+## Capture alone
+
 ```powershell
 python scraper/capture.py                          # every account in the list
 python scraper/capture.py tiger_food_colombia      # only one
@@ -87,22 +113,49 @@ python scraper/extract.py scraper/output/capture-20261201-190159.json
 python scraper/extract.py <file> --dry-run     # print, write nothing
 ```
 
-It writes `scraper/output/offers-<capture>.json` with two lists:
+It writes `scraper/output/offers-<capture>.json` with one list, `offers`:
 
-- `offers` — posts with enough signal to publish. Each keeps its evidence
-  (`shortcode`, `caption`, the signals found) and a `confidence` from 0 to 1.
-- `review` — posts that mention something offer-like but do not hold up:
-  they go to a person rather than to the page.
+- Every entry keeps its evidence — `shortcode`, `caption`, the signals found —
+  and a `confidence` from 0 to 1.
+- `needsReview` says whether the extraction could finish it. `true` means a
+  draft: the post mentioned something offer-like but not enough to fill every
+  field, so a moderator has to complete it before approving.
+
+Everything in the list goes to the app, drafts included. There is no second
+file: a draft waits in `/admin` in the same queue as a submission from a
+restaurant, marked so the moderator can tell the two apart. Nothing reaches the
+public catalogue until someone approves it.
 
 Signals are weighted, because a word alone proves nothing. `2x1`, a percentage
 or `gratis` are worth 3; `promo` or `descuento` 2; `combo` only 1, since the
 viability test found it in "junto al combo de La Moncha", a rap crew. Urgency
-(`hoy`, `hasta agotar`) never publishes on its own and never sends a post to
-review on its own: six of twenty real captions said "hoy" and offered nothing.
+(`hoy`, `hasta agotar`) never becomes an offer on its own: six of twenty real
+captions said "hoy" and offered nothing.
 
 Only explicit dates set the validity. A caption that says "lunes a viernes"
 describes which days apply, not until when it lasts, so it gets the default
 seven-day window instead; "solo hoy" and "solo dos días" do shorten it.
+
+## Deliver
+
+```powershell
+python scraper/deliver.py scraper/output/offers-capture-20261201-190159.json
+```
+
+Sends the file to `POST /api/ingest` with `INGEST_TOKEN` from `.env`. The
+response says how many were accepted and how many rejected — a rejection means
+the account is not in the catalogue, so the offer has no restaurant to belong
+to. Repeating a delivery is safe: the upsert is keyed on `shortcode` and never
+clears a decision a moderator already made.
+
+## The shared contract
+
+`ingest-contract.json` holds the length limits of the fields that cross from
+this side to the app. The scraper truncates to them and
+`src/lib/offers/ingest-payload.ts` validates against the same file, so a title
+the scraper cuts at 120 cannot be rejected by the endpoint for exceeding a
+different 120. Changing a limit means editing one file; tests on both sides
+fail if the sides disagree.
 
 ## Tests
 
