@@ -25,7 +25,14 @@ from datetime import date, timedelta
 from pathlib import Path
 
 DEFAULT_VALID_DAYS = 7
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+SCRAPER_DIR = Path(__file__).resolve().parent
+DEFAULT_OUTPUT_DIR = SCRAPER_DIR / "output"
+
+# Shared with src/lib/offers/ingest-payload.ts: the scraper truncates to these
+# limits and the endpoint validates against the same file, so the two cannot
+# drift into a payload that is fine here and rejected there.
+CONTRACT_PATH = SCRAPER_DIR / "ingest-contract.json"
+LIMITS = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))["maxLength"]
 
 EXIT_OK = 0
 EXIT_BAD_INPUT = 2
@@ -267,7 +274,7 @@ def validity_in(
 
 
 def title_in(text: str) -> str:
-    """First sentence that states the deal, capped so the card stays readable.
+    """First sentence that states the deal; the caller caps its length.
 
     The caption arrives with its emojis; the normalised text is what gets
     scanned, but the title is cut from the original so it reads as written.
@@ -280,8 +287,22 @@ def title_in(text: str) -> str:
         if not cleaned:
             continue
         if any(pattern.search(normalise(cleaned)) for pattern in _SIGNAL_PATTERNS.values()):
-            return cleaned[:90].strip()
-    return " ".join(plain.split())[:90].strip()
+            return cleaned.strip()
+    return " ".join(plain.split()).strip()
+
+
+def is_worth_reviewing(signals: dict[str, float]) -> bool:
+    """Whether this post states anything worth an offer at all.
+
+    A weak signal qualifies, because a half-formed draft a moderator can finish
+    beats a caption nobody looks at. Urgency alone does not: six of twenty real
+    captions said "hoy" and none of them offered anything, so turning them into
+    drafts would bury the one that matters. An urgency phrase that announces the
+    end of a deal ("hasta agotar", "solo dos días") does qualify.
+    """
+    if any(name in SIGNAL_WEIGHTS for name in signals):
+        return True
+    return any(weight >= 1.0 for weight in signals.values())
 
 
 def extract_post(post: dict[str, object]) -> list[dict[str, object]]:
@@ -289,7 +310,8 @@ def extract_post(post: dict[str, object]) -> list[dict[str, object]]:
 
     Paragraphs are the only split the text offers without guessing: a caption
     that runs two promotions in one block yields one offer, not two invented
-    ones.
+    ones. A paragraph with a weak signal still becomes an offer, flagged for
+    review: it is cheaper to fix a draft than to write one from the caption.
     """
     caption = str(post.get("caption") or "")
     published = date.fromisoformat(str(post["date"]))
@@ -300,7 +322,7 @@ def extract_post(post: dict[str, object]) -> list[dict[str, object]]:
         if not text:
             continue
         signals = signals_in(text)
-        if not is_publishable(signals):
+        if not is_worth_reviewing(signals):
             continue
         valid_from, valid_to = validity_in(text, published, signals)
         offers.append(
@@ -308,21 +330,23 @@ def extract_post(post: dict[str, object]) -> list[dict[str, object]]:
                 "username": post["username"],
                 "shortcode": post["shortcode"],
                 "url": post["url"],
-                "title": title_in(block.strip()),
-                "description": " ".join(block.split())[:400],
-                "conditions": conditions_in(text)
-                or "La publicación no anuncia condiciones.",
+                "title": title_in(block.strip())[: LIMITS["title"]],
+                "description": " ".join(block.split())[: LIMITS["description"]],
+                "conditions": (
+                    conditions_in(text) or "La publicación no anuncia condiciones."
+                )[: LIMITS["conditions"]],
                 "type": offer_type(signals),
-                "value": offer_value(text, signals),
+                "value": offer_value(text, signals)[: LIMITS["value"]],
                 "validFrom": valid_from.isoformat(),
                 "validTo": valid_to.isoformat(),
                 "publishedAt": published.isoformat(),
                 "confidence": confidence(signals),
                 "source": "instagram",
                 "moderation": "pending",
+                "needsReview": not is_publishable(signals),
                 "evidence": {
                     "shortcode": post["shortcode"],
-                    "caption": caption,
+                    "caption": caption[: LIMITS["caption"]],
                     "signals": sorted(signals),
                 },
             }
@@ -330,45 +354,17 @@ def extract_post(post: dict[str, object]) -> list[dict[str, object]]:
     return offers
 
 
-def is_worth_reviewing(signals: dict[str, float]) -> bool:
-    """Whether a person should look at this post at all.
-
-    A weak offer signal qualifies even when it cannot be published, which is the
-    point of the review list. Urgency alone does not: six of twenty real captions
-    said "hoy" and none of them offered anything, so reviewing them would bury
-    the one that matters. An urgency phrase that announces the end of a deal
-    ("hasta agotar", "solo dos días") does qualify.
-    """
-    if any(name in SIGNAL_WEIGHTS for name in signals):
-        return True
-    return any(weight >= 1.0 for weight in signals.values())
-
-
 def extract_run(posts: list[dict[str, object]]) -> dict[str, list[dict[str, object]]]:
-    """Split a capture into what can be published and what needs a person."""
-    offers: list[dict[str, object]] = []
-    review: list[dict[str, object]] = []
+    """Every offer the capture states, in one list.
 
+    There is no separate review list: an offer that cannot be published as it
+    stands arrives with ``needsReview`` true and its evidence, so it waits in the
+    moderation queue like any other instead of sitting in a file nobody opens.
+    """
+    offers: list[dict[str, object]] = []
     for post in posts:
-        post_offers = extract_post(post)
-        if post_offers:
-            offers.extend(post_offers)
-            continue
-        text = normalise(str(post.get("caption") or ""))
-        signals = signals_in(text)
-        if is_worth_reviewing(signals):
-            review.append(
-                {
-                    "shortcode": post["shortcode"],
-                    "username": post["username"],
-                    "url": post["url"],
-                    "caption": post.get("caption") or "",
-                    "signals": sorted(signals),
-                    "confidence": confidence(signals),
-                    "reason": "not enough signal to publish",
-                }
-            )
-    return {"offers": offers, "review": review}
+        offers.extend(extract_post(post))
+    return {"offers": offers}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -403,16 +399,29 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{args.capture} does not exist.", file=sys.stderr)
         return EXIT_BAD_INPUT
 
-    posts = json.loads(args.capture.read_text(encoding="utf-8-sig"))
+    try:
+        posts = json.loads(args.capture.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as error:
+        print(f"{args.capture} is not valid JSON: {error}", file=sys.stderr)
+        return EXIT_BAD_INPUT
+
+    if not isinstance(posts, list):
+        print(
+            f"{args.capture} does not hold a capture: expected a JSON array of posts.",
+            file=sys.stderr,
+        )
+        return EXIT_BAD_INPUT
     result = extract_run(posts)
 
     for offer in result["offers"]:
+        flag = "draft " if offer["needsReview"] else "       "
         print(
-            f"  {offer['shortcode']:<16} {offer['type']:<12} "
+            f"  {flag} {offer['shortcode']:<16} {offer['type']:<12} "
             f"conf {offer['confidence']:.2f}  {offer['title']}"
         )
+    drafts = sum(1 for offer in result["offers"] if offer["needsReview"])
     print(
-        f"\n  {len(result['offers'])} offers, {len(result['review'])} to review, "
+        f"\n  {len(result['offers'])} offers ({drafts} to finish by hand), "
         f"{len(posts)} posts read"
     )
 

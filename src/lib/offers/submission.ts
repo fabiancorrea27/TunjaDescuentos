@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { offerTypes } from "@/lib/offers/vocabulary";
+
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha.");
 
 export const offerSubmission = z
@@ -39,9 +41,7 @@ export const offerSubmission = z
       .trim()
       .min(3, "Escribe las condiciones o di «ninguna».")
       .max(200, "Las condiciones son demasiado largas."),
-    type: z.enum(["discount", "two_for_one", "combo", "freebie"], {
-      message: "Elige el tipo de promoción.",
-    }),
+    type: z.enum(offerTypes, { message: "Elige el tipo de promoción." }),
     value: z
       .string()
       .trim()

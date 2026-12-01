@@ -1,14 +1,16 @@
-export type OfferType = "discount" | "two_for_one" | "combo" | "freebie";
+import type {
+  ModerationState,
+  OfferSource,
+  OfferStatus,
+  OfferType,
+} from "./vocabulary";
 
-export type OfferSource = "instagram" | "form";
-
-export type ModerationState =
-  | "pending"
-  | "approved"
-  | "rejected"
-  | "withdrawn";
-
-export type OfferStatus = "scheduled" | "active" | "expiring" | "expired";
+export type {
+  ModerationState,
+  OfferSource,
+  OfferStatus,
+  OfferType,
+};
 
 export type Restaurant = {
   id: string;

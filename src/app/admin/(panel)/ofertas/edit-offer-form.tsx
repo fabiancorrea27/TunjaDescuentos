@@ -81,7 +81,14 @@ function TextField({
   );
 }
 
-export function EditOfferForm({ offer }: { offer: PublishedOffer }) {
+// Only the fields the form edits are read, so a pending offer and a published
+// one can share the component without one pretending to be the other.
+type EditableFields = Pick<
+  PublishedOffer,
+  "id" | "title" | "description" | "conditions" | "value" | "validFrom" | "validTo"
+>;
+
+export function EditOfferForm({ offer }: { offer: EditableFields }) {
   const [state, action] = useActionState(saveOfferEdit, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
 

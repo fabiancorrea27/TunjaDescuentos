@@ -14,6 +14,7 @@ export default defineConfig({
         "postgresql://postgres:postgres@localhost:5434/ofertas?schema=public",
       NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
       BETTER_AUTH_SECRET: "test-secret-not-used-by-any-real-session",
+      INGEST_TOKEN: "test-ingest-token-not-used-by-any-real-scraper",
     },
   },
 });

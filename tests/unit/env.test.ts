@@ -6,6 +6,7 @@ const valid = {
   DATABASE_URL: "postgresql://postgres:postgres@localhost:5433/ofertas",
   NEXT_PUBLIC_SITE_URL: "https://ofertas-tunja.test",
   BETTER_AUTH_SECRET: "a-secret-long-enough-to-pass-the-check",
+  INGEST_TOKEN: "an-ingest-token-long-enough-to-send-with",
 };
 
 describe("parseEnv", () => {
@@ -40,6 +41,18 @@ describe("parseEnv", () => {
   it("rejects an auth secret that is too short to sign with", () => {
     expect(() => parseEnv({ ...valid, BETTER_AUTH_SECRET: "short" })).toThrow(
       /BETTER_AUTH_SECRET/,
+    );
+  });
+
+  it("names the missing ingest token", () => {
+    expect(() => parseEnv({ ...valid, INGEST_TOKEN: undefined })).toThrow(
+      /INGEST_TOKEN/,
+    );
+  });
+
+  it("rejects an ingest token too short to be a secret", () => {
+    expect(() => parseEnv({ ...valid, INGEST_TOKEN: "short" })).toThrow(
+      /INGEST_TOKEN/,
     );
   });
 });
