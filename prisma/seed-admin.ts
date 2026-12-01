@@ -1,9 +1,16 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 
 import { PrismaClient } from "../src/generated/prisma/client";
+
+// tsx does not read .env the way `next dev` does. Load it, but let the shell win
+// so a seeded production admin can be pointed at Neon without editing the file.
+if (existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
 
 function required(name: string): string {
   const value = process.env[name];
