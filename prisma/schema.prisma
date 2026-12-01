@@ -23,6 +23,7 @@ enum ModerationState {
   pending
   approved
   rejected
+  withdrawn
 }
 
 enum AuditAction {

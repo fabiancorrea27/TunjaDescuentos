@@ -28,7 +28,7 @@ export const offerSchema = z.object({
   url: z.url().nullable(),
   confidence: z.number().min(0).max(1),
   source: z.enum(["instagram", "form"]),
-  moderation: z.enum(["pending", "approved", "rejected"]),
+  moderation: z.enum(["pending", "approved", "rejected", "withdrawn"]),
 });
 
 export const catalogSchema = z.object({

@@ -1,3 +1,4 @@
+import { snapshot } from "@/lib/audit/snapshot";
 import { prisma } from "@/lib/db";
 
 export type ModerationDecision = "approved" | "rejected";
@@ -20,12 +21,6 @@ export type PendingOffer = {
 
 function toDay(value: Date): string {
   return value.toISOString().slice(0, 10);
-}
-
-// Prisma wants a plain JSON value, not a typed record, and a Date inside it
-// would fail to serialise; the round trip pins both.
-function snapshot(value: object) {
-  return JSON.parse(JSON.stringify(value));
 }
 
 export async function getPendingOffers(): Promise<PendingOffer[]> {

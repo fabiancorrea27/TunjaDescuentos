@@ -2,7 +2,11 @@ export type OfferType = "discount" | "two_for_one" | "combo" | "freebie";
 
 export type OfferSource = "instagram" | "form";
 
-export type ModerationState = "pending" | "approved" | "rejected";
+export type ModerationState =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "withdrawn";
 
 export type OfferStatus = "scheduled" | "active" | "expiring" | "expired";
 
