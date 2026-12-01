@@ -28,15 +28,17 @@ export function RestaurantCard({
           {restaurant.name}
         </Link>
       </h2>
-      <p className="text-muted mt-2 text-sm">{offersText}</p>
-      <a
-        className="mt-auto inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-        href={`https://www.instagram.com/${restaurant.account}/`}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        @{restaurant.account}
-      </a>
+      <p className="mt-2 text-sm">{offersText}</p>
+      {restaurant.account === null ? null : (
+        <a
+          className="text-muted mt-auto inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          href={`https://www.instagram.com/${restaurant.account}/`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          @{restaurant.account}
+        </a>
+      )}
     </article>
   );
 }

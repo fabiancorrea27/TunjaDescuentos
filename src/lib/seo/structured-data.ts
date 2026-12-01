@@ -11,7 +11,9 @@ function restaurantNode(restaurant: Restaurant): JsonLd {
     name: restaurant.name,
     url: `${siteUrl}/restaurantes/${restaurant.id}`,
     servesCuisine: restaurant.category,
-    sameAs: [`https://www.instagram.com/${restaurant.account}/`],
+    ...(restaurant.account === null
+      ? {}
+      : { sameAs: [`https://www.instagram.com/${restaurant.account}/`] }),
     address: {
       "@type": "PostalAddress",
       addressLocality: "Tunja",

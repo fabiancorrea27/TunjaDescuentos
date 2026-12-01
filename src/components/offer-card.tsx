@@ -34,14 +34,16 @@ export function OfferCard({
         <span className={`font-medium ${offerStatusTone(offer.status)}`}>
           {offerStatusLabel(offer, days)}
         </span>
-        <a
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-          href={offer.url}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Ver publicación
-        </a>
+        {offer.url === null ? null : (
+          <a
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            href={offer.url}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Ver publicación
+          </a>
+        )}
       </div>
     </article>
   );

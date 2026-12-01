@@ -9,7 +9,7 @@ export type OfferStatus = "scheduled" | "active" | "expiring" | "expired";
 export type Restaurant = {
   id: string;
   name: string;
-  account: string;
+  account: string | null;
   category: string;
   zone: string | null;
   followers: number | null;
@@ -26,8 +26,8 @@ export type Offer = {
   validFrom: string;
   validTo: string;
   publishedAt: string;
-  shortcode: string;
-  url: string;
+  shortcode: string | null;
+  url: string | null;
   confidence: number;
   source: OfferSource;
   moderation: ModerationState;

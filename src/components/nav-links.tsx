@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Hoy" },
   { href: "/semana", label: "Semana" },
   { href: "/restaurantes", label: "Restaurantes" },
+  { href: "/enviar", label: "Envía tu oferta" },
 ] as const;
 
 export function NavLinks() {

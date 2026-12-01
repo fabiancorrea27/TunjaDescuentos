@@ -39,6 +39,10 @@ async function main(): Promise<void> {
   }
 
   for (const offer of catalog.offers) {
+    if (offer.shortcode === null) {
+      throw new Error(`fixture offer ${offer.id} has no shortcode`);
+    }
+
     const { id, rest } = splitId({
       ...offer,
       validFrom: toDate(offer.validFrom),

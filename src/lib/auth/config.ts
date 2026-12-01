@@ -19,6 +19,16 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
   },
+  // Database storage, not memory: Vercel runs more than one instance, so an
+  // in-memory counter would let a caller double their attempts by landing on
+  // another one. Five tries per ten minutes is plenty for one administrator.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    modelName: "rateLimit",
+    window: 600,
+    max: 5,
+  },
   advanced: {
     // Local dev serves over http; production is the case that needs the flag.
     useSecureCookies: process.env.NODE_ENV === "production",
