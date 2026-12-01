@@ -76,10 +76,39 @@ from that file without touching Instagram again.
 `keywords` are the offer signals found in the caption. Match is by whole word,
 so `promo` fires on "promo" but not on "promoción"; `%` is matched literally.
 
+## Extract offers
+
+`extract.py` reads a capture and turns it into offers, following
+`PROPUESTA.md` §3.3: normalise the text, look for offer signals, read the
+conditions and the validity, and score the result.
+
+```powershell
+python scraper/extract.py scraper/output/capture-20261201-190159.json
+python scraper/extract.py <file> --dry-run     # print, write nothing
+```
+
+It writes `scraper/output/offers-<capture>.json` with two lists:
+
+- `offers` — posts with enough signal to publish. Each keeps its evidence
+  (`shortcode`, `caption`, the signals found) and a `confidence` from 0 to 1.
+- `review` — posts that mention something offer-like but do not hold up:
+  they go to a person rather than to the page.
+
+Signals are weighted, because a word alone proves nothing. `2x1`, a percentage
+or `gratis` are worth 3; `promo` or `descuento` 2; `combo` only 1, since the
+viability test found it in "junto al combo de La Moncha", a rap crew. Urgency
+(`hoy`, `hasta agotar`) never publishes on its own and never sends a post to
+review on its own: six of twenty real captions said "hoy" and offered nothing.
+
+Only explicit dates set the validity. A caption that says "lunes a viernes"
+describes which days apply, not until when it lasts, so it gets the default
+seven-day window instead; "solo hoy" and "solo dos días" do shorten it.
+
 ## Tests
 
 No network, no Instaloader: the pure parts (account list, `.env` reading,
-signals, record shape, file writing, argument validation) are covered directly.
+capture signals, record shape, file writing, argument validation, and the whole
+extraction) are covered directly.
 
 ```powershell
 python -m unittest discover -s scraper -p "test_*.py"
