@@ -1,15 +1,24 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const findMany = vi.fn();
+const findUniqueOrThrow = vi.fn();
 const update = vi.fn();
+const create = vi.fn();
+
+const tx = { offer: { findUniqueOrThrow, update }, auditLog: { create } };
 
 vi.mock("@/lib/db", () => ({
-  prisma: { offer: { findMany, update } },
+  prisma: {
+    offer: { findMany },
+    $transaction: (run: (client: unknown) => Promise<unknown>) => run(tx),
+  },
 }));
 
 const { getPendingOffers, setOfferModeration } = await import(
   "@/lib/moderation/queue"
 );
+
+const actor = { id: "user-1", email: "admin@example.com" };
 
 describe("getPendingOffers", () => {
   it("asks only for the pending queue, oldest first", async () => {
@@ -55,10 +64,19 @@ describe("getPendingOffers", () => {
 });
 
 describe("setOfferModeration", () => {
-  it("records who decided and when", async () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
     update.mockResolvedValue({});
+    create.mockResolvedValue({});
+    findUniqueOrThrow.mockResolvedValue({
+      moderation: "pending",
+      reviewedBy: null,
+      reviewedAt: null,
+    });
+  });
 
-    await setOfferModeration("WOKBebida-0", "approved", "admin@example.com");
+  it("records who decided and when", async () => {
+    await setOfferModeration("WOKBebida-0", "approved", actor);
 
     expect(update).toHaveBeenCalledWith({
       where: { id: "WOKBebida-0" },
@@ -68,5 +86,39 @@ describe("setOfferModeration", () => {
         reviewedAt: expect.any(Date),
       },
     });
+  });
+
+  it("leaves an audit entry with the state before and after", async () => {
+    await setOfferModeration("WOKBebida-0", "rejected", actor);
+
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: "user-1",
+        userEmail: "admin@example.com",
+        action: "reject",
+        entity: "offer",
+        entityId: "WOKBebida-0",
+        before: { moderation: "pending", reviewedBy: null, reviewedAt: null },
+        after: expect.objectContaining({ moderation: "rejected" }),
+      }),
+    });
+  });
+
+  it("names an approval as approve, not reject", async () => {
+    await setOfferModeration("WOKBebida-0", "approved", actor);
+
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "approve" }),
+    });
+  });
+
+  it("does not write the audit row when the update fails", async () => {
+    update.mockRejectedValue(new Error("database down"));
+
+    await expect(
+      setOfferModeration("WOKBebida-0", "approved", actor),
+    ).rejects.toThrow("database down");
+
+    expect(create).not.toHaveBeenCalled();
   });
 });
