@@ -2,11 +2,14 @@
 
 import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { ADMIN_LOGIN_PATH, ADMIN_PANEL_PATH } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
+import { getAdminSession } from "@/lib/auth/session";
+import { setOfferModeration } from "@/lib/moderation/queue";
 
 export type SignInState = { error: string } | null;
 
@@ -50,4 +53,35 @@ export async function signIn(
 export async function signOut(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
   redirect(ADMIN_LOGIN_PATH);
+}
+
+const moderationInput = z.object({
+  id: z.string().min(1),
+  decision: z.enum(["approved", "rejected"]),
+});
+
+export async function moderateOffer(formData: FormData): Promise<void> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const parsed = moderationInput.safeParse({
+    id: formData.get("id"),
+    decision: formData.get("decision"),
+  });
+
+  if (!parsed.success) {
+    return;
+  }
+
+  await setOfferModeration(
+    parsed.data.id,
+    parsed.data.decision,
+    session.user.email,
+  );
+
+  // Both pages are dynamic, so only the client Router Cache needs clearing.
+  revalidatePath(ADMIN_PANEL_PATH);
+  revalidatePath("/");
 }
