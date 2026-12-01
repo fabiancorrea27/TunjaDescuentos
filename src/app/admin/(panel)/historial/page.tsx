@@ -16,6 +16,7 @@ const actionLabel: Record<AuditAction, string> = {
   reject: "Rechazó",
   edit: "Editó",
   withdraw: "Retiró",
+  restore: "Restauró",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {

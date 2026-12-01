@@ -47,4 +47,10 @@ describe("a withdrawn offer", () => {
       await reader.getRestaurantBySlug("papa-paay", today),
     ).toBeDefined();
   });
+
+  it("comes back when the moderation state is approved again", async () => {
+    const reader = new InMemoryOfferRepository(catalogWith("approved"));
+
+    expect(await reader.getOfferById(published, today)).toBeDefined();
+  });
 });

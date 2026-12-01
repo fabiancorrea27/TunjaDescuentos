@@ -15,7 +15,7 @@ import { auth } from "@/lib/auth/config";
 import { getAdminSession } from "@/lib/auth/session";
 import { fieldErrors } from "@/lib/offers/submission";
 import { offerEdit, type EditState } from "@/lib/moderation/edit";
-import { editOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
+import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
 import { setOfferModeration } from "@/lib/moderation/queue";
 
 export type SignInState = { error: string } | null;
@@ -139,7 +139,12 @@ export async function saveOfferEdit(
   return { status: "ok" };
 }
 
-export async function withdrawPublishedOffer(formData: FormData): Promise<void> {
+// Withdraw and restore differ only in the write, so the session check, the id
+// parse and the cache clearing live here once.
+async function changePublication(
+  formData: FormData,
+  write: (id: string, actor: { id: string; email: string }) => Promise<void>,
+): Promise<void> {
   const session = await getAdminSession();
   if (session === null) {
     redirect(ADMIN_LOGIN_PATH);
@@ -150,12 +155,17 @@ export async function withdrawPublishedOffer(formData: FormData): Promise<void> 
     return;
   }
 
-  await withdrawOffer(id.data, {
-    id: session.user.id,
-    email: session.user.email,
-  });
+  await write(id.data, { id: session.user.id, email: session.user.email });
 
   revalidatePath(ADMIN_PANEL_PATH);
   revalidatePath(ADMIN_OFFERS_PATH);
   revalidatePath("/");
+}
+
+export async function withdrawPublishedOffer(formData: FormData): Promise<void> {
+  await changePublication(formData, withdrawOffer);
+}
+
+export async function restorePublishedOffer(formData: FormData): Promise<void> {
+  await changePublication(formData, restoreOffer);
 }

@@ -53,10 +53,15 @@ export async function editOffer(
   });
 }
 
-export async function withdrawOffer(
+// Withdraw and restore are the same write with the ends swapped, so they share
+// the transaction instead of keeping two copies of it.
+async function setPublished(
   id: string,
+  published: boolean,
   actor: ModerationActor,
 ): Promise<void> {
+  const next = published ? "approved" : "withdrawn";
+
   await prisma.$transaction(async (tx) => {
     const before = await tx.offer.findUniqueOrThrow({
       where: { id },
@@ -65,7 +70,7 @@ export async function withdrawOffer(
 
     await tx.offer.update({
       where: { id },
-      data: { moderation: "withdrawn" },
+      data: { moderation: next },
     });
 
     await tx.auditLog.create({
@@ -73,12 +78,26 @@ export async function withdrawOffer(
         id: crypto.randomUUID(),
         userId: actor.id,
         userEmail: actor.email,
-        action: "withdraw",
+        action: published ? "restore" : "withdraw",
         entity: "offer",
         entityId: id,
         before: snapshot(before),
-        after: snapshot({ moderation: "withdrawn" }),
+        after: snapshot({ moderation: next }),
       },
     });
   });
+}
+
+export async function withdrawOffer(
+  id: string,
+  actor: ModerationActor,
+): Promise<void> {
+  await setPublished(id, false, actor);
+}
+
+export async function restoreOffer(
+  id: string,
+  actor: ModerationActor,
+): Promise<void> {
+  await setPublished(id, true, actor);
 }

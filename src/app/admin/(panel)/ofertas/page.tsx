@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 
-import { withdrawPublishedOffer } from "@/app/admin/actions";
+import {
+  restorePublishedOffer,
+  withdrawPublishedOffer,
+} from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
 import { formatDay } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
-import { getPublishedOffers } from "@/lib/moderation/published";
+import {
+  getPublishedOffers,
+  getWithdrawnOffers,
+} from "@/lib/moderation/published";
 
 export const instant = false;
 
@@ -14,9 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function PublishedOffers() {
-  const offers = await readOrUnavailable(getPublishedOffers);
+  const data = await readOrUnavailable(() =>
+    Promise.all([getPublishedOffers(), getWithdrawnOffers()]),
+  );
 
-  if (offers === null) {
+  if (data === null) {
     return (
       <main className="mx-auto w-full max-w-6xl px-5 py-12">
         <h1 className="text-2xl font-semibold tracking-tight">
@@ -28,6 +36,8 @@ export default async function PublishedOffers() {
       </main>
     );
   }
+
+  const [offers, withdrawn] = data;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -99,6 +109,45 @@ export default async function PublishedOffers() {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {withdrawn.length > 0 ? (
+        <section className="mt-14">
+          <h2 className="text-lg font-semibold tracking-tight">
+            Retiradas del catálogo
+          </h2>
+          <p className="text-muted mt-2 text-sm">
+            No se ven en el sitio. Restaurar las publica otra vez con sus datos
+            intactos.
+          </p>
+
+          <ul className="mt-6 grid gap-3 md:grid-cols-2">
+            {withdrawn.map((offer) => (
+              <li
+                className="border-line rounded-xl border border-dashed p-5"
+                key={offer.id}
+              >
+                <p className="text-muted text-xs tracking-wide uppercase">
+                  {offer.restaurantName}
+                </p>
+                <h3 className="mt-1 font-semibold">{offer.title}</h3>
+                <p className="text-muted mt-1 text-xs">
+                  Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)}
+                </p>
+
+                <form action={restorePublishedOffer} className="mt-4">
+                  <input name="id" type="hidden" value={offer.id} />
+                  <button
+                    className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                    type="submit"
+                  >
+                    Restaurar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
     </main>
   );

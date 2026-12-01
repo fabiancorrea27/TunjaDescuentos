@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/db";
 
-export type AuditAction = "approve" | "reject" | "edit" | "withdraw";
+export type AuditAction =
+  | "approve"
+  | "reject"
+  | "edit"
+  | "withdraw"
+  | "restore";
 export type AuditEntity = "offer" | "restaurant";
 
 export type AuditSnapshot = Record<string, unknown>;

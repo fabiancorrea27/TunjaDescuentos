@@ -15,7 +15,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-const { editOffer, withdrawOffer } = await import(
+const { editOffer, restoreOffer, withdrawOffer } = await import(
   "@/lib/moderation/edit-offer"
 );
 
@@ -131,6 +131,46 @@ describe("withdrawOffer", () => {
     update.mockRejectedValue(new Error("database down"));
 
     await expect(withdrawOffer("WOKBebida-0", actor)).rejects.toThrow(
+      "database down",
+    );
+
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("restoreOffer", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    update.mockResolvedValue({});
+    create.mockResolvedValue({});
+    findUniqueOrThrow.mockResolvedValue({ moderation: "withdrawn" });
+  });
+
+  it("puts the offer back in the catalogue", async () => {
+    await restoreOffer("WOKBebida-0", actor);
+
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "WOKBebida-0" },
+      data: { moderation: "approved" },
+    });
+  });
+
+  it("records the withdrawal it undoes", async () => {
+    await restoreOffer("WOKBebida-0", actor);
+
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "restore",
+        before: { moderation: "withdrawn" },
+        after: { moderation: "approved" },
+      }),
+    });
+  });
+
+  it("does not log a restore that never happened", async () => {
+    update.mockRejectedValue(new Error("database down"));
+
+    await expect(restoreOffer("WOKBebida-0", actor)).rejects.toThrow(
       "database down",
     );
 
