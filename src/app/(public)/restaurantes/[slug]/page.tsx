@@ -90,14 +90,16 @@ export default async function RestaurantPage({
                 offers.length === 1 ? "oferta vigente" : "ofertas vigentes"
               }`}
         </p>
-        <a
-          className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-          href={`https://www.instagram.com/${restaurant.account}/`}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          @{restaurant.account}
-        </a>
+        {restaurant.account === null ? null : (
+          <a
+            className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            href={`https://www.instagram.com/${restaurant.account}/`}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            @{restaurant.account}
+          </a>
+        )}
       </header>
 
       <JsonLd data={buildRestaurantJsonLd(restaurant)} />

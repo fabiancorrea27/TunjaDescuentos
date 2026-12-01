@@ -90,14 +90,16 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
           aria-label="Datos de la oferta"
           className="border-line bg-surface rounded-xl border p-5 text-sm lg:sticky lg:top-6"
         >
-          <a
-            className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-[background-color]"
-            href={offer.url}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Ver la publicación original en Instagram
-          </a>
+          {offer.url === null ? null : (
+            <a
+              className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-[background-color]"
+              href={offer.url}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Ver la publicación original en Instagram
+            </a>
+          )}
 
           <dl className="border-line mt-5 flex flex-col gap-5 border-t pt-5">
             <div>
