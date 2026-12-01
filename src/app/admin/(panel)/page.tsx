@@ -1,20 +1,89 @@
 import type { Metadata } from "next";
 
+import { moderateOffer } from "@/app/admin/actions";
+import { readOrUnavailable } from "@/lib/offers/read";
+import { getPendingOffers } from "@/lib/moderation/queue";
+
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Panel",
+  title: "Cola de moderación",
   robots: { index: false, follow: false },
 };
 
-export default function AdminHome() {
+export default async function ModerationQueue() {
+  const offers = await readOrUnavailable(getPendingOffers);
+
+  if (offers === null) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-5 py-12">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Cola de moderación
+        </h1>
+        <p className="text-muted mt-2 text-sm" role="alert">
+          No se pudo leer la cola ahora mismo. Inténtalo de nuevo.
+        </p>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Panel</h1>
-      <p className="text-muted mt-2 max-w-prose text-sm">
-        Sesión activa. La cola de moderación llega con la historia 3.2; por
-        ahora este panel solo confirma que el acceso funciona.
+      <h1 className="text-2xl font-semibold tracking-tight">
+        Cola de moderación
+      </h1>
+      <p className="text-muted mt-2 text-sm">
+        {offers.length === 0
+          ? "No hay ofertas pendientes."
+          : `${offers.length} ${
+              offers.length === 1 ? "oferta pendiente" : "ofertas pendientes"
+            }, de la más antigua a la más reciente.`}
       </p>
+
+      {offers.length > 0 ? (
+        <ul className="mt-8 grid gap-4">
+          {offers.map((offer) => (
+            <li
+              className="border-line bg-surface rounded-xl border p-5"
+              key={offer.id}
+            >
+              <p className="text-muted text-xs tracking-wide uppercase">
+                {offer.restaurantName}
+              </p>
+              <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
+              <p className="text-muted mt-2 text-sm">{offer.description}</p>
+              <p className="text-muted mt-2 text-xs">
+                Publicada el {offer.publishedAt} · Vigencia del {offer.validFrom}{" "}
+                al {offer.validTo} · Origen {offer.source}
+              </p>
+
+              <div className="border-line mt-4 flex flex-wrap gap-3 border-t pt-4">
+                <form action={moderateOffer}>
+                  <input name="id" type="hidden" value={offer.id} />
+                  <input name="decision" type="hidden" value="approved" />
+                  <button
+                    className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                    type="submit"
+                  >
+                    Aprobar
+                  </button>
+                </form>
+
+                <form action={moderateOffer}>
+                  <input name="id" type="hidden" value={offer.id} />
+                  <input name="decision" type="hidden" value="rejected" />
+                  <button
+                    className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+                    type="submit"
+                  >
+                    Rechazar
+                  </button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </main>
   );
 }
