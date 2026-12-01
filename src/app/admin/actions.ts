@@ -75,11 +75,10 @@ export async function moderateOffer(formData: FormData): Promise<void> {
     return;
   }
 
-  await setOfferModeration(
-    parsed.data.id,
-    parsed.data.decision,
-    session.user.email,
-  );
+  await setOfferModeration(parsed.data.id, parsed.data.decision, {
+    id: session.user.id,
+    email: session.user.email,
+  });
 
   // Both pages are dynamic, so only the client Router Cache needs clearing.
   revalidatePath(ADMIN_PANEL_PATH);

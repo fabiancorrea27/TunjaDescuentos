@@ -25,6 +25,18 @@ enum ModerationState {
   rejected
 }
 
+enum AuditAction {
+  approve
+  reject
+  edit
+  withdraw
+}
+
+enum AuditEntity {
+  offer
+  restaurant
+}
+
 model Restaurant {
   id        String  @id
   name      String
@@ -141,4 +153,21 @@ model RateLimit {
   lastRequest BigInt
 
   @@map("rateLimit")
+}
+
+// Who changed what, and what the row looked like before. Kept as JSON pairs
+// because the fields audited differ per entity and per action.
+model AuditLog {
+  id        String      @id
+  userId    String
+  userEmail String
+  action    AuditAction
+  entity    AuditEntity
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime    @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
 }

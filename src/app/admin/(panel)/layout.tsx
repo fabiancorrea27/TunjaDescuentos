@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -26,6 +27,18 @@ export default async function AdminLayout({
             <span className="text-xs font-semibold tracking-[0.16em] uppercase">
               Panel
             </span>
+            <Link
+              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+              href="/admin"
+            >
+              Cola
+            </Link>
+            <Link
+              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+              href="/admin/historial"
+            >
+              Historial
+            </Link>
             <span className="text-muted truncate text-xs">
               {session.user.email}
             </span>

@@ -2,6 +2,11 @@ import { prisma } from "@/lib/db";
 
 export type ModerationDecision = "approved" | "rejected";
 
+export type ModerationActor = {
+  id: string;
+  email: string;
+};
+
 export type PendingOffer = {
   id: string;
   title: string;
@@ -15,6 +20,12 @@ export type PendingOffer = {
 
 function toDay(value: Date): string {
   return value.toISOString().slice(0, 10);
+}
+
+// Prisma wants a plain JSON value, not a typed record, and a Date inside it
+// would fail to serialise; the round trip pins both.
+function snapshot(value: object) {
+  return JSON.parse(JSON.stringify(value));
 }
 
 export async function getPendingOffers(): Promise<PendingOffer[]> {
@@ -36,13 +47,41 @@ export async function getPendingOffers(): Promise<PendingOffer[]> {
   }));
 }
 
+// Update and audit row go in one transaction: if the log cannot be written the
+// decision is rolled back, so there is never a change without a trail.
 export async function setOfferModeration(
   id: string,
   moderation: ModerationDecision,
-  reviewedBy: string,
+  actor: ModerationActor,
 ): Promise<void> {
-  await prisma.offer.update({
-    where: { id },
-    data: { moderation, reviewedBy, reviewedAt: new Date() },
+  const reviewedAt = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    const before = await tx.offer.findUniqueOrThrow({
+      where: { id },
+      select: { moderation: true, reviewedBy: true, reviewedAt: true },
+    });
+
+    await tx.offer.update({
+      where: { id },
+      data: { moderation, reviewedBy: actor.email, reviewedAt },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        id: crypto.randomUUID(),
+        userId: actor.id,
+        userEmail: actor.email,
+        action: moderation === "approved" ? "approve" : "reject",
+        entity: "offer",
+        entityId: id,
+        before: snapshot(before),
+        after: snapshot({
+          moderation,
+          reviewedBy: actor.email,
+          reviewedAt: reviewedAt.toISOString(),
+        }),
+      },
+    });
   });
 }
