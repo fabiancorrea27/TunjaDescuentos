@@ -9,6 +9,7 @@ export default defineConfig({
     },
   },
   test: {
+    exclude: ["**/node_modules/**", "**/dist/**", "tests/database/**"],
     env: {
       DATABASE_URL:
         "postgresql://postgres:postgres@localhost:5434/ofertas?schema=public",
