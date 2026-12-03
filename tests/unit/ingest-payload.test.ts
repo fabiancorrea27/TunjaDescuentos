@@ -116,4 +116,22 @@ describe("duplicateShortcodes", () => {
       duplicateShortcodes([offer, { ...offer, shortcode: "OTHER" }]),
     ).toEqual([]);
   });
+
+  it("names a shortcode once even when it appears three times", () => {
+    expect(
+      duplicateShortcodes([offer, offer, offer]),
+    ).toEqual(["DgMEih_MyXH"]);
+  });
+
+  it("names every repeated shortcode in one payload", () => {
+    const other = { ...offer, shortcode: "OTHER" };
+
+    expect(
+      duplicateShortcodes([offer, other, offer, other]),
+    ).toEqual(["DgMEih_MyXH", "OTHER"]);
+  });
+
+  it("has nothing to say about an empty run", () => {
+    expect(duplicateShortcodes([])).toEqual([]);
+  });
 });

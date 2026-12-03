@@ -46,6 +46,12 @@ npm run db:drift
 
 Only when both steps are clean, point `DATABASE_URL` at the main branch and run `npm run db:migrate` again.
 
+## Tests
+
+`npm test` runs the unit suite (business rules, validation, SEO builders) with no Docker and no network.
+
+`npm run test:db` is the database suite: it brings up `db-test` on port 5434, applies the migrations, and checks the parts that only exist once there is a real Postgres behind them — the `moderation: "approved"` filter, the upsert keyed on `shortcode`, the unique index, and that running the seed twice changes nothing and never undoes a decision made in the panel. Its files live in `tests/database` and are excluded from `npm test` so the default run stays a couple of seconds and does not need Docker.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
