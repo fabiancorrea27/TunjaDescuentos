@@ -24,6 +24,7 @@ function SaveButton() {
 }
 
 type FieldProps = {
+  id: string;
   name: string;
   label: string;
   defaultValue: string;
@@ -41,6 +42,7 @@ function FieldError({ id, message }: { id: string; message: string }) {
 }
 
 function TextField({
+  id,
   name,
   label,
   defaultValue,
@@ -48,11 +50,11 @@ function TextField({
   rows,
   type = "text",
 }: FieldProps) {
-  const errorId = `${name}-error`;
+  const errorId = `${id}-error`;
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-ink text-sm font-medium" htmlFor={name}>
+      <label className="text-ink text-sm font-medium" htmlFor={id}>
         {label}
       </label>
       {rows === undefined ? (
@@ -61,7 +63,7 @@ function TextField({
           aria-invalid={error ? true : undefined}
           className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
           defaultValue={defaultValue}
-          id={name}
+          id={id}
           name={name}
           type={type}
         />
@@ -71,7 +73,7 @@ function TextField({
           aria-invalid={error ? true : undefined}
           className="border-line bg-surface text-ink min-h-24 rounded-lg border px-3 py-2 text-base"
           defaultValue={defaultValue}
-          id={name}
+          id={id}
           name={name}
           rows={rows}
         />
@@ -110,12 +112,14 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
       <TextField
         defaultValue={offer.title}
         error={errors.title}
+        id={`${offer.id}-title`}
         label="Título"
         name="title"
       />
       <TextField
         defaultValue={offer.description}
         error={errors.description}
+        id={`${offer.id}-description`}
         label="Descripción"
         name="description"
         rows={3}
@@ -123,12 +127,14 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
       <TextField
         defaultValue={offer.conditions}
         error={errors.conditions}
+        id={`${offer.id}-conditions`}
         label="Condiciones"
         name="conditions"
       />
       <TextField
         defaultValue={offer.value}
         error={errors.value}
+        id={`${offer.id}-value`}
         label="Valor"
         name="value"
       />
@@ -137,6 +143,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
         <TextField
           defaultValue={offer.validFrom}
           error={errors.validFrom}
+          id={`${offer.id}-validFrom`}
           label="Empieza el"
           name="validFrom"
           type="date"
@@ -144,6 +151,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
         <TextField
           defaultValue={offer.validTo}
           error={errors.validTo}
+          id={`${offer.id}-validTo`}
           label="Termina el"
           name="validTo"
           type="date"
