@@ -56,6 +56,16 @@ Only when both steps are clean, point `DATABASE_URL` at the main branch and run 
 
 `npm run validate:jsonld <base-url> [paths…]` sends the JSON-LD each page serves to schema.org's validator. It is a script rather than a test because it needs the network, and it is meant to run against a deployment: Google's Rich Results tool cannot reach a local server, so that check only means something once the site is live.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and every pull request against `develop` or `main`, in three parallel jobs: lint, typecheck, unit tests and build; the database suite against a real Postgres; and the Playwright flows. The last two bring up their own `db-test`, so the runner needs nothing beyond Docker.
+
+The database and e2e suites are separate jobs because `npm test` skips them by design — that is what keeps the default run Docker-free. Left out of CI they would never run anywhere.
+
+A red check blocks the merge: `main` and `develop` require the `All checks passed` status, and `develop` also requires a pull request. That job depends on the other three and fails if any of them fails or is cancelled, so adding a job later does not mean editing the ruleset again. Neither ruleset has bypass actors.
+
+Branch protection is a paid feature on private repositories, which is why this one is public.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
