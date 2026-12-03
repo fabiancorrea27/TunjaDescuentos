@@ -27,6 +27,8 @@ next-env.d.ts
 coverage/
 playwright-report/
 test-results/
+.lighthouseci/
+lighthouse-report/
 
 # Prisma generated client
 src/generated/
