@@ -18,13 +18,6 @@ function toDate(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-function splitId<T extends { id: string }>(
-  value: T,
-): { id: string; rest: Omit<T, "id"> } {
-  const { id, ...rest } = value;
-  return { id, rest };
-}
-
 async function main(): Promise<void> {
   const catalog = catalogSchema.parse(
     JSON.parse(readFileSync(catalogPath, "utf8")),
@@ -43,16 +36,19 @@ async function main(): Promise<void> {
       throw new Error(`fixture offer ${offer.id} has no shortcode`);
     }
 
-    const { id, rest } = splitId({
+    const { id, ...fields } = {
       ...offer,
       validFrom: toDate(offer.validFrom),
       validTo: toDate(offer.validTo),
       publishedAt: toDate(offer.publishedAt),
-    });
+    };
+    const { moderation, ...rest } = fields;
 
+    // Create-only, like the ingest: `npm run stack` reseeds and must not undo a
+    // decision made in the panel.
     await prisma.offer.upsert({
       where: { shortcode: offer.shortcode },
-      create: { id, ...rest },
+      create: { id, ...rest, moderation },
       update: rest,
     });
   }
