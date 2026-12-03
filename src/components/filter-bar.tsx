@@ -100,7 +100,7 @@ function FilterLink({
 }) {
   return (
     <Link
-      aria-current={active ? "true" : undefined}
+      aria-current={active ? "page" : undefined}
       className={
         active
           ? "inline-flex min-h-11 items-center text-ink font-medium underline underline-offset-4"
@@ -113,7 +113,7 @@ function FilterLink({
   );
 }
 
-function buildHref(
+export function buildHref(
   basePath: string,
   filters: OfferFilters,
   param: "categoria" | "zona",
