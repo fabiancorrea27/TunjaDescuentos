@@ -56,6 +56,8 @@ Only when both steps are clean, point `DATABASE_URL` at the main branch and run 
 
 `npm run validate:jsonld <base-url> [paths…]` sends the JSON-LD each page serves to schema.org's validator. It is a script rather than a test because it needs the network, and it is meant to run against a deployment: Google's Rich Results tool cannot reach a local server, so that check only means something once the site is live.
 
+`npm run test:a11y` runs Lighthouse CI against the six public pages, three runs each, and fails below **100 on accessibility** and **90 on performance**. The thresholds differ on purpose: accessibility is deterministic, so it can afford no margin, while performance varies with the machine and a perfect score there would fail on noise rather than on a regression. The measured baseline is 100/100 on both, desktop and mobile, with `total-blocking-time` scoring 0.99 — one point under a perfect performance score, which is why a 100 performance gate would be brittle. It needs a built app and a seeded database on port 3100, exactly like the e2e suite.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and every pull request against `develop` or `main`, in three parallel jobs: lint, typecheck, unit tests and build; the database suite against a real Postgres; and the Playwright flows. The last two bring up their own `db-test`, so the runner needs nothing beyond Docker.

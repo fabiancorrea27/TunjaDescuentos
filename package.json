@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:db": "vitest run --config vitest.database.mts",
     "test:e2e": "playwright test",
+    "test:a11y": "lhci autorun",
     "validate:jsonld": "node scripts/validate-jsonld.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "db:up": "docker compose up -d db",
@@ -32,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^24.19.2",

@@ -85,12 +85,53 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # Lighthouse needs a running app with real pages, so it reuses the e2e setup:
+  # the same db-test, the same fixture, the same port.
+  lighthouse:
+    name: Accessibility and performance
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5434/ofertas?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      BETTER_AUTH_SECRET: lighthouse-secret-long-enough-to-sign-session
+      INGEST_TOKEN: lighthouse-ingest-token-long-enough-to-pass
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: docker compose up -d --wait db-test
+
+      # The Prisma CLI resolves localhost to ::1 on the runner and fails with
+      # P3025; the app's driver is happy with either.
+      - run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5434/ofertas?schema=public
+
+      - run: npx tsx tests/e2e/fixtures.ts
+
+      - run: npm run build
+
+      - run: npm run test:a11y
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 7
+
   # One check to require in branch protection instead of three: adding a job
   # later does not mean editing the ruleset again.
   all-green:
     name: All checks passed
     if: always()
-    needs: [checks, database, e2e]
+    needs: [checks, database, e2e, lighthouse]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
