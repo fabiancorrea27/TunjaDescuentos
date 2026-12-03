@@ -52,6 +52,10 @@ Only when both steps are clean, point `DATABASE_URL` at the main branch and run 
 
 `npm run test:db` is the database suite: it brings up `db-test` on port 5434, applies the migrations, and checks the parts that only exist once there is a real Postgres behind them — the `moderation: "approved"` filter, the upsert keyed on `shortcode`, the unique index, and that running the seed twice changes nothing and never undoes a decision made in the panel. Its files live in `tests/database` and are excluded from `npm test` so the default run stays a couple of seconds and does not need Docker.
 
+`npm run test:e2e` drives the flows a person actually walks through — see, filter, the week, the restaurant directory and its detail pages, submit, approve, correct, withdraw and restore, and the audit history — in Chromium. It builds the app against `db-test` on port 3100, seeds its own data, and reseeds between tests, so it never touches the development database. Real dates, not fixed ones: the fixture used in the earlier suites goes stale on its own, and a test that fails in four weeks teaches nothing.
+
+`npm run validate:jsonld <base-url> [paths…]` sends the JSON-LD each page serves to schema.org's validator. It is a script rather than a test because it needs the network, and it is meant to run against a deployment: Google's Rich Results tool cannot reach a local server, so that check only means something once the site is live.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
