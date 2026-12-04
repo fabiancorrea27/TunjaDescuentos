@@ -33,7 +33,10 @@ export default async function SubmitPage() {
       </p>
 
       {restaurants === null ? (
-        <p className="border-line bg-surface mt-8 rounded-xl border p-5 text-sm" role="status">
+        <p
+          className="border-line mt-8 border-t pt-5 text-sm text-muted"
+          role="status"
+        >
           No pudimos cargar la lista de restaurantes ahora mismo. Inténtalo de
           nuevo en un rato.
         </p>

@@ -42,13 +42,13 @@ export default async function ModerationQueue() {
       </p>
 
       {offers.length > 0 ? (
-        <ul className="mt-8 grid gap-4">
+        <ul className="mt-8 grid gap-0">
           {offers.map((offer) => (
             <li
-              className="border-line bg-surface rounded-xl border p-5"
+              className="border-line border-b py-5 first:border-t"
               key={offer.id}
             >
-              <p className="text-muted text-xs tracking-wide uppercase">
+              <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
                 {offer.restaurantName}
               </p>
               {offer.needsReview ? (
@@ -58,11 +58,13 @@ export default async function ModerationQueue() {
                 </p>
               ) : null}
               <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
-              <p className="text-muted mt-2 text-sm">{offer.description}</p>
+              <p className="text-muted mt-2 max-w-[70ch] line-clamp-2 text-sm">
+                {offer.description}
+              </p>
               <p className="text-muted mt-2 text-xs">
-                Publicada el {offer.publishedAt} · Vigencia del {offer.validFrom}{" "}
-                al {offer.validTo} · Origen {offer.source} · Confianza{" "}
-                {(offer.confidence * 100).toFixed(0)}%
+                {offer.value} · Publicada el {offer.publishedAt} · Vigencia del{" "}
+                {offer.validFrom} al {offer.validTo} · Origen {offer.source} ·
+                Confianza {(offer.confidence * 100).toFixed(0)}%
               </p>
 
               <details className="group border-line mt-4 border-t pt-3">
@@ -88,7 +90,7 @@ export default async function ModerationQueue() {
                 <EditOfferForm offer={offer} />
               </details>
 
-              <div className="border-line mt-4 flex flex-wrap gap-3 border-t pt-4">
+              <div className="mt-4 flex flex-wrap gap-3">
                 <form action={moderateOffer}>
                   <input name="id" type="hidden" value={offer.id} />
                   <input name="decision" type="hidden" value="approved" />

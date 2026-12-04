@@ -95,7 +95,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
   const errors = state.status === "invalid" ? state.errors : {};
 
   return (
-    <form action={action} className="mt-4 flex flex-col gap-4" noValidate>
+    <form action={action} className="mt-4 flex flex-col gap-6" noValidate>
       <input name="id" type="hidden" value={offer.id} />
 
       {state.status === "ok" ? (
@@ -109,54 +109,70 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
         </p>
       ) : null}
 
-      <TextField
-        defaultValue={offer.title}
-        error={errors.title}
-        id={`${offer.id}-title`}
-        label="Título"
-        name="title"
-      />
-      <TextField
-        defaultValue={offer.description}
-        error={errors.description}
-        id={`${offer.id}-description`}
-        label="Descripción"
-        name="description"
-        rows={3}
-      />
-      <TextField
-        defaultValue={offer.conditions}
-        error={errors.conditions}
-        id={`${offer.id}-conditions`}
-        label="Condiciones"
-        name="conditions"
-      />
-      <TextField
-        defaultValue={offer.value}
-        error={errors.value}
-        id={`${offer.id}-value`}
-        label="Valor"
-        name="value"
-      />
+      {/* Two groups split by a rule, the same way the submission form is: the
+          text a reader sees, then the dates that decide whether they see it at
+          all. No rule above the first group because the disclosure this form
+          sits inside already draws one. */}
+      <fieldset className="flex flex-col gap-4">
+        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+          Lo que se publica
+        </legend>
 
-      <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          defaultValue={offer.validFrom}
-          error={errors.validFrom}
-          id={`${offer.id}-validFrom`}
-          label="Empieza el"
-          name="validFrom"
-          type="date"
+          defaultValue={offer.title}
+          error={errors.title}
+          id={`${offer.id}-title`}
+          label="Título"
+          name="title"
         />
         <TextField
-          defaultValue={offer.validTo}
-          error={errors.validTo}
-          id={`${offer.id}-validTo`}
-          label="Termina el"
-          name="validTo"
-          type="date"
+          defaultValue={offer.description}
+          error={errors.description}
+          id={`${offer.id}-description`}
+          label="Descripción"
+          name="description"
+          rows={3}
         />
-      </div>
+        <TextField
+          defaultValue={offer.conditions}
+          error={errors.conditions}
+          id={`${offer.id}-conditions`}
+          label="Condiciones"
+          name="conditions"
+        />
+        <TextField
+          defaultValue={offer.value}
+          error={errors.value}
+          id={`${offer.id}-value`}
+          label="Valor"
+          name="value"
+        />
+      </fieldset>
+
+      <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
+        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+          Vigencia
+        </legend>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            defaultValue={offer.validFrom}
+            error={errors.validFrom}
+            id={`${offer.id}-validFrom`}
+            label="Empieza el"
+            name="validFrom"
+            type="date"
+          />
+          <TextField
+            defaultValue={offer.validTo}
+            error={errors.validTo}
+            id={`${offer.id}-validTo`}
+            label="Termina el"
+            name="validTo"
+            type="date"
+          />
+        </div>
+      </fieldset>
 
       <SaveButton />
     </form>
