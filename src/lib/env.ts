@@ -5,6 +5,10 @@ const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }),
   BETTER_AUTH_SECRET: z.string().min(32),
   INGEST_TOKEN: z.string().min(32),
+  // Optional on purpose: with no DSN the SDK stays silent and the app runs
+  // unchanged, so a local checkout and every test need nothing extra. Empty
+  // counts as absent: .env.example ships it blank, and z.url() rejects "".
+  NEXT_PUBLIC_SENTRY_DSN: z.url().optional().or(z.literal("")),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -15,6 +19,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     NEXT_PUBLIC_SITE_URL: source.NEXT_PUBLIC_SITE_URL,
     BETTER_AUTH_SECRET: source.BETTER_AUTH_SECRET,
     INGEST_TOKEN: source.INGEST_TOKEN,
+    NEXT_PUBLIC_SENTRY_DSN: source.NEXT_PUBLIC_SENTRY_DSN,
   });
 
   if (!parsed.success) {

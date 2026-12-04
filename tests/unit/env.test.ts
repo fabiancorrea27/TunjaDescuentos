@@ -55,4 +55,19 @@ describe("parseEnv", () => {
       /INGEST_TOKEN/,
     );
   });
+
+  it("runs without a Sentry DSN, so local work and tests need nothing extra", () => {
+    expect(parseEnv(valid)).toEqual(valid);
+  });
+
+  it("accepts the blank DSN that .env.example ships", () => {
+    // Copying .env.example as-is must not stop the app: a blank DSN is absent.
+    expect(() => parseEnv({ ...valid, NEXT_PUBLIC_SENTRY_DSN: "" })).not.toThrow();
+  });
+
+  it("rejects a DSN that is not a url when one is given", () => {
+    expect(() => parseEnv({ ...valid, NEXT_PUBLIC_SENTRY_DSN: "not-a-url" })).toThrow(
+      /NEXT_PUBLIC_SENTRY_DSN/,
+    );
+  });
 });
