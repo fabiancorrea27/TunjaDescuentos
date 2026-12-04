@@ -68,6 +68,8 @@ Neither way in publishes anything. Both write with `moderation: "pending"`, and 
 
 Migrations live in `prisma/migrations` and are applied with `prisma migrate deploy`. They are never generated against a database somebody is using.
 
+**`npm run build` applies them.** The build script is `prisma migrate deploy && next build`, so every Vercel deploy migrates the database it is deploying against before serving a single request. That closes the gap that let a preview run for hours against a schema six migrations behind: the app imported, the pages answered `200`, and every database read failed with `P2022` behind an error screen. `prisma migrate deploy` is a no-op when there is nothing pending, and it works through Neon's pooled endpoint — verified by rolling one migration back on a throwaway branch and re-applying it through the pooler. The one skill it needs is `pg_advisory_lock`, which Neon supports.
+
 Before a migration reaches the main database, rehearse it on a Neon branch:
 
 ```powershell
@@ -75,13 +77,13 @@ $env:DATABASE_URL = "postgresql://<user>:<password>@<branch-host>.neon.tech/ofer
 npm run db:migrate
 ```
 
-Then confirm the migrations still describe `prisma/schema.prisma`. `db:drift` replays them into the throwaway container on port 5434 (`npm run db:test:up`, `DATABASE_URL_TEST`) and exits 2 when a change in the schema has no migration behind it:
+Then confirm the migrations still describe `prisma/schema.prisma`. `db:drift` compares the live schema against the datamodel and exits 2 when a change in the schema has no migration behind it:
 
 ```powershell
 npm run db:drift
 ```
 
-Only when both steps are clean, point `DATABASE_URL` at the main branch and run `npm run db:migrate` again.
+Only when both steps are clean, point `DATABASE_URL` at the main branch and run `npm run db:migrate` again. CI runs `db:drift` on every push, so a model edited without its migration fails the pull request instead of the deploy.
 
 ## Tests
 
