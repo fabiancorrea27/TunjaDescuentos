@@ -5,8 +5,12 @@ import { defineConfig, devices } from "@playwright/test";
 export const PORT = 3100;
 export const BASE_URL = `http://localhost:${PORT}`;
 
+// Pinned to 127.0.0.1 for the same reason the database suite is: the app's
+// driver reaches either, but the Prisma CLI resolves `localhost` to ::1 and
+// fails with P1001. That matters here because the webServer runs `npm run
+// build`, and the build applies migrations.
 export const E2E_ENV = {
-  DATABASE_URL: "postgresql://postgres:postgres@localhost:5434/ofertas?schema=public",
+  DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5434/ofertas?schema=public",
   NEXT_PUBLIC_SITE_URL: BASE_URL,
   BETTER_AUTH_SECRET: "e2e-secret-long-enough-to-sign-a-session",
   INGEST_TOKEN: "e2e-ingest-token-long-enough-to-pass",

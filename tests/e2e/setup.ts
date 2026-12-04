@@ -14,10 +14,10 @@ function run(command: string, args: string[], env: Record<string, string> = {}):
   }
 }
 
-// Same IPv4 pin as the database suite: the Prisma CLI resolves localhost to ::1
-// and fails with P3025 against this container. The seed script itself uses the
-// driver, which is happy with either.
-const cliUrl = E2E_ENV.DATABASE_URL.replace("localhost", "127.0.0.1");
+// E2E_ENV already pins 127.0.0.1, because the Prisma CLI resolves `localhost`
+// to ::1 and fails with P1001 against this container. The seed script itself
+// uses the driver, which is happy with either.
+const cliUrl = E2E_ENV.DATABASE_URL;
 
 // Seeding goes through `tsx` in a child process: Playwright loads this file as
 // CommonJS and the generated Prisma client is an ES module.

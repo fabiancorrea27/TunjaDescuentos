@@ -55,13 +55,13 @@ jobs:
 
       - run: npm test
 
-      # The build applies migrations to an empty database. This step then asks
-      # whether the migrations actually produce the schema in schema.prisma: a
-      # model edited without generating its migration fails here, not in
-      # production months later.
-      - run: npm run db:drift
-
       - run: npm run build
+
+      # After the build, which applies the migrations: comparing an empty
+      # database against the datamodel would report every table as drift. Now it
+      # asks whether the migrations actually produce schema.prisma, so a model
+      # edited without its migration fails here, not in production months later.
+      - run: npm run db:drift
 
   database:
     name: Against a real Postgres
