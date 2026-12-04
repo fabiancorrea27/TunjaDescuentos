@@ -68,6 +68,18 @@ A red check blocks the merge: `main` and `develop` require the `All checks passe
 
 Branch protection is a paid feature on private repositories, which is why this one is public.
 
+## Production errors
+
+`@sentry/nextjs` reports server, edge and browser errors through `instrumentation.ts` and its three `sentry.*.config.ts` files. It is wired without `withSentryConfig`: Next 16 builds with Turbopack, which does not wrap route handlers or components, so the SDK hooks into Next's own instrumentation instead. That also means source maps are not uploaded — stack traces come from the minified bundle.
+
+Set `NEXT_PUBLIC_SENTRY_DSN` in production. It is optional everywhere else: with no DSN the SDK stays silent and nothing is sent, so a local checkout and every test need nothing extra. The public prefix is deliberate — a DSN is a write-only key that ships in the browser bundle by design, which is what makes the one variable enough for all three runtimes.
+
+`src/lib/log.ts` writes one JSON line per event, and every place that catches an error reports both there and to Sentry: `ingest.*` in `POST /api/ingest`, plus `submission.failed`, `sign_in.failed`, `offer_edit.failed`, `offer_read.failed`, `admin_session_check.failed` and `detail_existence_check.failed`. Each carries the status or id that makes it findable, and the error goes through `errorFields`, which keeps the name, the code and the message.
+
+That helper exists because of how errors serialize: `message` and `stack` are not enumerable, so `JSON.stringify(new Error("x"))` is `{}`, and passing the whole object logs nothing useful. Picking the three fields by hand keeps `P1001` and friends, which is what makes a Prisma failure findable.
+
+A Prisma message is sanitized before it is logged. Prisma prefixes the cause with a quote of the source file it failed in, and those quoted lines carry whatever the call site held — an email, a submitted offer. Only the last line survives, so a duplicate key logs `Unique constraint failed on the constraint: user_email_key` and never the value that caused it. The rest stays in Sentry's stack trace, where it can be read but not scraped out of a log line. Neither the ingest token nor the bearer header is ever logged.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
