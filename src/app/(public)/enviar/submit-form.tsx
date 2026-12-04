@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import { submitOffer } from "@/app/(public)/enviar/actions";
 import type { SubmissionState } from "@/lib/offers/submission";
+import type { RestaurantSummary } from "@/lib/offers/types";
 
 const initialState: SubmissionState = { status: "idle" };
 
@@ -71,7 +72,7 @@ function TextField({ name, label, error, hint, type = "text" }: FieldProps & { t
   );
 }
 
-export function SubmitForm() {
+export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }) {
   const [state, action] = useActionState(submitOffer, initialState);
 
   if (state.status === "ok") {
@@ -96,23 +97,38 @@ export function SubmitForm() {
         </p>
       ) : null}
 
-      <TextField
-        error={errors.restaurantName}
-        label="Nombre del restaurante"
-        name="restaurantName"
-      />
-      <TextField
-        error={errors.category}
-        hint="Por ejemplo: hamburguesas, parrilla, postres."
-        label="Tipo de comida"
-        name="category"
-      />
-      <TextField
-        error={errors.zone}
-        hint="Por ejemplo: Centro, UPTC, Las Quintas."
-        label="Zona"
-        name="zone"
-      />
+      <div className="flex flex-col gap-1.5">
+        <label className="text-ink text-sm font-medium" htmlFor="restaurantId">
+          Restaurante
+        </label>
+        <select
+          aria-describedby={
+            errors.restaurantId ? "restaurantId-error" : "restaurantId-hint"
+          }
+          aria-invalid={errors.restaurantId ? true : undefined}
+          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+          defaultValue=""
+          id="restaurantId"
+          name="restaurantId"
+        >
+          <option disabled value="">
+            Elige tu restaurante
+          </option>
+          {restaurants.map((restaurant) => (
+            <option key={restaurant.id} value={restaurant.id}>
+              {restaurant.zone === null
+                ? `${restaurant.name} · ${restaurant.category}`
+                : `${restaurant.name} · ${restaurant.category} · ${restaurant.zone}`}
+            </option>
+          ))}
+        </select>
+        <p className="text-muted text-xs" id="restaurantId-hint">
+          Si el tuyo no está en la lista, escríbenos y lo añadimos.
+        </p>
+        {errors.restaurantId ? (
+          <FieldError id="restaurantId-error" message={errors.restaurantId} />
+        ) : null}
+      </div>
       <TextField
         error={errors.contact}
         hint="No lo publicamos: es solo para responderte."

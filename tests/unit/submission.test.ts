@@ -9,9 +9,7 @@ const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 
 const valid = {
-  restaurantName: "Wok Andino",
-  category: "comida asiática",
-  zone: "Centro",
+  restaurantId: "wok-andino",
   contact: "3001234567",
   title: "Bebida gratis con el menú",
   description: "Limonada natural sin costo con el menú del día.",
@@ -30,12 +28,43 @@ describe("offerSubmission", () => {
   it("trims the text before storing it", () => {
     const parsed = offerSubmission.parse({
       ...valid,
-      restaurantName: "  Wok Andino  ",
+      contact: "  3001234567  ",
       title: "  Bebida gratis  ",
     });
 
-    expect(parsed.restaurantName).toBe("Wok Andino");
+    expect(parsed.contact).toBe("3001234567");
     expect(parsed.title).toBe("Bebida gratis");
+  });
+
+  it("requires a restaurant chosen from the directory", () => {
+    const result = offerSubmission.safeParse({ ...valid, restaurantId: "" });
+
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error?.issues ?? []).restaurantId).toBe(
+      "Elige tu restaurante.",
+    );
+  });
+
+  it("says which field to fill when the select submits nothing at all", () => {
+    // The disabled placeholder option is not submitted, so the value is null,
+    // not "". Zod rejects on the type before min() runs, and without a message
+    // there it reports its own English default.
+    const result = offerSubmission.safeParse({ ...valid, restaurantId: null });
+
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error?.issues ?? []).restaurantId).toBe(
+      "Elige tu restaurante.",
+    );
+  });
+
+  it("no longer accepts a restaurant name, category or zone", () => {
+    // The three free-text fields are gone on purpose: they let an anonymous
+    // request create a restaurant and set the public filter values.
+    const parsed = offerSubmission.parse(valid);
+
+    expect(parsed).not.toHaveProperty("restaurantName");
+    expect(parsed).not.toHaveProperty("category");
+    expect(parsed).not.toHaveProperty("zone");
   });
 
   it("rejects an offer that ends before it starts", () => {
@@ -78,13 +107,15 @@ describe("offerSubmission", () => {
   it("points each message at its own field", () => {
     const result = offerSubmission.safeParse({
       ...valid,
-      restaurantName: "",
+      contact: "",
       description: "corta",
     });
 
     const errors = fieldErrors(result.error?.issues ?? []);
 
-    expect(errors.restaurantName).toBe("Escribe el nombre del restaurante.");
+    expect(errors.contact).toBe(
+      "Déjanos un email o un teléfono para responderte.",
+    );
     expect(errors.description).toBe(
       "Describe la promoción con un poco más de detalle.",
     );

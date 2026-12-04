@@ -6,21 +6,17 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha.");
 
 export const offerSubmission = z
   .object({
-    restaurantName: z
-      .string()
-      .trim()
-      .min(2, "Escribe el nombre del restaurante.")
-      .max(80, "El nombre es demasiado largo."),
-    category: z
-      .string()
-      .trim()
-      .min(2, "Cuéntanos qué tipo de comida sirves.")
-      .max(40, "La categoría es demasiado larga."),
-    zone: z
-      .string()
-      .trim()
-      .min(2, "Dinos en qué zona estás.")
-      .max(40, "La zona es demasiado larga."),
+    // A choice from the directory, not a name. The form used to take the
+    // restaurant name, category and zone as free text and create the restaurant
+    // if it did not exist, so an anonymous request could add rows and change
+    // the public category and zone filters. The id has to exist; the action
+    // checks that against the catalogue.
+    // Two rejections, not one. The type message covers the disabled option,
+    // which is not submitted at all so the value arrives as null; `.min(1)`
+    // covers a hand-crafted empty string, which the type alone would accept.
+    restaurantId: z
+      .string({ message: "Elige tu restaurante." })
+      .min(1, "Elige tu restaurante."),
     contact: z
       .string()
       .trim()
@@ -70,9 +66,7 @@ export type SubmissionState =
   | { status: "error"; message: string };
 
 export const SUBMISSION_FIELDS: readonly SubmissionField[] = [
-  "restaurantName",
-  "category",
-  "zone",
+  "restaurantId",
   "contact",
   "title",
   "description",

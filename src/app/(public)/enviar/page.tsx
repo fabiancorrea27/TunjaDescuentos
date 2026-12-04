@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+
+import { readOrUnavailable } from "@/lib/offers/read";
+import { offerReader } from "@/lib/offers/repository";
 
 import { SubmitForm } from "./submit-form";
+
+// The restaurant list is read per request, so the route is never prerendered.
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Envía tu oferta",
@@ -9,7 +16,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/enviar" },
 };
 
-export default function SubmitPage() {
+export default async function SubmitPage() {
+  // The date is unstable, so it cannot be prerendered: wait for the request
+  // before reading it, the same way the other listing pages do.
+  await connection();
+  const restaurants = await readOrUnavailable(() =>
+    offerReader.getRestaurants(new Date()),
+  );
+
   return (
     <main className="mx-auto w-full max-w-xl px-5 py-12">
       <h1 className="text-3xl font-semibold tracking-tight">Envía tu oferta</h1>
@@ -18,7 +32,14 @@ export default function SubmitPage() {
         tardar un día en aparecer.
       </p>
 
-      <SubmitForm />
+      {restaurants === null ? (
+        <p className="border-line bg-surface mt-8 rounded-xl border p-5 text-sm" role="status">
+          No pudimos cargar la lista de restaurantes ahora mismo. Inténtalo de
+          nuevo en un rato.
+        </p>
+      ) : (
+        <SubmitForm restaurants={restaurants} />
+      )}
     </main>
   );
 }

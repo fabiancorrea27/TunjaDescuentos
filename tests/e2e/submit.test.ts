@@ -25,9 +25,7 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
     page.getByRole("heading", { level: 1, name: "Envía tu oferta" }),
   ).toBeVisible();
 
-  await page.getByLabel("Nombre del restaurante").fill("Panadería E2E");
-  await page.getByLabel("Tipo de comida").fill("panadería");
-  await page.getByLabel("Zona").fill("Centro");
+  await page.getByLabel("Restaurante").selectOption("e2e-parrilla");
   await page.getByLabel("Email o teléfono").fill("3001234567");
   await page.getByLabel("Título de la oferta").fill("Pan dulce de cortesía");
   await page
@@ -43,7 +41,7 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
 
   const confirmation = page.getByRole("status");
   await expect(confirmation).toContainText("Recibimos tu oferta");
-  await expect(page.getByLabel("Nombre del restaurante")).toHaveCount(0);
+  await expect(page.getByLabel("Restaurante")).toHaveCount(0);
 
   await page.goto("/");
   await expect(
@@ -59,6 +57,6 @@ test("explains what is missing instead of submitting an empty form", async ({
 
   await page.getByRole("button", { name: "Enviar oferta" }).click();
 
-  await expect(page.getByText("Escribe el nombre del restaurante.")).toBeVisible();
+  await expect(page.getByText("Elige tu restaurante.")).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
 });
