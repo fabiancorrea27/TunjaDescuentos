@@ -51,13 +51,13 @@ export default async function AuditPage() {
       </p>
 
       {entries.length > 0 ? (
-        <ul className="mt-8 grid gap-3">
+        <ul className="mt-8 grid gap-0">
           {entries.map((entry) => {
             const changes = changedFields(entry.before, entry.after);
 
             return (
               <li
-                className="border-line bg-surface rounded-xl border p-5"
+                className="border-line border-b py-4 first:border-t"
                 key={entry.id}
               >
                 <p className="text-sm">

@@ -7,9 +7,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-line border-b">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2">
           <Link
-            className="text-muted inline-flex min-h-11 items-center text-xs font-semibold tracking-[0.16em] uppercase"
+            className="text-muted inline-flex min-h-11 shrink-0 items-center text-xs font-semibold tracking-[0.16em] uppercase"
             href="/"
           >
             Ofertas Tunja

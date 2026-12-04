@@ -22,30 +22,30 @@ export default async function AdminLayout({
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-line border-b">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2">
-          <div className="flex min-w-0 items-baseline gap-3">
-            <span className="text-xs font-semibold tracking-[0.16em] uppercase">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0">
+            <span className="shrink-0 text-xs font-semibold tracking-[0.16em] uppercase">
               Panel
             </span>
             <Link
-              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+              className="text-muted hover:text-ink inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4"
               href="/admin"
             >
               Cola
             </Link>
             <Link
-              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+              className="text-muted hover:text-ink inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4"
               href="/admin/ofertas"
             >
               Ofertas
             </Link>
             <Link
-              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+              className="text-muted hover:text-ink inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4"
               href="/admin/historial"
             >
               Historial
             </Link>
-            <span className="text-muted truncate text-xs">
+            <span className="text-muted hidden truncate text-xs sm:inline">
               {session.user.email}
             </span>
           </div>

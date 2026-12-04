@@ -14,8 +14,11 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Secciones del sitio">
-      <ul className="flex items-center gap-4 text-sm">
+    // Below ~46rem the row cannot hold the brand and four links on one line, so
+    // the list scrolls sideways inside its own track instead of wrapping into
+    // three rows that push the content down the page.
+    <nav aria-label="Secciones del sitio" className="min-w-0 max-w-full">
+      <ul className="flex items-center justify-end gap-x-4 overflow-x-auto text-sm [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {links.map((link) => {
           const isCurrent =
             link.href === "/"
@@ -23,13 +26,13 @@ export function NavLinks() {
               : pathname.startsWith(link.href);
 
           return (
-            <li key={link.href}>
+            <li key={link.href} className="shrink-0">
               <Link
                 aria-current={isCurrent ? "page" : undefined}
                 className={
                   isCurrent
-                    ? "inline-flex min-h-11 items-center text-ink font-medium underline underline-offset-4"
-                    : "inline-flex min-h-11 items-center text-muted hover:text-ink active:text-ink"
+                    ? "text-ink inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4"
+                    : "text-muted hover:text-ink active:text-ink inline-flex min-h-11 items-center whitespace-nowrap"
                 }
                 href={link.href}
               >

@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import Link, { useLinkStatus } from "next/link";
 import type { ReactNode } from "react";
 
 import type {
@@ -109,7 +111,22 @@ function FilterLink({
       href={href}
     >
       {children}
+      <PendingDot />
     </Link>
+  );
+}
+
+// A dot that only appears if the navigation actually takes time, so a fast
+// filter change does not flash. It reserves its space at all times, which keeps
+// the label from shifting when it fades in.
+function PendingDot() {
+  const { pending } = useLinkStatus();
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`ml-1.5 inline-block size-1.5 shrink-0 rounded-full bg-current transition-opacity duration-150 ${pending ? "opacity-60" : "opacity-0"}`}
+    />
   );
 }
 

@@ -30,7 +30,7 @@ export function LoginForm() {
   const invalid = state?.error !== undefined && state?.error !== null;
 
   return (
-    <form action={action} className="mt-8 flex flex-col gap-4">
+    <form action={action} className="mt-6 flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label className="text-ink text-sm font-medium" htmlFor="email">
           Email

@@ -53,17 +53,17 @@ export default async function PublishedOffers() {
       </p>
 
       {offers.length > 0 ? (
-        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+        <ul className="mt-8 grid gap-0 md:grid-cols-2 md:gap-x-12">
           {offers.map((offer) => (
             <li
-              className="border-line bg-surface flex flex-col rounded-xl border p-5"
+              className="border-line flex flex-col border-b py-5 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
               key={offer.id}
             >
-              <p className="text-muted text-xs tracking-wide uppercase">
+              <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
                 {offer.restaurantName}
               </p>
               <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
-              <p className="text-muted mt-1 line-clamp-2 text-sm">
+              <p className="text-muted mt-1 line-clamp-2 max-w-[70ch] text-sm">
                 {offer.description}
               </p>
               <p className="text-muted mt-3 text-xs">
@@ -121,13 +121,13 @@ export default async function PublishedOffers() {
             intactos.
           </p>
 
-          <ul className="mt-6 grid gap-3 md:grid-cols-2">
+          <ul className="mt-6 grid gap-0 md:grid-cols-2 md:gap-x-12">
             {withdrawn.map((offer) => (
               <li
-                className="border-line rounded-xl border border-dashed p-5"
+                className="border-line border-b py-4 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
                 key={offer.id}
               >
-                <p className="text-muted text-xs tracking-wide uppercase">
+                <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
                   {offer.restaurantName}
                 </p>
                 <h3 className="mt-1 font-semibold">{offer.title}</h3>

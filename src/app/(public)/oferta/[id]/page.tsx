@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { ErrorScreen } from "@/components/error-screen";
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
+import { offerHighlight } from "@/lib/offers/highlight";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
@@ -17,6 +18,11 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/oferta/[id]">): Promise<Metadata> {
+  // The status depends on today, which is unstable while prerendering. Waiting
+  // for the request is what the page component already does; without it this
+  // function throws "unstable value `new Date()`" on every load of the detail.
+  await connection();
+
   const { id } = await params;
   const offer = await readOrUnavailable(() =>
     offerReader.getOfferById(id, new Date()),
@@ -59,25 +65,42 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
   }
 
   const days = daysLeft(offer.validTo, new Date());
+  const highlight = offerHighlight(offer.type, offer.value);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <Link
-        className="text-muted inline-flex min-h-11 items-center text-sm hover:text-ink"
+        className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm"
         href="/"
       >
         Volver a las ofertas de hoy
       </Link>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,42rem)_minmax(0,20rem)] lg:items-start lg:justify-between lg:gap-12">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-16">
         <article>
-          <p className="text-muted text-xs tracking-[0.12em] uppercase">
+          <Link
+            className="text-muted hover:text-ink text-xs tracking-[0.12em] uppercase underline-offset-4 hover:underline"
+            href={`/restaurantes/${offer.restaurant.id}`}
+          >
             {offer.restaurant.name}
+            {offer.restaurant.zone === null
+              ? ""
+              : ` · ${offer.restaurant.zone}`}
+          </Link>
+
+          <p className="text-accent mt-3 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
+            {highlight.headline}
+            {highlight.detail === null ? null : (
+              <span className="text-muted mt-1 block text-sm font-semibold tracking-[0.08em] uppercase">
+                {highlight.detail}
+              </span>
+            )}
           </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-balance">
             {offer.title}
           </h1>
-          <p className="mt-3">{offer.description}</p>
+          <p className="mt-3 max-w-[65ch] text-pretty">{offer.description}</p>
 
           <p
             className={`mt-4 text-sm font-medium ${offerStatusTone(offer.status)}`}
@@ -121,7 +144,14 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
                 Restaurante
               </dt>
               <dd className="mt-1">
-                {offer.restaurant.name} · {offer.restaurant.category}
+                <Link
+                  className="hover:text-ink underline underline-offset-4"
+                  href={`/restaurantes/${offer.restaurant.id}`}
+                >
+                  {offer.restaurant.name}
+                </Link>
+                {" · "}
+                {offer.restaurant.category}
                 {offer.restaurant.zone === null
                   ? ""
                   : ` · ${offer.restaurant.zone}`}

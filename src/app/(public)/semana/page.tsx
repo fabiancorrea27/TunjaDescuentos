@@ -124,7 +124,7 @@ export default async function WeekPage({
                 <h2 className="text-muted text-sm first-letter:uppercase">
                   {formatLongDay(day)}
                 </h2>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="border-line grid gap-x-12 gap-y-0 border-t sm:grid-cols-2">
                   {group.map((offer) => (
                     <OfferCard key={offer.id} level={3} offer={offer} />
                   ))}
