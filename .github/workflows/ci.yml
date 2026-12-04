@@ -17,10 +17,25 @@ jobs:
   checks:
     name: Lint, types, unit tests and build
     runs-on: ubuntu-latest
+    # The build applies migrations, so it needs a real database. That is the
+    # point: a migration that cannot run from scratch fails here instead of
+    # failing the deploy against a database nobody looked at.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ofertas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Valid but throwaway: the build validates every variable at import time,
-      # and these are never used against a real service.
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/ofertas?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/ofertas?schema=public
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       BETTER_AUTH_SECRET: ci-only-secret-long-enough-to-sign-a-session
       INGEST_TOKEN: ci-only-ingest-token-long-enough-to-pass
@@ -41,6 +56,12 @@ jobs:
       - run: npm test
 
       - run: npm run build
+
+      # After the build, which applies the migrations: comparing an empty
+      # database against the datamodel would report every table as drift. Now it
+      # asks whether the migrations actually produce schema.prisma, so a model
+      # edited without its migration fails here, not in production months later.
+      - run: npm run db:drift
 
   database:
     name: Against a real Postgres
@@ -82,6 +103,13 @@ jobs:
       - run: npx playwright install chromium
 
       - run: npx playwright install-deps chromium
+
+      # Before Playwright, not inside it. The webServer runs `npm run build`,
+      # the build applies migrations, and Playwright starts the webServer
+      # before its globalSetup — so the database has to be up before the run
+      # begins. globalSetup repeats this idempotently for local runs, where
+      # there is no workflow to do it first.
+      - run: docker compose up -d --wait db-test
 
       # The suite brings up `db-test` itself and builds the app before serving
       # it, so nothing else is needed here.
