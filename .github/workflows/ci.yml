@@ -72,6 +72,11 @@ jobs:
 
       - run: npm ci
 
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - run: npx playwright install --with-deps chromium
 
       # The suite brings up `db-test` itself and builds the app before serving
