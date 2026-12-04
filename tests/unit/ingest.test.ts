@@ -8,6 +8,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const { ingestOffers } = await import("@/lib/offers/ingest");
+const { ingestPayload } = await import("@/lib/offers/ingest-payload");
 
 const offer = {
   username: "tiger_food_colombia",
@@ -112,5 +113,28 @@ describe("ingestOffers", () => {
     const created = upsert.mock.calls[0][0].create;
     expect(created.validFrom.toISOString()).toBe("2026-11-26T00:00:00.000Z");
     expect(created.validTo.toISOString()).toBe("2026-11-27T00:00:00.000Z");
+  });
+});
+
+// The token is the only thing in front of the route, so the payload size is a
+// boundary too: without a cap, one request becomes an unbounded loop of
+// sequential queries.
+describe("ingestPayload", () => {
+  it("accepts a payload up to the cap", () => {
+    const offers = Array.from({ length: 200 }, (_, index) => ({
+      ...offer,
+      shortcode: `SC${index}`,
+    }));
+
+    expect(ingestPayload.safeParse({ offers }).success).toBe(true);
+  });
+
+  it("rejects a payload one over the cap", () => {
+    const offers = Array.from({ length: 201 }, (_, index) => ({
+      ...offer,
+      shortcode: `SC${index}`,
+    }));
+
+    expect(ingestPayload.safeParse({ offers }).success).toBe(false);
   });
 });

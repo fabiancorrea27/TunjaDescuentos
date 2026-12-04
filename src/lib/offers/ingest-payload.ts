@@ -40,8 +40,11 @@ export const ingestOffer = z.object({
 
 export type IngestOffer = z.infer<typeof ingestOffer>;
 
+// A bounded array: the token is the only thing in front of this route, so one
+// leaked token should not turn a single request into tens of thousands of
+// sequential queries. A run is a few posts per account, so 200 is generous.
 export const ingestPayload = z.object({
-  offers: z.array(ingestOffer),
+  offers: z.array(ingestOffer).max(200),
 });
 
 export type IngestPayload = z.infer<typeof ingestPayload>;

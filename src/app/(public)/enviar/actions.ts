@@ -4,7 +4,11 @@ import * as Sentry from "@sentry/nextjs";
 import { headers } from "next/headers";
 
 import { errorFields, logEvent } from "@/lib/log";
-import { consumeSubmission } from "@/lib/offers/rate-limit";
+import { prisma } from "@/lib/db";
+import {
+  consumeSubmission,
+  pruneSubmissionWindows,
+} from "@/lib/offers/rate-limit";
 import { saveSubmission } from "@/lib/offers/submit";
 import {
   offerSubmission,
@@ -23,9 +27,7 @@ export async function submitOffer(
   formData: FormData,
 ): Promise<SubmissionState> {
   const parsed = offerSubmission.safeParse({
-    restaurantName: formData.get("restaurantName"),
-    category: formData.get("category"),
-    zone: formData.get("zone"),
+    restaurantId: formData.get("restaurantId"),
     contact: formData.get("contact"),
     title: formData.get("title"),
     description: formData.get("description"),
@@ -41,14 +43,33 @@ export async function submitOffer(
   }
 
   try {
-    if (!(await consumeSubmission(await clientIp()))) {
+    // The id comes from the client, so it is checked against the catalogue
+    // before anything is written. Without this a request could guess an id and
+    // write an offer for a restaurant that does not exist.
+    const restaurant = await prisma.restaurant.findUnique({
+      where: { id: parsed.data.restaurantId },
+      select: { id: true },
+    });
+
+    if (restaurant === null) {
+      return {
+        status: "invalid",
+        errors: { restaurantId: "Ese restaurante no está en el directorio." },
+      };
+    }
+
+    const ip = await clientIp();
+    if (!(await consumeSubmission(ip))) {
       return {
         status: "error",
         message: "Recibimos varios envíos desde tu conexión. Inténtalo más tarde.",
       };
     }
 
-    await saveSubmission(parsed.data);
+    await saveSubmission(restaurant.id, parsed.data);
+    // Expired windows are cleared only after a submission that counts, so the
+    // table does not grow one row per IP per hour forever.
+    await pruneSubmissionWindows(ip, Date.now());
     return { status: "ok" };
   } catch (error) {
     Sentry.captureException(error);
