@@ -104,6 +104,13 @@ jobs:
 
       - run: npx playwright install-deps chromium
 
+      # Before Playwright, not inside it. The webServer runs `npm run build`,
+      # the build applies migrations, and Playwright starts the webServer
+      # before its globalSetup — so the database has to be up before the run
+      # begins. globalSetup repeats this idempotently for local runs, where
+      # there is no workflow to do it first.
+      - run: docker compose up -d --wait db-test
+
       # The suite brings up `db-test` itself and builds the app before serving
       # it, so nothing else is needed here.
       - run: npm run test:e2e
