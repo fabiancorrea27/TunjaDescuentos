@@ -2,6 +2,12 @@
 
 A public directory of the food deals that restaurants in Tunja, Colombia, post every day on Instagram — collected in one place, organized by what is still valid today.
 
+![The home page: offers valid today, ordered by how close they are to expiring](docs/screenshots/home-desktop.png)
+
+| Offers | Submit | Restaurants |
+|---|---|---|
+| ![An offer page on a phone](docs/screenshots/offer-mobile.png) | ![The public submission form on a phone](docs/screenshots/submit-mobile.png) | ![The restaurant directory](docs/screenshots/restaurants-desktop.png) |
+
 ## The problem
 
 A deal in Tunja lives for a few hours in an Instagram story, or gets buried under the next three posts. Nobody who is deciding where to eat scrolls through twenty restaurant accounts to find out what is on offer tonight, and the restaurant loses reach exactly when it matters.
@@ -15,6 +21,24 @@ A deal in Tunja lives for a few hours in an Instagram story, or gets buried unde
 - Expires offers on its own: a two-for-one that ended on Sunday stops showing on Monday.
 - Accepts offers submitted by restaurants through a public form, which go through moderation before publishing.
 
+## Running it
+
+Prerequisites: Node 20 or newer, Docker (for the database), and — only for the scraper — Python 3.
+
+```powershell
+npm install
+Copy-Item .env.example .env          # generate the two secrets it asks for
+npm run stack                        # database, migrations, seed, dev server
+```
+
+`npm run stack` brings up Postgres from `compose.yml`, applies the migrations, seeds the sample catalogue and the single admin account, and starts `next dev` on port 3000. If port 3000 is already taken it says so and stops rather than serving the wrong app.
+
+The app refuses to start without four of them: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `INGEST_TOKEN`. Each is documented in `.env.example`, and the two secrets have a generator command in the comment above them — `src/lib/env.ts` validates the whole set at startup and names the missing one instead of failing later. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read by `npm run db:admin`, which creates the single admin account and leaves the password untouched if the account already exists. `NEXT_PUBLIC_SENTRY_DSN` is optional: with no value the SDK stays silent, which is what a local checkout wants.
+
+To write data from the scraper instead of the seed, see [`scraper/README.md`](scraper/README.md). The panel is at `/admin`, with the credentials from `.env`.
+
+Both the database and the e2e suites bring up their own throwaway container, so none of the commands below touch the database you are working in.
+
 ## Stack
 
 | Layer | Choice |
@@ -24,8 +48,21 @@ A deal in Tunja lives for a few hours in an Instagram story, or gets buried unde
 | Styling | Tailwind CSS 4, shadcn/ui |
 | Database | PostgreSQL on Neon |
 | ORM | Prisma 7 |
-| Auth | Better Auth (single admin) |
+| Auth | Better Auth (single admin; the proxy guards the pages, each server action re-checks the session) |
+| Validation | Zod 4, one schema per boundary: ingest, form, env |
+| Errors | Sentry for production, plus one JSON log line per event |
+| Capture | Python scraper, run from a residential IP ([`scraper/README.md`](scraper/README.md)) |
 | Hosting | Vercel |
+
+## How it flows
+
+```
+Instagram ──▶ scraper (Python)  ──POST /api/ingest──▶  ┐
+                                                       ├──▶ Postgres ──▶ moderation ──▶ public pages
+public form ──▶ server action ───────────────────────▶  ┘
+```
+
+Neither way in publishes anything. Both write with `moderation: "pending"`, and only an authenticated admin approving an offer makes it visible. That is the control that keeps garbage out of the public catalogue — the validation on each route only keeps the queue readable.
 
 ## Migrations
 
@@ -67,6 +104,20 @@ The database and e2e suites are separate jobs because `npm test` skips them by d
 A red check blocks the merge: `main` and `develop` require the `All checks passed` status, and `develop` also requires a pull request. That job depends on the other three and fails if any of them fails or is cancelled, so adding a job later does not mean editing the ruleset again. Neither ruleset has bypass actors.
 
 Branch protection is a paid feature on private repositories, which is why this one is public.
+
+## Dependency updates
+
+`.github/dependabot.yml` opens one grouped PR per week for patch and minor bumps, across npm, pip (the scraper) and the GitHub Actions themselves. Every major is ignored on purpose and handled by hand: `npm outdated` currently reports `prisma` 8.0.0-rc.40 and `typescript` 7 as "latest", and neither is something to merge because a bot proposed it. Prisma 8 is a release candidate whose CLI no longer reads `schema.prisma`, and the project pins `prisma@^7` for exactly that reason.
+
+Grouping matters more than it looks: without it, four patch bumps across a monorepo-ish dependency tree arrive as four PRs that each run the full CI — database suite, Playwright and Lighthouse — for one line of change.
+
+## Security headers
+
+`next.config.ts` sends a `Content-Security-Policy` and four hardening headers on every path, from `src/lib/security-headers.ts`: `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`.
+
+The CSP allows scripts from no origin but this one, which blocks a third-party `<script src>` — verified in a browser, not assumed. What it does not do is stop a same-origin XSS payload: that needs a nonce or hashes, and both are ruled out here. A nonce requires dynamic rendering on every request, and the app builds with `cacheComponents` and `partialPrefetching` (PPR), which Next documents as incompatible with nonces because the prerendered shell has no request to carry one. So `'unsafe-inline'` stays in `script-src`, and it is there for Next's own inline scripts: removing it blocks the Turbopack bootstrap and the RSC stream, which stops the page from hydrating — measured at 3 to 11 CSP violations per route. `connect-src` allows Sentry's ingest host and nothing else, or browser error reporting would go quiet the moment this shipped.
+
+`X-Frame-Options` is deliberately absent; `frame-ancestors 'none'` supersedes it. `Strict-Transport-Security` includes subdomains, so any subdomain that only speaks HTTP becomes unreachable for the browser's two-year window — that is the one header to check before pointing a new host at production.
 
 ## Production errors
 
