@@ -15,6 +15,10 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
+  // The restaurant read depends on today for its active offers, and today is
+  // unstable during prerender. Wait for the request, as the page component does.
+  await connection();
+
   const { slug } = await params;
   const restaurant = await readOrUnavailable(() =>
     offerReader.getRestaurantBySlug(slug, new Date()),
@@ -106,7 +110,7 @@ export default async function RestaurantPage({
 
       <section
         aria-label={`Ofertas de ${restaurant.name}`}
-        className="mt-6 grid gap-4 sm:grid-cols-2"
+        className="border-line mt-6 grid gap-x-12 gap-y-0 border-t sm:grid-cols-2"
       >
         {offers.length === 0 ? (
           <p className="text-muted text-sm sm:col-span-full">
