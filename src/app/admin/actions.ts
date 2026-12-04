@@ -1,5 +1,6 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { isAPIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -13,6 +14,7 @@ import {
 } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
 import { getAdminSession } from "@/lib/auth/session";
+import { errorFields, logEvent } from "@/lib/log";
 import { fieldErrors } from "@/lib/offers/submission";
 import { offerEdit, type EditState } from "@/lib/moderation/edit";
 import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
@@ -50,7 +52,10 @@ export async function signIn(
       return { error: "Email o contraseña incorrectos." };
     }
 
-    console.error("sign-in failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "sign_in.failed", {
+      error: errorFields(error),
+    });
     return { error: "No se pudo iniciar sesión ahora mismo. Inténtalo de nuevo." };
   }
 
@@ -125,7 +130,11 @@ export async function saveOfferEdit(
       email: session.user.email,
     });
   } catch (error) {
-    console.error("offer edit failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "offer_edit.failed", {
+      offerId: id.data,
+      error: errorFields(error),
+    });
     return {
       status: "error",
       message: "No se pudo guardar el cambio ahora mismo. Inténtalo de nuevo.",

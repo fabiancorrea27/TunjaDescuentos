@@ -1,7 +1,9 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { headers } from "next/headers";
 
+import { errorFields, logEvent } from "@/lib/log";
 import { consumeSubmission } from "@/lib/offers/rate-limit";
 import { saveSubmission } from "@/lib/offers/submit";
 import {
@@ -49,7 +51,10 @@ export async function submitOffer(
     await saveSubmission(parsed.data);
     return { status: "ok" };
   } catch (error) {
-    console.error("offer submission failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "submission.failed", {
+      error: errorFields(error),
+    });
     return {
       status: "error",
       message: "No pudimos guardar tu oferta ahora mismo. Inténtalo de nuevo.",

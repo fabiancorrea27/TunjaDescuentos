@@ -26,6 +26,7 @@
     "@better-auth/prisma-adapter": "^1.7.20",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@sentry/nextjs": "^11.23.0",
     "better-auth": "^1.7.20",
     "next": "16.4.5",
     "react": "19.3.0",
