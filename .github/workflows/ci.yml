@@ -72,7 +72,16 @@ jobs:
 
       - run: npm ci
 
-      - run: npx playwright install --with-deps chromium
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # Split from the download so each step reports its own time: a slow apt
+      # mirror and a slow CDN download are indistinguishable when combined.
+      - run: npx playwright install chromium
+
+      - run: npx playwright install-deps chromium
 
       # The suite brings up `db-test` itself and builds the app before serving
       # it, so nothing else is needed here.
