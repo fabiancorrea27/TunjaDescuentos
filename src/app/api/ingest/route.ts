@@ -1,6 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { env } from "@/lib/env";
+import { errorFields, logEvent } from "@/lib/log";
 import { ingestOffers } from "@/lib/offers/ingest";
 import {
   duplicateShortcodes,
@@ -33,7 +36,10 @@ function bearer(request: Request): string | null {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const startedAt = Date.now();
+
   if (!tokenMatches(bearer(request))) {
+    logEvent("warn", "ingest.unauthorized", { status: 401 });
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -41,11 +47,16 @@ export async function POST(request: Request): Promise<Response> {
   try {
     body = await request.json();
   } catch {
+    logEvent("warn", "ingest.invalid_json", { status: 400 });
     return Response.json({ error: "Body is not valid JSON." }, { status: 400 });
   }
 
   const parsed = ingestPayload.safeParse(body);
   if (!parsed.success) {
+    logEvent("warn", "ingest.invalid_payload", {
+      status: 400,
+      issues: parsed.error.issues.map((issue) => issue.path.join(".")),
+    });
     return Response.json(
       {
         error: "Invalid payload.",
@@ -60,6 +71,10 @@ export async function POST(request: Request): Promise<Response> {
 
   const repeated = duplicateShortcodes(parsed.data.offers);
   if (repeated.length > 0) {
+    logEvent("warn", "ingest.repeated_shortcode", {
+      status: 400,
+      shortcodes: repeated,
+    });
     return Response.json(
       { error: "Repeated shortcode.", shortcodes: repeated },
       { status: 400 },
@@ -68,9 +83,22 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const result = await ingestOffers(parsed.data.offers);
+    logEvent("info", "ingest.stored", {
+      status: 202,
+      sent: parsed.data.offers.length,
+      accepted: result.accepted,
+      rejected: result.rejected,
+      durationMs: Date.now() - startedAt,
+    });
     return Response.json(result, { status: 202 });
   } catch (error) {
-    console.error("ingest failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "ingest.failed", {
+      status: 500,
+      sent: parsed.data.offers.length,
+      durationMs: Date.now() - startedAt,
+      error: errorFields(error),
+    });
     return Response.json(
       { error: "Could not store the offers." },
       { status: 500 },

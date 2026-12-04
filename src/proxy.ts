@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
@@ -6,6 +7,7 @@ import {
   adminAccess,
 } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
+import { errorFields, logEvent } from "@/lib/log";
 import { detailExists } from "@/lib/offers/detail-exists";
 import { parseDetailPath } from "@/lib/offers/detail-path";
 
@@ -19,7 +21,10 @@ async function guardAdmin(request: NextRequest): Promise<NextResponse> {
       (await auth.api.getSession({ headers: request.headers })) !== null;
   } catch (error) {
     // A failed check must never open the panel: no session means the login screen.
-    console.error("admin session check failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "admin_session_check.failed", {
+      error: errorFields(error),
+    });
   }
 
   const decision = adminAccess(request.nextUrl.pathname, hasSession);
@@ -52,7 +57,11 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next();
     }
   } catch (error) {
-    console.error("detail existence check failed", error);
+    Sentry.captureException(error);
+    logEvent("error", "detail_existence_check.failed", {
+      path: pathname,
+      error: errorFields(error),
+    });
     return NextResponse.next();
   }
 
