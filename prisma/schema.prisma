@@ -61,8 +61,15 @@ model Offer {
   title       String
   description String
   conditions  String
-  type        OfferType
-  value       String
+
+  // Only set for offers that came through the public form. It is how the
+  // moderator replies, and it must never be rendered on a public page: the
+  // form promises "No lo publicamos". Kept in its own column so it can be
+  // selected, deleted or exported without touching the published text.
+  contact String?
+
+  type  OfferType
+  value String
 
   validFrom   DateTime @db.Date
   validTo     DateTime @db.Date
