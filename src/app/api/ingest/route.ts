@@ -35,6 +35,67 @@ function bearer(request: Request): string | null {
   return request.headers.get("x-ingest-token");
 }
 
+// The array cap bounds how many offers one request may carry, but not how large
+// the request itself is: a body of any size would still be buffered and parsed
+// before that check ever ran. 2 MB covers the largest legitimate payload with
+// room to spare — a run of 200 offers, each field at the contract's limit, is
+// about 1.1 MB — and refuses the rest while it is still arriving.
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
+
+class BodyTooLarge extends Error {}
+class InvalidJson extends Error {}
+
+async function readJson(request: Request): Promise<unknown> {
+  // A declared length is a cheap early refusal, but it is caller-supplied and
+  // may be absent or wrong, so the stream is metered as well.
+  const declared = Number(request.headers.get("content-length"));
+
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    throw new BodyTooLarge();
+  }
+
+  if (request.body === null) {
+    throw new InvalidJson();
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        // Stop reading instead of buffering the rest of an oversized body.
+        await reader.cancel();
+        throw new BodyTooLarge();
+      }
+
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new InvalidJson();
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   const startedAt = Date.now();
 
@@ -45,8 +106,19 @@ export async function POST(request: Request): Promise<Response> {
 
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
+    body = await readJson(request);
+  } catch (error) {
+    if (error instanceof BodyTooLarge) {
+      logEvent("warn", "ingest.body_too_large", {
+        status: 413,
+        limitBytes: MAX_BODY_BYTES,
+      });
+      return Response.json(
+        { error: `Body exceeds ${MAX_BODY_BYTES} bytes.` },
+        { status: 413 },
+      );
+    }
+
     logEvent("warn", "ingest.invalid_json", { status: 400 });
     return Response.json({ error: "Body is not valid JSON." }, { status: 400 });
   }

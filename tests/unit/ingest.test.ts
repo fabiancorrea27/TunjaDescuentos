@@ -313,6 +313,64 @@ describe("ingestPayload", () => {
   it("still accepts a normal Instagram url", () => {
     expect(ingestPayload.safeParse({ offers: [offer] }).success).toBe(true);
   });
+
+  // The array cap bounds how many offers arrive, not how large each one is.
+  // These three fields were the only ones with no ceiling at all.
+  it("rejects an oversized username", () => {
+    const result = ingestPayload.safeParse({
+      offers: [{ ...offer, username: "u".repeat(65) }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects an oversized signal name", () => {
+    const result = ingestPayload.safeParse({
+      offers: [
+        {
+          ...offer,
+          evidence: { ...offer.evidence, signals: ["s".repeat(65)] },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects more signals than a caption can carry", () => {
+    const result = ingestPayload.safeParse({
+      offers: [
+        {
+          ...offer,
+          evidence: {
+            ...offer.evidence,
+            signals: Array.from({ length: 33 }, (_, i) => `s${i}`),
+          },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts what the extraction actually writes: a handle and a few signals", () => {
+    // extract.py takes the username from the captured post and the signals from
+    // a fixed set of patterns, so neither can approach these bounds.
+    const result = ingestPayload.safeParse({
+      offers: [
+        {
+          ...offer,
+          username: "tiger_food_colombia",
+          evidence: {
+            ...offer.evidence,
+            signals: ["2x1", "gratis", "cortesia", "promocion", "urgencia"],
+          },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+  });
 });
 
 function incoming(overrides: Partial<typeof offer> = {}): typeof offer {

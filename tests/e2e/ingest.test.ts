@@ -77,6 +77,78 @@ test("accepts a normal payload and stores it unapproved", async ({ request }) =>
   expect(await response.json()).toEqual({ accepted: 1, rejected: 0 });
 });
 
+// The offer-count cap bounds how many offers arrive, not how large the request
+// is. Oversized bodies are refused before they are buffered and parsed.
+test("refuses a body larger than the limit before reading it", async ({
+  request,
+}) => {
+  const huge = "x".repeat(2 * 1024 * 1024 + 1024);
+  const response = await request.post("/api/ingest", {
+    headers: {
+      authorization: `Bearer ${ingestToken}`,
+      "content-type": "application/json",
+      "content-length": String(huge.length),
+    },
+    data: huge,
+  });
+
+  expect(response.status()).toBe(413);
+});
+
+test("refuses an oversized body even when the declared length is a lie", async ({
+  request,
+}) => {
+  // A caller can claim a small length and still send a large body, so the
+  // stream itself is metered. This sends 3 MB while declaring 1 KB.
+  const body = JSON.stringify({
+    offers: Array.from({ length: 1 }, () => ({
+      ...payload().offers[0],
+      description: "d".repeat(3 * 1024 * 1024),
+    })),
+  });
+
+  const response = await request.post("/api/ingest", {
+    headers: {
+      authorization: `Bearer ${ingestToken}`,
+      "content-type": "application/json",
+      "content-length": "1024",
+    },
+    data: body,
+  });
+
+  expect(response.status()).toBe(413);
+});
+
+test("still accepts the largest payload the scraper can legitimately send", async ({
+  request,
+}) => {
+  // 200 offers, every capped field at the contract limit: about 1.1 MB, which
+  // must not be caught by the 2 MB body cap.
+  const limits = { title: 120, description: 400, conditions: 300, value: 80, caption: 2200 };
+  const offers = Array.from({ length: 200 }, (_, index) => ({
+    ...payload().offers[0],
+    shortcode: `SC${index}`,
+    url: `https://www.instagram.com/p/SC${index}/`,
+    title: "t".repeat(limits.title),
+    description: "d".repeat(limits.description),
+    conditions: "c".repeat(limits.conditions),
+    value: "v".repeat(limits.value),
+    evidence: {
+      shortcode: `SC${index}`,
+      caption: "x".repeat(limits.caption),
+      signals: Array.from({ length: 32 }, () => "s".repeat(64)),
+    },
+  }));
+
+  const response = await request.post("/api/ingest", {
+    headers: { authorization: `Bearer ${ingestToken}` },
+    data: { offers },
+  });
+
+  expect(response.status()).toBe(202);
+  expect(await response.json()).toEqual({ accepted: 200, rejected: 0 });
+});
+
 // A re-run that changes the text of an approved offer must send it back to the
 // queue instead of republishing it behind the moderator's decision.
 test("sends a changed approved offer back to the queue", async ({

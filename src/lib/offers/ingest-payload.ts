@@ -21,6 +21,15 @@ const shortcode = z
 // web link: a bare parse check also accepts javascript:, data: and ftp:.
 const webUrl = z.url({ protocol: /^https?$/ });
 
+// An Instagram handle is at most 30 characters; 64 leaves room for a future
+// change without letting the field be an unbounded string.
+const username = z.string().min(1).max(64);
+
+// extract.py sets this from a fixed set of signal patterns (`sorted(signals)`),
+// so a real run carries a handful of short names. The array was unbounded,
+// which made it the one field with no ceiling at all.
+const signals = z.array(z.string().min(1).max(64)).max(32);
+
 // What extract.py writes, one entry per offer. `evidence` is required on
 // purpose: an ingested offer has to say which post and which signals produced
 // it, or a reviewer cannot tell a real deal from a false positive.
@@ -32,7 +41,7 @@ const webUrl = z.url({ protocol: /^https?$/ });
 // truncates to as well: a field the scraper trims to 90 cannot be rejected here
 // for exceeding 120, because there is no second number to disagree with.
 export const ingestOffer = z.object({
-  username: z.string().min(1),
+  username,
   shortcode,
   url: webUrl,
   title: z.string().trim().min(1).max(limits.title),
@@ -48,7 +57,7 @@ export const ingestOffer = z.object({
   evidence: z.object({
     shortcode,
     caption: z.string().max(limits.caption),
-    signals: z.array(z.string().min(1)),
+    signals,
   }),
 });
 
