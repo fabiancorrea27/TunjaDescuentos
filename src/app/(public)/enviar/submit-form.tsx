@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 
 import { submitOffer } from "@/app/(public)/enviar/actions";
@@ -8,6 +8,12 @@ import type { SubmissionState } from "@/lib/offers/submission";
 import type { RestaurantSummary } from "@/lib/offers/types";
 
 const initialState: SubmissionState = { status: "idle" };
+
+// Module-level so the identity is stable across renders: an inline `subscribe`
+// would resubscribe on every one of them.
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const types = [
   { value: "discount", label: "Descuento" },
@@ -35,6 +41,7 @@ type FieldProps = {
   label: string;
   error?: string;
   hint?: string;
+  initial?: string;
 };
 
 function FieldError({ id, message }: { id: string; message: string }) {
@@ -45,7 +52,14 @@ function FieldError({ id, message }: { id: string; message: string }) {
   );
 }
 
-function TextField({ name, label, error, hint, type = "text" }: FieldProps & { type?: string }) {
+function TextField({
+  name,
+  label,
+  error,
+  hint,
+  initial,
+  type = "text",
+}: FieldProps & { type?: string }) {
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
 
@@ -58,6 +72,7 @@ function TextField({ name, label, error, hint, type = "text" }: FieldProps & { t
         aria-describedby={error ? errorId : hint ? hintId : undefined}
         aria-invalid={error ? true : undefined}
         className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        defaultValue={initial}
         id={name}
         name={name}
         type={type}
@@ -72,25 +87,96 @@ function TextField({ name, label, error, hint, type = "text" }: FieldProps & { t
   );
 }
 
+// Mirrors the real form's shape: the same seven fields in the same order, with
+// the description and the date pair at their real sizes. A skeleton that does
+// not match makes the page jump when the fields arrive (measured: 223px before
+// this was tuned).
+function FormSkeleton() {
+  // "hint" = label + input + helper line, which is what most of the real fields
+  // render. Getting these right is what keeps the page from jumping.
+  const rows = ["hint", "hint", "textarea", "hint", "plain", "hint", "dates"];
+
+  return (
+    <div
+      aria-busy="true"
+      className="mt-8 flex flex-col gap-8"
+      data-testid="form-skeleton"
+    >
+      <div className="border-line flex flex-col gap-5 border-t pt-6">
+        {rows.map((kind, index) => (
+          <div className="flex flex-col gap-1.5" key={index}>
+            <div className="bg-line h-5 w-32 animate-pulse rounded" />
+
+            {kind === "dates" ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="bg-line h-11 animate-pulse rounded-lg" />
+                <div className="bg-line h-11 animate-pulse rounded-lg" />
+              </div>
+            ) : (
+              <div
+                className={`bg-line w-full animate-pulse rounded-lg ${
+                  kind === "textarea" ? "h-24" : "h-11"
+                }`}
+              />
+            )}
+
+            {kind === "hint" ? (
+              <div className="bg-line h-4 w-56 animate-pulse rounded" />
+            ) : null}
+          </div>
+        ))}
+      </div>
+
+      <div className="border-line flex flex-col gap-5 border-t pt-6">
+        <div className="bg-line h-4 w-32 animate-pulse rounded" />
+        <div className="bg-line h-11 w-full animate-pulse rounded-lg" />
+        <div className="bg-line h-4 w-56 animate-pulse rounded" />
+      </div>
+
+      {/* The submit button carries `mt-2` of its own. */}
+      <div className="bg-line mt-2 h-11 w-full animate-pulse rounded-lg" />
+      <span className="sr-only">Cargando el formulario</span>
+    </div>
+  );
+}
+
 export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }) {
   const [state, action] = useActionState(submitOffer, initialState);
+  // The form is submitted by a server action, which needs React running to send
+  // it. Rendering the fields before that only invites someone to fill in nine
+  // of them and press a button that does nothing, so the server sends a
+  // skeleton and the fields arrive once hydration is done.
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
-  if (state.status === "ok") {
-    return (
-      <div className="border-line mt-8 border-t pt-6" role="status">
-        <h2 className="text-lg font-semibold">Recibimos tu oferta</h2>
-        <p className="text-muted mt-2 max-w-[60ch] text-sm text-pretty">
-          La revisamos antes de publicarla. Si algo no cuadra, te escribimos al
-          contacto que dejaste.
-        </p>
-      </div>
-    );
+  if (!hydrated) {
+    return <FormSkeleton />;
   }
 
   const errors = state.status === "invalid" ? state.errors : {};
 
+  // A form action resets the form when it settles, which emptied every field and
+  // made the sender retype the whole offer to fix one. The action hands the raw
+  // values back, so they return as the defaults the reset falls back to.
+  //
+  // `key` is what makes the select follow: an input restores its `defaultValue`
+  // on the native reset, but a select only reads its default when it mounts. The
+  // key changes per rejection, so the whole form remounts and every field —
+  // select included — comes back with what was sent.
+  const sent = state.status === "invalid" ? state.values : undefined;
+  const attempt = state.status === "invalid" ? state.attempt : 0;
+  const initial = (name: string) => sent?.[name] ?? "";
+
   return (
-    <form action={action} className="mt-8 flex flex-col gap-8" noValidate>
+    <form
+      action={action}
+      className="mt-8 flex flex-col gap-8"
+      key={attempt}
+      noValidate
+    >
       {state.status === "error" ? (
         <p className="text-danger text-sm" role="alert">
           {state.message}
@@ -113,7 +199,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
             }
             aria-invalid={errors.restaurantId ? true : undefined}
             className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
-            defaultValue=""
+            defaultValue={initial("restaurantId")}
             id="restaurantId"
             name="restaurantId"
           >
@@ -138,6 +224,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
 
         <TextField
           error={errors.title}
+          initial={initial("title")}
           label="Título de la oferta"
           name="title"
         />
@@ -152,6 +239,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
             }
             aria-invalid={errors.description ? true : undefined}
             className="border-line bg-surface text-ink min-h-24 rounded-lg border px-3 py-2 text-base"
+            defaultValue={initial("description")}
             id="description"
             name="description"
             rows={4}
@@ -164,6 +252,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
         <TextField
           error={errors.conditions}
           hint="Restricciones, horarios o «ninguna»."
+          initial={initial("conditions")}
           label="Condiciones"
           name="conditions"
         />
@@ -176,7 +265,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
             aria-describedby={errors.type ? "type-error" : undefined}
             aria-invalid={errors.type ? true : undefined}
             className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
-            defaultValue=""
+            defaultValue={initial("type")}
             id="type"
             name="type"
           >
@@ -195,6 +284,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
         <TextField
           error={errors.value}
           hint="El descuento, qué incluye el combo o qué se regala."
+          initial={initial("value")}
           label="Valor de la oferta"
           name="value"
         />
@@ -202,12 +292,14 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             error={errors.validFrom}
+            initial={initial("validFrom")}
             label="Empieza el"
             name="validFrom"
             type="date"
           />
           <TextField
             error={errors.validTo}
+            initial={initial("validTo")}
             label="Termina el"
             name="validTo"
             type="date"
@@ -222,6 +314,7 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
         <TextField
           error={errors.contact}
           hint="No lo publicamos: es solo para responderte."
+          initial={initial("contact")}
           label="Email o teléfono"
           name="contact"
         />

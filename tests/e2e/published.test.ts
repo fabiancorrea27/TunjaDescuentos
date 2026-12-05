@@ -118,5 +118,49 @@ test("records who did what in the history", async ({ page }) => {
     .getByRole("listitem")
     .filter({ hasText: E2E_ENV.ADMIN_EMAIL });
   await expect(entry).toHaveCount(1);
-  await expect(entry).toContainText("Aprobó la oferta e2e-pending");
+  // By title, not by id: the moderator recognises the offer by its name.
+  await expect(entry).toContainText("Aprobó la oferta Café de cortesía en la tarde");
+  await expect(entry).not.toContainText("e2e-pending");
+
+  // One approval is one change. The snapshot also carries reviewedBy and
+  // reviewedAt, which the header already states; listing them again printed the
+  // moderator's email twice under the entry.
+  await expect(entry.locator("dl div")).toHaveCount(1);
+  await expect(entry.locator("dt")).toHaveText("Estado:");
+  await expect(entry.locator("dd")).toContainText("pendiente");
+  await expect(entry.locator("dd")).toContainText("publicada");
+  await expect(entry).not.toContainText("reviewedBy");
+  await expect(entry).not.toContainText("reviewedAt");
+});
+
+test("narrows the published list to one restaurant", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/admin/ofertas");
+  await ready(page);
+
+  await expect(page.getByText("4 ofertas publicadas.")).toBeVisible();
+
+  const select = page.getByLabel("Restaurante");
+  await select.selectOption({ label: "Parrilla E2E" });
+  await page.getByRole("button", { name: "Filtrar" }).click();
+
+  await expect(page).toHaveURL(/restaurante=e2e-parrilla/);
+  // Parrilla E2E has two approved offers, one of which has not started yet. The
+  // admin lists what is published, not what is currently running.
+  await expect(page.getByText("2 ofertas de Parrilla E2E.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Promo de parrilla" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Promo activa de café" }),
+  ).toHaveCount(0);
+
+  // The filter has to survive a reload, so it belongs in the URL.
+  await page.reload();
+  await ready(page);
+  await expect(page.getByLabel("Restaurante")).toHaveValue("e2e-parrilla");
+  await expect(page.getByText("2 ofertas de Parrilla E2E.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Quitar filtro" }).click();
+  await expect(page.getByText("4 ofertas publicadas.")).toBeVisible();
 });

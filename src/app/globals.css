@@ -23,3 +23,39 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  /* An indeterminate <progress> is announced by assistive technology on its own,
+     which a div spinner is not. The native bar is hidden and the ring is drawn
+     with a border whose top edge carries the arc. */
+  progress.loading-spinner:indeterminate {
+    appearance: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    /* The accent, not currentColor: the filter links are muted grey, and a grey
+       arc reads as another letter rather than as something happening. */
+    border: 2px solid color-mix(in oklch, var(--color-accent) 22%, transparent);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spinner-rotate 0.7s linear infinite;
+  }
+
+  progress.loading-spinner:indeterminate::-webkit-progress-bar,
+  progress.loading-spinner:indeterminate::-webkit-progress-value,
+  progress.loading-spinner:indeterminate::-moz-progress-bar {
+    display: none;
+  }
+
+  @keyframes spinner-rotate {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* Slowed rather than stopped: a frozen ring reads as broken, not as busy. */
+  @media (prefers-reduced-motion: reduce) {
+    progress.loading-spinner:indeterminate {
+      animation-duration: 2.4s;
+    }
+  }
+}

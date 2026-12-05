@@ -111,23 +111,23 @@ function FilterLink({
       href={href}
     >
       {children}
-      <PendingDot />
+      <PendingSpinner />
     </Link>
   );
 }
 
-// A dot that only appears if the navigation actually takes time, so a fast
-// filter change does not flash. It reserves its space at all times, which keeps
-// the label from shifting when it fades in.
-function PendingDot() {
+// `useLinkStatus` only reports while it is called from a descendant of the
+// <Link>, so this has to stay a child component: called in FilterLink, which
+// renders the Link rather than living inside it, `pending` stays false and the
+// spinner never appears.
+function PendingSpinner() {
   const { pending } = useLinkStatus();
 
-  return (
-    <span
-      aria-hidden="true"
-      className={`ml-1.5 inline-block size-1.5 shrink-0 rounded-full bg-current transition-opacity duration-150 ${pending ? "opacity-60" : "opacity-0"}`}
-    />
-  );
+  if (!pending) {
+    return null;
+  }
+
+  return <progress aria-label="Cargando ofertas" className="loading-spinner ml-1.5" />;
 }
 
 export function buildHref(
