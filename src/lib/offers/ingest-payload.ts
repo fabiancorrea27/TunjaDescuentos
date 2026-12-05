@@ -7,6 +7,20 @@ const limits = contract.maxLength;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 
+// An Instagram shortcode is the post identity: [A-Za-z0-9_-]. It has to be
+// constrained here because the value becomes the row's primary key, a URL path
+// segment and a sitemap <loc>, and the sitemap serializer does not XML-escape
+// what it is given.
+const shortcode = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9_-]+$/, "expected an Instagram shortcode");
+
+// The url is rendered as the public "Ver publicación" link, so it has to be a
+// web link: a bare parse check also accepts javascript:, data: and ftp:.
+const webUrl = z.url({ protocol: /^https?$/ });
+
 // What extract.py writes, one entry per offer. `evidence` is required on
 // purpose: an ingested offer has to say which post and which signals produced
 // it, or a reviewer cannot tell a real deal from a false positive.
@@ -19,8 +33,8 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 // for exceeding 120, because there is no second number to disagree with.
 export const ingestOffer = z.object({
   username: z.string().min(1),
-  shortcode: z.string().min(1),
-  url: z.url(),
+  shortcode,
+  url: webUrl,
   title: z.string().trim().min(1).max(limits.title),
   description: z.string().trim().min(1).max(limits.description),
   conditions: z.string().trim().min(1).max(limits.conditions),
@@ -32,7 +46,7 @@ export const ingestOffer = z.object({
   confidence: z.number().min(0).max(1),
   needsReview: z.boolean().default(false),
   evidence: z.object({
-    shortcode: z.string().min(1),
+    shortcode,
     caption: z.string().max(limits.caption),
     signals: z.array(z.string().min(1)),
   }),

@@ -1,10 +1,25 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-const findUnique = vi.fn();
-const upsert = vi.fn();
+const findUniqueRestaurant = vi.fn();
+const findUniqueOffer = vi.fn();
+const offerCreate = vi.fn();
+const offerUpdate = vi.fn();
+const offerUpsert = vi.fn();
+const auditCreate = vi.fn();
+const transaction = vi.fn();
 
 vi.mock("@/lib/db", () => ({
-  prisma: { restaurant: { findUnique }, offer: { upsert } },
+  prisma: {
+    restaurant: { findUnique: findUniqueRestaurant },
+    offer: {
+      findUnique: findUniqueOffer,
+      create: offerCreate,
+      update: offerUpdate,
+      upsert: offerUpsert,
+    },
+    auditLog: { create: auditCreate },
+    $transaction: transaction,
+  },
 }));
 
 const { ingestOffers } = await import("@/lib/offers/ingest");
@@ -31,17 +46,50 @@ const offer = {
   },
 };
 
+// The row shape the ingest path reads back before deciding.
+function approvedRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "DgMEih_MyXH-0",
+    moderation: "approved",
+    restaurantId: "tiger-food",
+    title: offer.title,
+    description: offer.description,
+    conditions: offer.conditions,
+    type: offer.type,
+    value: offer.value,
+    url: offer.url,
+    validFrom: new Date("2026-11-26T00:00:00.000Z"),
+    validTo: new Date("2026-11-27T00:00:00.000Z"),
+    ...overrides,
+  };
+}
+
 describe("ingestOffers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    findUnique.mockResolvedValue({ id: "tiger-food" });
-    upsert.mockResolvedValue({});
+    findUniqueRestaurant.mockResolvedValue({ id: "tiger-food" });
+    findUniqueOffer.mockResolvedValue(null);
+    offerCreate.mockResolvedValue({});
+    offerUpdate.mockResolvedValue({});
+    offerUpsert.mockResolvedValue({});
+    auditCreate.mockResolvedValue({});
+    transaction.mockImplementation(async (run: (tx: unknown) => unknown) =>
+      run({
+        offer: { update: offerUpdate },
+        auditLog: { create: auditCreate },
+      }),
+    );
   });
 
-  it("upserts on the shortcode, not on the title or the dates", async () => {
+  it("keys a new offer on its shortcode, not on the title or the dates", async () => {
     await ingestOffers([offer]);
 
-    expect(upsert).toHaveBeenCalledWith(
+    expect(offerCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ shortcode: "DgMEih_MyXH" }),
+      }),
+    );
+    expect(findUniqueOffer).toHaveBeenCalledWith(
       expect.objectContaining({ where: { shortcode: "DgMEih_MyXH" } }),
     );
   });
@@ -49,24 +97,96 @@ describe("ingestOffers", () => {
   it("enters the offer as pending, so it still needs a person", async () => {
     await ingestOffers([offer]);
 
-    expect(upsert).toHaveBeenCalledWith(
+    expect(offerCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        create: expect.objectContaining({ moderation: "pending" }),
+        data: expect.objectContaining({ moderation: "pending" }),
       }),
     );
   });
 
-  it("does not reset a decision already made when the run repeats", async () => {
+  it("derives the id from the shortcode and stamps the source", async () => {
     await ingestOffers([offer]);
 
-    const update = upsert.mock.calls[0][0].update;
-    expect(update).not.toHaveProperty("moderation");
+    expect(offerCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          id: "DgMEih_MyXH-0",
+          shortcode: "DgMEih_MyXH",
+          moderation: "pending",
+          source: "instagram",
+        }),
+      }),
+    );
+  });
+
+  it("does not reset a decision already made when the run repeats unchanged", async () => {
+    findUniqueOffer.mockResolvedValue(approvedRow());
+
+    await ingestOffers([offer]);
+
+    const data = offerUpdate.mock.calls[0][0].data;
+    expect(data).not.toHaveProperty("moderation");
+    expect(auditCreate).not.toHaveBeenCalled();
+  });
+
+  it("sends a changed offer back to the queue instead of publishing it", async () => {
+    findUniqueOffer.mockResolvedValue(approvedRow());
+
+    await ingestOffers([incoming({ title: "2x1 en hamburguesas, hoy" })]);
+
+    const { data } = offerUpdate.mock.calls[0][0];
+    expect(data).toMatchObject({
+      title: "2x1 en hamburguesas, hoy",
+      moderation: "pending",
+      reviewedBy: null,
+      reviewedAt: null,
+    });
+  });
+
+  it("records the rewrite in the audit log, so it is not attributed to the old reviewer", async () => {
+    findUniqueOffer.mockResolvedValue(approvedRow());
+
+    await ingestOffers([incoming({ title: "2x1 en hamburguesas, hoy" })]);
+
+    expect(auditCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          action: "edit",
+          entity: "offer",
+          entityId: "DgMEih_MyXH-0",
+        }),
+      }),
+    );
+  });
+
+  it("treats a new restaurant as a published change, because the card moves", async () => {
+    findUniqueOffer.mockResolvedValue(
+      approvedRow({ restaurantId: "otro-restaurante" }),
+    );
+
+    await ingestOffers([offer]);
+
+    expect(offerUpdate.mock.calls[0][0].data).toMatchObject({
+      moderation: "pending",
+      reviewedBy: null,
+    });
+  });
+
+  it("leaves an unapproved row editable by the scraper", async () => {
+    findUniqueOffer.mockResolvedValue(approvedRow({ moderation: "pending" }));
+
+    await ingestOffers([incoming({ title: "Otra cosa" })]);
+
+    const { data } = offerUpdate.mock.calls[0][0];
+    expect(data.title).toBe("Otra cosa");
+    expect(data).not.toHaveProperty("moderation");
+    expect(auditCreate).not.toHaveBeenCalled();
   });
 
   it("keeps the shortcode and the confidence the extraction produced", async () => {
     await ingestOffers([offer]);
 
-    const created = upsert.mock.calls[0][0].create;
+    const created = offerCreate.mock.calls[0][0].data;
     expect(created.shortcode).toBe("DgMEih_MyXH");
     expect(created.confidence).toBe(0.75);
     expect(created.source).toBe("instagram");
@@ -75,29 +195,32 @@ describe("ingestOffers", () => {
   it("carries the draft flag, so the queue can tell a draft apart", async () => {
     await ingestOffers([{ ...offer, needsReview: true }]);
 
-    expect(upsert.mock.calls[0][0].create.needsReview).toBe(true);
+    expect(offerCreate.mock.calls[0][0].data.needsReview).toBe(true);
   });
 
   it("matches the restaurant by its Instagram account", async () => {
     await ingestOffers([offer]);
 
-    expect(findUnique).toHaveBeenCalledWith({
+    expect(findUniqueRestaurant).toHaveBeenCalledWith({
       where: { account: "tiger_food_colombia" },
       select: { id: true },
     });
   });
 
   it("rejects an offer from an account nobody added, instead of inventing one", async () => {
-    findUnique.mockResolvedValue(null);
+    findUniqueRestaurant.mockResolvedValue(null);
 
     const result = await ingestOffers([offer]);
 
     expect(result).toEqual({ accepted: 0, rejected: 1 });
-    expect(upsert).not.toHaveBeenCalled();
+    expect(offerCreate).not.toHaveBeenCalled();
+    expect(offerUpdate).not.toHaveBeenCalled();
   });
 
   it("counts both sides of a mixed run", async () => {
-    findUnique.mockResolvedValueOnce({ id: "tiger-food" }).mockResolvedValueOnce(null);
+    findUniqueRestaurant
+      .mockResolvedValueOnce({ id: "tiger-food" })
+      .mockResolvedValueOnce(null);
 
     const result = await ingestOffers([
       offer,
@@ -110,15 +233,14 @@ describe("ingestOffers", () => {
   it("stores the dates at UTC midnight so the day cannot shift", async () => {
     await ingestOffers([offer]);
 
-    const created = upsert.mock.calls[0][0].create;
+    const created = offerCreate.mock.calls[0][0].data;
     expect(created.validFrom.toISOString()).toBe("2026-11-26T00:00:00.000Z");
     expect(created.validTo.toISOString()).toBe("2026-11-27T00:00:00.000Z");
   });
 });
 
-// The token is the only thing in front of the route, so the payload size is a
-// boundary too: without a cap, one request becomes an unbounded loop of
-// sequential queries.
+// The token is the only thing in front of the route, so the payload shape is a
+// boundary too.
 describe("ingestPayload", () => {
   it("accepts a payload up to the cap", () => {
     const offers = Array.from({ length: 200 }, (_, index) => ({
@@ -137,4 +259,62 @@ describe("ingestPayload", () => {
 
     expect(ingestPayload.safeParse({ offers }).success).toBe(false);
   });
+
+  // The shortcode becomes the primary key, a URL path segment and a sitemap
+  // <loc>, and the sitemap serializer does not XML-escape it.
+  it.each([
+    ["a closing loc tag", "x</loc></url><url><loc>https://evil.example/x"],
+    ["an ampersand", "promo&deals"],
+    ["an angle bracket", "a<b"],
+    ["a slash", "a/b"],
+    ["a percent escape", "%2e%2e"],
+    ["a space", "a b"],
+  ])("rejects a shortcode containing %s", (_label, value) => {
+    const result = ingestPayload.safeParse({
+      offers: [{ ...offer, shortcode: value }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a shortcode that is too long", () => {
+    const result = ingestPayload.safeParse({
+      offers: [{ ...offer, shortcode: "a".repeat(65) }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects the same unsafe value in the evidence copy", () => {
+    const result = ingestPayload.safeParse({
+      offers: [
+        {
+          ...offer,
+          evidence: { ...offer.evidence, shortcode: "<x>" },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  // The url is rendered as the public "Ver publicación" link.
+  it.each(["javascript:alert(1)", "data:text/html,<script>x</script>", "ftp://x/y"])(
+    "rejects the non-web url %s",
+    (value) => {
+      const result = ingestPayload.safeParse({
+        offers: [{ ...offer, url: value }],
+      });
+
+      expect(result.success).toBe(false);
+    },
+  );
+
+  it("still accepts a normal Instagram url", () => {
+    expect(ingestPayload.safeParse({ offers: [offer] }).success).toBe(true);
+  });
 });
+
+function incoming(overrides: Partial<typeof offer> = {}): typeof offer {
+  return { ...offer, ...overrides };
+}

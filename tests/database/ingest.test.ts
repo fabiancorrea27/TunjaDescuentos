@@ -61,7 +61,7 @@ describe("ingestOffers against the real database", () => {
     ).toEqual({ shortcode: "REALSHORTCODE" });
   });
 
-  it("updates the text on a re-run without reopening the decision", async () => {
+  it("sends a changed offer back to the queue instead of republishing it", async () => {
     await ingestOffers([incoming()]);
 
     await prisma.offer.update({
@@ -79,9 +79,59 @@ describe("ingestOffers against the real database", () => {
       where: { shortcode: "REALSHORTCODE" },
     });
 
+    // The new text is stored, but it is not published: the decision reopens so
+    // a person approves the text that will actually be shown.
     expect(row.title).toBe("2x1 en hamburguesas, hoy");
+    expect(row.moderation).toBe("pending");
+    expect(row.reviewedBy).toBeNull();
+    expect(row.reviewedAt).toBeNull();
+  });
+
+  it("records the rewrite in the audit log", async () => {
+    await ingestOffers([incoming()]);
+
+    const approved = await prisma.offer.update({
+      where: { shortcode: "REALSHORTCODE" },
+      data: {
+        moderation: "approved",
+        reviewedBy: "admin-1",
+        reviewedAt: new Date("2026-11-07T10:00:00Z"),
+      },
+    });
+
+    await ingestOffers([incoming({ title: "2x1 en hamburguesas, hoy" })]);
+
+    const entries = await prisma.auditLog.findMany({
+      where: { entityId: approved.id },
+    });
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ action: "edit", userEmail: "scraper@instagram" });
+  });
+
+  it("leaves an approval alone when the re-run changes nothing visible", async () => {
+    await ingestOffers([incoming()]);
+
+    await prisma.offer.update({
+      where: { shortcode: "REALSHORTCODE" },
+      data: {
+        moderation: "approved",
+        reviewedBy: "admin-1",
+        reviewedAt: new Date("2026-11-07T10:00:00Z"),
+      },
+    });
+
+    // Same text, new confidence: only the scraper's own signal moved.
+    await ingestOffers([incoming({ confidence: 0.4 })]);
+
+    const row = await prisma.offer.findUniqueOrThrow({
+      where: { shortcode: "REALSHORTCODE" },
+    });
+
     expect(row.moderation).toBe("approved");
     expect(row.reviewedBy).toBe("admin-1");
+    expect(row.confidence).toBe(0.4);
+    expect(await prisma.auditLog.count()).toBe(0);
   });
 
   it("rejects an account nobody added, and writes nothing for it", async () => {

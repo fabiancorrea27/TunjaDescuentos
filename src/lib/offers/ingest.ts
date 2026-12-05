@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import { snapshot } from "@/lib/audit/snapshot";
 import { prisma } from "@/lib/db";
 import type { IngestOffer } from "@/lib/offers/ingest-payload";
 
@@ -17,11 +20,44 @@ function offerId(shortcode: string): string {
   return `${shortcode}-0`;
 }
 
+// What a visitor can read. A re-run may refresh the scraper's own signals, but
+// it may not change any of these on a row a moderator already approved: that
+// would publish unreviewed text behind the decision.
+type PublishedFields = {
+  restaurantId: string;
+  title: string;
+  description: string;
+  conditions: string;
+  type: string;
+  value: string;
+  url: string | null;
+  validFrom: Date;
+  validTo: Date;
+};
+
+function publishedChanged(
+  before: PublishedFields,
+  after: PublishedFields,
+): boolean {
+  return (
+    before.restaurantId !== after.restaurantId ||
+    before.title !== after.title ||
+    before.description !== after.description ||
+    before.conditions !== after.conditions ||
+    before.type !== after.type ||
+    before.value !== after.value ||
+    before.url !== after.url ||
+    before.validFrom.getTime() !== after.validFrom.getTime() ||
+    before.validTo.getTime() !== after.validTo.getTime()
+  );
+}
+
 // Upsert keyed on shortcode, never on title or date: Instagram returns pinned
-// posts out of order, so a re-run can see the same post at a different position.
-// A re-run must not duplicate rows and must not reset a decision a moderator
-// already made, which is why moderation is set on create and left alone on
-// update.
+// posts out of order, so a re-run can see the same post at a different
+// position. A re-run must not duplicate rows and must not reset a decision a
+// moderator already made. Where those two rules meet the third — nothing
+// reaches the public catalogue without review — the decision is reopened
+// instead of bypassed.
 export async function ingestOffers(
   offers: readonly IngestOffer[],
 ): Promise<IngestResult> {
@@ -57,17 +93,96 @@ export async function ingestOffers(
       source: "instagram" as const,
     };
 
-    await prisma.offer.upsert({
+    const existing = await prisma.offer.findUnique({
       where: { shortcode: offer.shortcode },
-      create: {
-        id: offerId(offer.shortcode),
-        shortcode: offer.shortcode,
-        moderation: "pending",
-        ...data,
+      select: {
+        id: true,
+        moderation: true,
+        restaurantId: true,
+        title: true,
+        description: true,
+        conditions: true,
+        type: true,
+        value: true,
+        url: true,
+        validFrom: true,
+        validTo: true,
       },
-      update: data,
     });
 
+    if (existing === null) {
+      await prisma.offer.create({
+        data: {
+          id: offerId(offer.shortcode),
+          shortcode: offer.shortcode,
+          moderation: "pending",
+          ...data,
+        },
+      });
+      accepted += 1;
+      continue;
+    }
+
+    if (existing.moderation === "approved" && publishedChanged(existing, data)) {
+      // The text changed after approval. Send it back to the queue and leave a
+      // trail, so a rewrite can never be attributed to the earlier reviewer.
+      await prisma.$transaction(async (tx) => {
+        await tx.offer.update({
+          where: { id: existing.id },
+          data: {
+            ...data,
+            moderation: "pending",
+            reviewedBy: null,
+            reviewedAt: null,
+          },
+        });
+
+        await tx.auditLog.create({
+          data: {
+            id: randomUUID(),
+            // No user is signed in: the scraper is the actor. Named so the
+            // history does not pretend a person made this change.
+            userId: "ingest",
+            userEmail: "scraper@instagram",
+            action: "edit",
+            entity: "offer",
+            entityId: existing.id,
+            before: snapshot({
+              moderation: existing.moderation,
+              title: existing.title,
+              description: existing.description,
+              conditions: existing.conditions,
+              value: existing.value,
+              url: existing.url,
+              restaurantId: existing.restaurantId,
+              validFrom: existing.validFrom,
+              validTo: existing.validTo,
+            }),
+            after: snapshot({
+              moderation: "pending",
+              title: data.title,
+              description: data.description,
+              conditions: data.conditions,
+              value: data.value,
+              url: data.url,
+              restaurantId: data.restaurantId,
+              validFrom: data.validFrom,
+              validTo: data.validTo,
+            }),
+          },
+        });
+      });
+
+      accepted += 1;
+      continue;
+    }
+
+    // Not published, or approved with nothing a visitor could see changed: the
+    // row is still the scraper's to describe, and the decision stands.
+    await prisma.offer.update({
+      where: { id: existing.id },
+      data,
+    });
     accepted += 1;
   }
 
