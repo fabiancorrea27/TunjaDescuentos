@@ -61,8 +61,17 @@ export type SubmissionField = keyof OfferSubmission;
 
 export type SubmissionState =
   | { status: "idle" }
-  | { status: "ok" }
-  | { status: "invalid"; errors: Partial<Record<string, string>> }
+  | {
+      status: "invalid";
+      errors: Partial<Record<string, string>>;
+      // Echoed back so the form can re-fill itself. React resets a form after
+      // its action settles, and an uncontrolled field would come back empty:
+      // the sender had to retype the whole offer to fix one date.
+      values: Record<string, string>;
+      // Increments per rejection. A select only takes its default on mount, so
+      // restoring it needs the field remounted, and this is what changes the key.
+      attempt: number;
+    }
   | { status: "error"; message: string };
 
 export const SUBMISSION_FIELDS: readonly SubmissionField[] = [

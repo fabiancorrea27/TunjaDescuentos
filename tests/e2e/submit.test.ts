@@ -39,9 +39,10 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
 
   await page.getByRole("button", { name: "Enviar oferta" }).click();
 
-  const confirmation = page.getByRole("status");
-  await expect(confirmation).toContainText("Recibimos tu oferta");
-  await expect(page.getByLabel("Restaurante")).toHaveCount(0);
+  // A redirect to a confirmation page, so the outcome renders the same with and
+  // without JavaScript and a reload cannot resubmit.
+  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page.getByRole("status")).toContainText("Recibimos tu oferta");
 
   await page.goto("/");
   await expect(
@@ -59,4 +60,54 @@ test("explains what is missing instead of submitting an empty form", async ({
 
   await expect(page.getByText("Elige tu restaurante.")).toBeVisible();
   await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+// A form action resets uncontrolled fields when it settles, so a rejected
+// submission used to leave every field empty and the sender had to retype the
+// whole offer.
+test("keeps what was typed when the submission comes back with an error", async ({
+  page,
+}) => {
+  await page.goto("/enviar");
+  await ready(page);
+
+  await page.getByLabel("Restaurante").selectOption("e2e-parrilla");
+  await page.getByLabel("Email o teléfono").fill("3001234567");
+  await page.getByLabel("Título de la oferta").fill("Yuca frita de cortesía");
+  await page
+    .getByLabel("Descripción")
+    .fill("Una porción de yuca frita con cada pedido del día.");
+  await page.getByLabel("Condiciones").fill("Válido hasta agotar existencias.");
+  await page.getByLabel("Tipo de promoción").selectOption("freebie");
+  await page.getByLabel("Valor de la oferta").fill("Una yuca");
+  // Both dates in the past: the range itself is valid, so only the "cannot end
+  // in the past" rule fires and the form comes back with an error while
+  // everything else has to survive.
+  await page.getByLabel("Empieza el").fill(ymd(-10));
+  await page.getByLabel("Termina el").fill(ymd(-5));
+
+  await page.getByRole("button", { name: "Enviar oferta" }).click();
+
+  await expect(page.getByText("La oferta no puede terminar en el pasado.")).toBeVisible();
+
+  await expect(page.getByLabel("Título de la oferta")).toHaveValue(
+    "Yuca frita de cortesía",
+  );
+  await expect(page.getByLabel("Descripción")).toHaveValue(
+    "Una porción de yuca frita con cada pedido del día.",
+  );
+  await expect(page.getByLabel("Condiciones")).toHaveValue(
+    "Válido hasta agotar existencias.",
+  );
+  await expect(page.getByLabel("Email o teléfono")).toHaveValue("3001234567");
+  await expect(page.getByLabel("Valor de la oferta")).toHaveValue("Una yuca");
+  await expect(page.getByLabel("Restaurante")).toHaveValue("e2e-parrilla");
+  await expect(page.getByLabel("Tipo de promoción")).toHaveValue("freebie");
+  await expect(page.getByLabel("Empieza el")).toHaveValue(ymd(-10));
+
+  // And fixing the one field is enough to submit, without retyping the rest.
+  await page.getByLabel("Termina el").fill(ymd(30));
+  await page.getByRole("button", { name: "Enviar oferta" }).click();
+  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page.getByRole("status")).toContainText("Recibimos tu oferta");
 });

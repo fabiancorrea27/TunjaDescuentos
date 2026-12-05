@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { errorFields, logEvent } from "@/lib/log";
 import { prisma } from "@/lib/db";
@@ -13,6 +14,7 @@ import { saveSubmission } from "@/lib/offers/submit";
 import {
   offerSubmission,
   fieldErrors,
+  SUBMISSION_FIELDS,
   type SubmissionState,
 } from "@/lib/offers/submission";
 
@@ -23,23 +25,30 @@ async function clientIp(): Promise<string> {
 }
 
 export async function submitOffer(
-  _previous: SubmissionState,
+  previous: SubmissionState,
   formData: FormData,
 ): Promise<SubmissionState> {
-  const parsed = offerSubmission.safeParse({
-    restaurantId: formData.get("restaurantId"),
-    contact: formData.get("contact"),
-    title: formData.get("title"),
-    description: formData.get("description"),
-    conditions: formData.get("conditions"),
-    type: formData.get("type"),
-    value: formData.get("value"),
-    validFrom: formData.get("validFrom"),
-    validTo: formData.get("validTo"),
-  });
+  // Derived from the previous state, not from memory: a serverless instance
+  // may not be the one that handled the last attempt.
+  const attempt = previous.status === "invalid" ? previous.attempt + 1 : 1;
+
+  // The raw strings, kept as sent: they are handed back on a rejection so the
+  // form can repopulate itself, unsanitised and uncoerced.
+  const submitted: Record<string, string> = {};
+  for (const field of SUBMISSION_FIELDS) {
+    const value = formData.get(field);
+    submitted[field] = typeof value === "string" ? value : "";
+  }
+
+  const parsed = offerSubmission.safeParse(submitted);
 
   if (!parsed.success) {
-    return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
+    return {
+      status: "invalid",
+      errors: fieldErrors(parsed.error.issues),
+      values: submitted,
+      attempt,
+    };
   }
 
   try {
@@ -55,6 +64,8 @@ export async function submitOffer(
       return {
         status: "invalid",
         errors: { restaurantId: "Ese restaurante no está en el directorio." },
+        values: submitted,
+        attempt,
       };
     }
 
@@ -70,7 +81,6 @@ export async function submitOffer(
     // Expired windows are cleared only after a submission that counts, so the
     // table does not grow one row per IP per hour forever.
     await pruneSubmissionWindows(ip, Date.now());
-    return { status: "ok" };
   } catch (error) {
     Sentry.captureException(error);
     logEvent("error", "submission.failed", {
@@ -81,4 +91,14 @@ export async function submitOffer(
       message: "No pudimos guardar tu oferta ahora mismo. Inténtalo de nuevo.",
     };
   }
+
+  // Outside the try on purpose: `redirect` works by throwing NEXT_REDIRECT, and
+  // a catch around it would swallow the navigation and report a failure for a
+  // submission that had already been saved.
+  //
+  // A redirect, not `{ status: "ok" }`: without JavaScript the returned state
+  // travels only inside the RSC script, so the confirmation never rendered and
+  // the form came back empty right after saving. A GET of this page renders for
+  // both worlds, and a reload cannot resubmit.
+  redirect("/enviar/gracias");
 }
