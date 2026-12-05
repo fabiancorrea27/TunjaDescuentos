@@ -87,13 +87,8 @@ export async function submitOffer(
     };
   }
 
-  // Outside the try on purpose: `redirect` works by throwing NEXT_REDIRECT, and
-  // a catch around it would swallow the navigation and report a failure for a
-  // submission that had already been saved.
-  //
-  // A redirect, not `{ status: "ok" }`: without JavaScript the returned state
-  // travels only inside the RSC script, so the confirmation never rendered and
-  // the form came back empty right after saving. A GET of this page renders for
-  // both worlds, and a reload cannot resubmit.
+  // Outside the try on purpose: `redirect` throws NEXT_REDIRECT, so a catch would
+  // report a saved submission as failed. A redirect rather than a returned state
+  // because, without JavaScript, only a GET renders for both worlds.
   redirect("/enviar/gracias");
 }

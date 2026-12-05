@@ -60,10 +60,9 @@ test("marks the home page as the one worth ranking", async ({ request }) => {
   }
 });
 
-// The serializer writes each entry url into a <loc> with no XML escaping, and
-// the id comes from the database, so the segment is encoded before it gets
-// there. A shortcode carrying markup can no longer forge an entry or make the
-// document unparseable.
+// The serializer does not XML-escape a <loc> and the id comes from the database,
+// so the segment is encoded first: markup in a shortcode can no longer forge an
+// entry or break the document.
 test("emits only well-formed loc values, with every path segment encoded", async ({
   request,
 }) => {

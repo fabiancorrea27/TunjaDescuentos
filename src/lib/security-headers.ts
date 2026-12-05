@@ -1,9 +1,6 @@
-// Next streams the RSC payload and the Turbopack bootstrap as inline scripts, so
-// without 'unsafe-inline' the page never hydrates (measured: 3 to 11 blocked
-// scripts per route). A nonce would allow them narrowly, but this app builds with
-// `cacheComponents` (PPR) and Next documents nonces as incompatible with it, since
-// the static shell has no request to carry one. What is left is the guarantee the
-// story asks for: no origin but ours may load a script.
+// Next inlines the RSC payload and the Turbopack bootstrap, so without
+// 'unsafe-inline' nothing hydrates (measured: 3 to 11 blocked scripts per route).
+// A nonce is incompatible with `cacheComponents` (PPR), whose shell has no request.
 export const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",

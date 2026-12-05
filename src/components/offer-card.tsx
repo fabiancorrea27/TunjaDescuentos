@@ -5,12 +5,9 @@ import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { daysLeft } from "@/lib/offers/validation";
 
-// A ruled entry, not a box. The value sits in a fixed left column and shares a
-// baseline row with the title, so the eye can scan one edge of the list and
-// read only the discounts. The title's link is the card's single destination
-// and stretches over the whole entry with a pseudo-element; "Ver publicación"
-// is lifted above that overlay so it stays operable, which is the pattern the
-// card guide requires when a card both navigates and carries a second link.
+// A ruled entry, not a box: the value sits in a fixed left column on the title's
+// baseline so the eye scans one edge. The title's link stretches over the entry;
+// "Ver publicación" sits above it to stay operable.
 export function OfferCard({
   offer,
   level = 2,

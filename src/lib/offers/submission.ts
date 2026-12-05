@@ -6,14 +6,9 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha.");
 
 export const offerSubmission = z
   .object({
-    // A choice from the directory, not a name. The form used to take the
-    // restaurant name, category and zone as free text and create the restaurant
-    // if it did not exist, so an anonymous request could add rows and change
-    // the public category and zone filters. The id has to exist; the action
-    // checks that against the catalogue.
-    // Two rejections, not one. The type message covers the disabled option,
-    // which is not submitted at all so the value arrives as null; `.min(1)`
-    // covers a hand-crafted empty string, which the type alone would accept.
+    // A choice from the directory, not a name: the form used to create the
+    // restaurant from free text, letting an anonymous request set the public
+    // filters. Two rejections because the disabled option arrives as null.
     restaurantId: z
       .string({ message: "Elige tu restaurante." })
       .min(1, "Elige tu restaurante."),
@@ -64,12 +59,11 @@ export type SubmissionState =
   | {
       status: "invalid";
       errors: Partial<Record<string, string>>;
-      // Echoed back so the form can re-fill itself. React resets a form after
-      // its action settles, and an uncontrolled field would come back empty:
-      // the sender had to retype the whole offer to fix one date.
+      // Echoed back so the form can re-fill itself: React resets a form after
+      // its action settles, and an uncontrolled field would come back empty.
       values: Record<string, string>;
-      // Increments per rejection. A select only takes its default on mount, so
-      // restoring it needs the field remounted, and this is what changes the key.
+      // A select only takes its default on mount, so restoring it needs the
+      // field remounted: this is what changes the key.
       attempt: number;
     }
   | { status: "error"; message: string };

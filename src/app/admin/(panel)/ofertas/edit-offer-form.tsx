@@ -109,10 +109,9 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
         </p>
       ) : null}
 
-      {/* Two groups split by a rule, the same way the submission form is: the
-          text a reader sees, then the dates that decide whether they see it at
-          all. No rule above the first group because the disclosure this form
-          sits inside already draws one. */}
+      {/* Two groups split by a rule, as in the submission form: the text a
+          reader sees, then the dates. No rule above the first group because the
+          disclosure this form sits inside already draws one. */}
       <fieldset className="flex flex-col gap-4">
         <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
           Lo que se publica

@@ -35,19 +35,17 @@ function bearer(request: Request): string | null {
   return request.headers.get("x-ingest-token");
 }
 
-// The array cap bounds how many offers one request may carry, but not how large
-// the request itself is: a body of any size would still be buffered and parsed
-// before that check ever ran. 2 MB covers the largest legitimate payload with
-// room to spare — a run of 200 offers, each field at the contract's limit, is
-// about 1.1 MB — and refuses the rest while it is still arriving.
+// The array cap bounds how many offers arrive, not how large the request is. 2 MB
+// covers the largest legitimate payload (200 offers at the contract limit is
+// about 1.1 MB) and refuses the rest while it is still arriving.
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 class BodyTooLarge extends Error {}
 class InvalidJson extends Error {}
 
 async function readJson(request: Request): Promise<unknown> {
-  // A declared length is a cheap early refusal, but it is caller-supplied and
-  // may be absent or wrong, so the stream is metered as well.
+  // A declared length is a cheap early refusal, but it is caller-supplied, so
+  // the stream is metered as well.
   const declared = Number(request.headers.get("content-length"));
 
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {

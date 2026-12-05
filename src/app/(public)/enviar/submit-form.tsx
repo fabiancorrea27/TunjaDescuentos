@@ -87,13 +87,9 @@ function TextField({
   );
 }
 
-// Mirrors the real form's shape: the same seven fields in the same order, with
-// the description and the date pair at their real sizes. A skeleton that does
-// not match makes the page jump when the fields arrive (measured: 223px before
-// this was tuned).
+// Mirrors the real form's field order and sizes so the page does not jump when
+// the fields arrive (measured: 223px before this was tuned).
 function FormSkeleton() {
-  // "hint" = label + input + helper line, which is what most of the real fields
-  // render. Getting these right is what keeps the page from jumping.
   const rows = ["hint", "hint", "textarea", "hint", "plain", "hint", "dates"];
 
   return (
@@ -142,10 +138,8 @@ function FormSkeleton() {
 
 export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }) {
   const [state, action] = useActionState(submitOffer, initialState);
-  // The form is submitted by a server action, which needs React running to send
-  // it. Rendering the fields before that only invites someone to fill in nine
-  // of them and press a button that does nothing, so the server sends a
-  // skeleton and the fields arrive once hydration is done.
+  // The server action needs React to send the form, so rendering the fields
+  // before hydration only offers a button that does nothing.
   const hydrated = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
@@ -158,14 +152,8 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
 
   const errors = state.status === "invalid" ? state.errors : {};
 
-  // A form action resets the form when it settles, which emptied every field and
-  // made the sender retype the whole offer to fix one. The action hands the raw
-  // values back, so they return as the defaults the reset falls back to.
-  //
-  // `key` is what makes the select follow: an input restores its `defaultValue`
-  // on the native reset, but a select only reads its default when it mounts. The
-  // key changes per rejection, so the whole form remounts and every field —
-  // select included — comes back with what was sent.
+  // A form action resets the form, so the action hands the raw values back as the
+  // defaults. `key` makes the select follow: it reads its default only on mount.
   const sent = state.status === "invalid" ? state.values : undefined;
   const attempt = state.status === "invalid" ? state.attempt : 0;
   const initial = (name: string) => sent?.[name] ?? "";

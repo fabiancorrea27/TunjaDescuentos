@@ -13,8 +13,8 @@ export type PendingOffer = {
   title: string;
   description: string;
   conditions: string;
-  // Shown to the moderator only: it is how they reply, and the form tells the
-  // sender it is not published. Never add this to the public Offer type.
+  // Shown to the moderator only, since it is how they reply and the form
+  // promises it is not published. Never add this to the public Offer type.
   contact: string | null;
   value: string;
   restaurantName: string;
@@ -54,8 +54,8 @@ export async function getPendingOffers(): Promise<PendingOffer[]> {
   }));
 }
 
-// Update and audit row go in one transaction: if the log cannot be written the
-// decision is rolled back, so there is never a change without a trail.
+// Update and audit row share a transaction: if the log cannot be written, the
+// decision rolls back, so there is never a change without a trail.
 export async function setOfferModeration(
   id: string,
   moderation: ModerationDecision,

@@ -123,8 +123,8 @@ test("records who did what in the history", async ({ page }) => {
   await expect(entry).not.toContainText("e2e-pending");
 
   // One approval is one change. The snapshot also carries reviewedBy and
-  // reviewedAt, which the header already states; listing them again printed the
-  // moderator's email twice under the entry.
+  // reviewedAt, which the header already states; listing them printed the
+  // moderator's email twice.
   await expect(entry.locator("dl div")).toHaveCount(1);
   await expect(entry.locator("dt")).toHaveText("Estado:");
   await expect(entry.locator("dd")).toContainText("pendiente");

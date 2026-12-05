@@ -1,16 +1,13 @@
 import type { OfferType } from "./vocabulary";
 
-// `value` is free text: the scraper pulls it out of a caption, the form takes it
-// from a person. Its shape depends on the type — "20%" for a discount, "Combo a
-// 18.000" for a combo — so the card cannot render it as a headline on its own.
-// These turn each type into one short headline plus an optional detail, keeping
-// whatever nuance the free text adds instead of throwing it away.
+// `value` is free text whose shape depends on the type ("20%", "Combo a
+// 18.000"), so it becomes one headline plus an optional detail.
 
 export type OfferHighlight = {
-  // What the card leads with. Never empty.
+  // Never empty.
   headline: string;
-  // The original `value` when it says something the headline cannot, such as
-  // which combo or what exactly is free. Null when it would only repeat it.
+  // The original `value` only when it adds what the headline cannot, such as
+  // which combo is free; null when it would just repeat it.
   detail: string | null;
 };
 
@@ -21,8 +18,8 @@ const typeLabel: Record<OfferType, string> = {
   freebie: "Gratis",
 };
 
-// Case and accent folding, whitespace collapsed, so "2X1", "2 x 1" and " 2x1 "
-// all compare equal to the headline they would otherwise duplicate.
+// Case, accent and whitespace folding, so "2X1", "2 x 1" and " 2x1 " compare
+// equal.
 function fold(text: string): string {
   return text
     .normalize("NFD")
@@ -33,9 +30,8 @@ function fold(text: string): string {
 }
 
 function percentFrom(value: string): string | null {
-  // Accepts "20%", "20 %", "-20%", "%20" and "descuento del 20%": the first
-  // number attached to a percent sign is the discount. Colombian decimals use a
-  // comma, so it is normalised rather than parsed.
+  // The first number attached to a percent sign is the discount; a Colombian
+  // comma decimal is normalised rather than parsed.
   const match = /(\d+(?:[.,]\d+)?)\s*%|%\s*(\d+(?:[.,]\d+)?)/.exec(value);
   const digits = (match?.[1] ?? match?.[2] ?? "").replace(",", ".");
   return digits.length > 0 && Number(digits) > 0 ? `${digits}%` : null;
@@ -45,10 +41,8 @@ function isTwoForOne(value: string): boolean {
   return /\b2\s*(?:x|por)\s*1\b/i.test(value);
 }
 
-// A freebie whose value says only that something is free, such as "Algo gratis"
-// or "sin costo". It leaves nothing to add, unlike "Bebida gratis", which names
-// the item. The words that carry no information on their own are stripped, and
-// if nothing is left the value is bare.
+// "Algo gratis" leaves nothing to add, unlike "Bebida gratis", so the
+// information-free words are stripped and an empty result means bare.
 function isBareFreebie(value: string): boolean {
   const stripped = fold(value)
     .replace(/\b(algo|producto|articulo|item|cosa|detalle|obsequio)\b/g, "")
@@ -57,11 +51,8 @@ function isBareFreebie(value: string): boolean {
   return stripped.length === 0;
 }
 
-// The amount in a combo, such as "18.000" in "Combo a 18.000". Colombian prices
-// use a dot for thousands, so the digits are kept as written, not parsed.
-// A bare small number is not a price: "Veterana XXL para 10" says ten people,
-// not ten pesos. So the number needs a currency sign, a thousands separator, or
-// the word mil/pesos after it before it counts.
+// A price needs a currency sign, a thousands separator or mil/pesos: a bare
+// small number is people ("para 10"), not pesos.
 function priceFrom(value: string): string | null {
   const match =
     /\$\s*(\d[\d.,]*)|(\d{1,3}(?:[.,]\d{3})+)|(\d+)\s*(?:mil\b|pesos?\b)/i.exec(value);
@@ -69,8 +60,7 @@ function priceFrom(value: string): string | null {
   return amount.length === 0 ? null : `desde $${amount}`;
 }
 
-// What is left of a combo value once the word "Combo" is removed, so a "Combo"
-// headline is not followed by a detail that starts with "Combo" again.
+// Strips the leading "Combo" so the detail does not repeat the headline.
 function withoutComboWord(value: string): string {
   return value
     .replace(/^\s*(?:combo|combos|promo|promocion|promoción)\b\s*(?:de|del|a|por)?\s*/i, "")
@@ -81,10 +71,8 @@ export function offerHighlight(type: OfferType, value: string): OfferHighlight {
   const raw = value.trim();
   const label = typeLabel[type];
 
-  // The detail only survives when it says something the headline cannot. A
-  // value equal to the headline ("20%" under a "20%" headline) is dropped, so
-  // the card never says the same thing twice. It compares by equality, not
-  // containment: "Bebida gratis" contains "gratis" and is still the useful part.
+  // Kept only when it differs from the headline, compared by equality: "Bebida
+  // gratis" contains "gratis" and is still the useful part.
   const detail = (text: string | null, headline: string) => {
     if (text === null || text.length === 0) {
       return null;
@@ -98,17 +86,14 @@ export function offerHighlight(type: OfferType, value: string): OfferHighlight {
       return { headline, detail: detail(raw, headline) };
     }
     case "two_for_one":
-      // "2 x 1" and "2x1" say exactly what the headline says; anything else is
-      // kept. This is the one case where containment is the right test, because
-      // the headline is a symbol rather than a word.
+      // Containment is the right test here only because the headline is a
+      // symbol.
       return {
         headline: label,
         detail: isTwoForOne(raw) ? null : detail(raw, label),
       };
     case "combo": {
-      // The price is the most useful thing a combo can say, so it leads the
-      // detail. Without one, whatever is left after dropping the repeated word
-      // "Combo" carries the description.
+      // The price is the most useful thing a combo says, so it leads the detail.
       const price = priceFrom(raw);
       return {
         headline: label,
@@ -116,8 +101,7 @@ export function offerHighlight(type: OfferType, value: string): OfferHighlight {
       };
     }
     case "freebie":
-      // "Algo gratis" carries nothing the headline does not, but "Bebida
-      // gratis" names what is free, so only an exact repeat is dropped.
+      // "Algo gratis" repeats the headline; "Bebida gratis" names what is free.
       return {
         headline: label,
         detail: isBareFreebie(raw) ? null : detail(raw, label),

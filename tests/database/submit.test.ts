@@ -29,9 +29,8 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// The submitter's phone or email is only for the moderator to reply. It used to
-// be appended to the published conditions, so approving a submission published
-// a private contact on the offer page.
+// The contact is only for the moderator to reply. It used to be appended to the
+// conditions, so approving published a private contact on the offer page.
 describe("saveSubmission", () => {
   it("keeps the contact out of the published conditions", async () => {
     await saveSubmission(submission.restaurantId, submission);

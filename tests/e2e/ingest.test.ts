@@ -78,7 +78,7 @@ test("accepts a normal payload and stores it unapproved", async ({ request }) =>
 });
 
 // The offer-count cap bounds how many offers arrive, not how large the request
-// is. Oversized bodies are refused before they are buffered and parsed.
+// is: oversized bodies are refused before they are buffered and parsed.
 test("refuses a body larger than the limit before reading it", async ({
   request,
 }) => {
@@ -98,8 +98,8 @@ test("refuses a body larger than the limit before reading it", async ({
 test("refuses an oversized body even when the declared length is a lie", async ({
   request,
 }) => {
-  // A caller can claim a small length and still send a large body, so the
-  // stream itself is metered. This sends 3 MB while declaring 1 KB.
+  // A caller can claim a small length and still send a large body, so the stream
+  // itself is metered: 3 MB declared as 1 KB.
   const body = JSON.stringify({
     offers: Array.from({ length: 1 }, () => ({
       ...payload().offers[0],

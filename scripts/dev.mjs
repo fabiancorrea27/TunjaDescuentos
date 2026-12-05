@@ -36,8 +36,8 @@ function run(command, args) {
 }
 
 // Turbopack writes dev output into the same .next that `next build` uses, so a
-// dev server started over a production build serves a mixed stylesheet. Dropping
-// .next is the only reliable way back; it costs one recompile and nothing else.
+// dev server over a production build serves a mixed stylesheet. Dropping .next is
+// the only reliable way back, and it costs one recompile.
 function wipeMixedBuild() {
   if (!existsSync(".next/BUILD_ID")) {
     return;

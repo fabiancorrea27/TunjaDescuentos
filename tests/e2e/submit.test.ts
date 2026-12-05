@@ -61,8 +61,7 @@ async function approveNewest(
 }
 
 // The form promises "No lo publicamos". The contact used to be appended to the
-// published conditions, so approving a submission published a private phone or
-// email on the offer page.
+// conditions, so approving a submission published a private phone or email.
 test("never publishes the submitter's contact on the offer page", async ({
   page,
 }) => {
@@ -132,8 +131,7 @@ test("explains what is missing instead of submitting an empty form", async ({
 });
 
 // A form action resets uncontrolled fields when it settles, so a rejected
-// submission used to leave every field empty and the sender had to retype the
-// whole offer.
+// submission used to leave every field empty and the sender retyped everything.
 test("keeps what was typed when the submission comes back with an error", async ({
   page,
 }) => {

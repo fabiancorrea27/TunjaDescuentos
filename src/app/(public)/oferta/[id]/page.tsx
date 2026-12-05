@@ -18,9 +18,8 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/oferta/[id]">): Promise<Metadata> {
-  // The status depends on today, which is unstable while prerendering. Waiting
-  // for the request is what the page component already does; without it this
-  // function throws "unstable value `new Date()`" on every load of the detail.
+  // The status depends on today, which is unstable while prerendering: without
+  // this, `new Date()` throws "unstable value" on every load of the detail.
   await connection();
 
   const { id } = await params;

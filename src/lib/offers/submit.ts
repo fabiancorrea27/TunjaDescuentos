@@ -6,8 +6,8 @@ function toDate(value: string): Date {
 }
 
 // A submitted offer has no Instagram post behind it, so shortcode and url stay
-// null. The restaurant already exists: the caller resolved its id from the
-// catalogue, so this writes one row and never creates a restaurant.
+// null, and the restaurant already exists: this writes one row and never creates
+// one.
 export async function saveSubmission(
   restaurantId: string,
   data: OfferSubmission,
@@ -21,9 +21,8 @@ export async function saveSubmission(
       restaurantId,
       title: data.title,
       description: data.description,
-      // The public column holds only what the offer itself says. The contact
-      // used to be appended here, which published a private phone or email on
-      // the offer page as soon as a moderator approved it.
+      // The public column holds only what the offer says: the contact used to be
+      // appended here, publishing a private phone or email once approved.
       conditions: data.conditions,
       contact: data.contact,
       type: data.type,

@@ -19,11 +19,9 @@ export function logEvent(
   }
 }
 
-// A Prisma message quotes the source file it failed in, and those quoted lines
-// carry whatever values the call site held, user data included. The diagnostic
-// part is the last line ("Unique constraint failed on..."), so only that one is
-// kept. Every Prisma error opens with "Invalid `prisma.x` invocation", which is
-// what this pattern keys on; the stack trace in Sentry keeps the rest.
+// A Prisma message quotes the source file, and those quoted lines carry
+// whatever values the call site held, user data included. Only the last line is
+// the diagnostic; every Prisma error opens with "Invalid `prisma.x` invocation".
 const prismaSourceEcho = /^Invalid `prisma\.[\w.]+\(\)` invocation/;
 
 function sanitizeMessage(message: string): string {
@@ -39,9 +37,9 @@ function sanitizeMessage(message: string): string {
   return lines.at(-1) ?? message;
 }
 
-// `message` and `stack` are not enumerable, so stringify drops them: JSON of a
-// bare Error is `{}`. These three are picked by hand, and the code is what makes
-// a Prisma failure findable (P1001 and friends).
+// `message` and `stack` are not enumerable, so JSON of a bare Error is `{}`.
+// These three are picked by hand, and the code is what makes a Prisma failure
+// findable (P1001 and friends).
 export function errorFields(error: unknown): {
   name: string;
   code?: string;
