@@ -29,6 +29,26 @@ describe("clientAddress", () => {
     );
   });
 
+  // Some proxies append the source port. If that form were rejected, every such
+  // caller would share one bucket and one of them could block the rest.
+  it("strips an IPv4 source port", () => {
+    expect(clientAddress(requestWith({ "x-forwarded-for": "203.0.113.7:5678" }))).toBe(
+      "203.0.113.7",
+    );
+  });
+
+  it("strips a bracketed IPv6 source port", () => {
+    expect(
+      clientAddress(requestWith({ "x-forwarded-for": "[2001:db8::1]:443" })),
+    ).toBe("2001:db8::1");
+  });
+
+  it("strips a port on the real-ip header too", () => {
+    expect(clientAddress(requestWith({ "x-real-ip": "198.51.100.4:8080" }))).toBe(
+      "198.51.100.4",
+    );
+  });
+
   it("falls back to the real-ip header", () => {
     expect(clientAddress(requestWith({ "x-real-ip": "198.51.100.4" }))).toBe(
       "198.51.100.4",
@@ -53,7 +73,7 @@ describe("clientAddress", () => {
   it.each([
     ["an arbitrary label", "attacker"],
     ["a chosen prefix", "2001:db8"],
-    ["a value with a colon", "1.2.3.4:999"],
+    ["a value with a non-numeric colon tail", "1.2.3.4:abc"],
     ["an empty string", ""],
     ["whitespace", "   "],
     ["a hostname", "evil.example"],
