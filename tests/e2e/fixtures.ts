@@ -66,8 +66,8 @@ function offer(id: string, overrides: Record<string, unknown>) {
   };
 }
 
-// Dates relative to the day the suite runs: a fixture with fixed dates goes
-// stale on its own, and an e2e that fails in four weeks teaches nothing.
+// Dates relative to the day the suite runs: fixed dates go stale, and an e2e that
+// fails in four weeks teaches nothing.
 const fixtures = [
   offer("e2e-active", {
     title: "Promo activa de café",

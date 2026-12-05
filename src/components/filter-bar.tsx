@@ -116,10 +116,9 @@ function FilterLink({
   );
 }
 
-// `useLinkStatus` only reports while it is called from a descendant of the
-// <Link>, so this has to stay a child component: called in FilterLink, which
-// renders the Link rather than living inside it, `pending` stays false and the
-// spinner never appears.
+// `useLinkStatus` only reports from a descendant of the <Link>, so this has to
+// stay a child: called in FilterLink, which renders the Link rather than living
+// inside it, `pending` stays false and the spinner never appears.
 function PendingSpinner() {
   const { pending } = useLinkStatus();
 

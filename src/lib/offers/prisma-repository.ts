@@ -17,8 +17,8 @@ function toOffer(row: PrismaOffer): Offer {
     restaurantId: row.restaurantId,
     title: row.title,
     description: row.description,
-    // The submitter's contact has its own column now; a row written before that
-    // column existed still carries it inline, so the suffix is removed here.
+    // A row written before the contact column existed still carries it inline,
+    // so the suffix is removed here.
     conditions: withoutContactSuffix(row.conditions),
     type: row.type,
     value: row.value,

@@ -5,9 +5,9 @@ const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }),
   BETTER_AUTH_SECRET: z.string().min(32),
   INGEST_TOKEN: z.string().min(32),
-  // Optional on purpose: with no DSN the SDK stays silent and the app runs
-  // unchanged, so a local checkout and every test need nothing extra. Empty
-  // counts as absent: .env.example ships it blank, and z.url() rejects "".
+  // Optional on purpose: with no DSN the SDK stays silent, so a local checkout and
+  // every test need nothing extra. Empty counts as absent, since .env.example
+  // ships it blank and z.url() rejects "".
   NEXT_PUBLIC_SENTRY_DSN: z.url().optional().or(z.literal("")),
 });
 

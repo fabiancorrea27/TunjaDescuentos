@@ -1,9 +1,6 @@
-// Offers submitted before the contact column existed carry the submitter's
-// phone or email appended to the published conditions text as
-// "<conditions> Contacto: <contact>". The migration moved the suffix into its
-// own column, but the public read path strips it as well: a row written by a
-// stale deployment, a restored backup or a future writer that forgets is still
-// never published with a private contact in it.
+// Rows written before the contact column carry "<conditions> Contacto: <contact>"
+// inline. The migration moved the suffix, but the public read path strips it too,
+// so a stale deployment or restored backup can never publish a private contact.
 const MARKER = " Contacto: ";
 
 export function withoutContactSuffix(conditions: string): string {

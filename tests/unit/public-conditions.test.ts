@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { withoutContactSuffix } from "@/lib/offers/public-conditions";
 
-// Offers submitted before the contact column existed carry the submitter's
-// phone or email appended to the published text. The public read path strips
-// it so a stale row can never publish a private contact.
+// Rows submitted before the contact column carry the submitter's phone or email
+// appended to the published text. The public read path strips it so a stale row
+// can never publish a private contact.
 describe("withoutContactSuffix", () => {
   it("removes the appended contact", () => {
     expect(

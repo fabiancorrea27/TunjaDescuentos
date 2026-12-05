@@ -51,10 +51,9 @@ export async function signIn(
   const requestHeaders = await headers();
   const ip = clientAddress(requestHeaders);
 
-  // auth.api.signInEmail never enters the router, so the rateLimit block in
-  // src/lib/auth/config.ts does not see this call: without this counter the
-  // single admin password could be guessed at line speed. Fails closed, and a
-  // counter failure is not reported as a wrong password.
+  // auth.api.signInEmail skips the router that holds config.ts's rateLimit, so
+  // without this counter the admin password is guessable at line speed. It fails
+  // closed, and a counter failure is not reported as a wrong password.
   try {
     if (!(await consumeSignInAttempt(parsed.data.email, ip))) {
       logEvent("warn", "sign_in.throttled", { email: parsed.data.email });

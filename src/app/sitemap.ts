@@ -9,9 +9,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const today = new Date();
 
-  // The serializer writes the entry url into a <loc> element with no XML
-  // escaping, and the id comes from the database, so the segment is encoded
-  // here: the sink can only trust what this file hands it.
+  // The serializer writes the entry url into a <loc> with no XML escaping and
+  // the id comes from the database, so the segment is encoded here.
   const segment = (value: string) => encodeURIComponent(value);
 
   const paths = [

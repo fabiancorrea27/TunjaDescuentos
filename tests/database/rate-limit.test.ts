@@ -23,7 +23,7 @@ afterAll(async () => {
 
 // Better Auth's limiter is router middleware and the panel signs in through the
 // programmatic API, so this counter is the only thing bounding admin password
-// guesses. It has to actually stop the sixth attempt.
+// guesses: it has to stop the sixth attempt.
 describe("consumeSignInAttempt", () => {
   it("allows five attempts in a window and refuses the sixth", async () => {
     for (let attempt = 1; attempt <= 5; attempt += 1) {
@@ -70,9 +70,9 @@ describe("consumeSignInAttempt", () => {
   });
 });
 
-// The prune used to delete by a `startsWith` prefix over a key whose parts are
-// joined with ':'. An IPv6 address contains ':', so the prefix crossed into
-// other clients' keys and reset their quota.
+// The prune used to delete by a `startsWith` prefix, and an IPv6 address
+// contains ':', so the prefix crossed into other clients' keys and reset their
+// quota.
 describe("pruneSubmissionWindows", () => {
   const hour = 60 * 60 * 1000;
 

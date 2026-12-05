@@ -40,8 +40,8 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
 
   const [allOffers, withdrawn] = data;
 
-  // The restaurant is a closed set taken from the offers themselves, so the
-  // selector can never point at a name with nothing behind it.
+  // Taken from the offers themselves, so the selector can never point at a name
+  // with nothing behind it.
   const restaurants = [
     ...new Map(
       allOffers.map((offer) => [

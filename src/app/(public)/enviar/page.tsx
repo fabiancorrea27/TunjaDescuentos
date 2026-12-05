@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SubmitPage() {
-  // The date is unstable, so it cannot be prerendered: wait for the request
-  // before reading it, the same way the other listing pages do.
+  // Today is unstable, so it cannot be prerendered: wait for the request, as the
+  // other listing pages do.
   await connection();
   const restaurants = await readOrUnavailable(() =>
     offerReader.getRestaurants(new Date()),

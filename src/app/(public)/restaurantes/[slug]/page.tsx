@@ -15,8 +15,8 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
-  // The restaurant read depends on today for its active offers, and today is
-  // unstable during prerender. Wait for the request, as the page component does.
+  // The read depends on today for its active offers, and today is unstable
+  // during prerender: wait for the request, as the page component does.
   await connection();
 
   const { slug } = await params;

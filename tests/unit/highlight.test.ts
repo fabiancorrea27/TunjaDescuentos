@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { offerHighlight } from "@/lib/offers/highlight";
 
-// The values below are the real ones in the database, not invented: four combo,
-// three discount, three freebie and two two_for_one offers.
 describe("offerHighlight", () => {
+  // The values below are the real ones in the database, not invented.
   it("leads a discount with its percentage and drops the repetition", () => {
     expect(offerHighlight("discount", "20%")).toEqual({
       headline: "20%",

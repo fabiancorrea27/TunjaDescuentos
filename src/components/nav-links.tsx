@@ -10,8 +10,8 @@ const links = [
   { href: "/enviar", label: "Envía tu oferta" },
 ] as const;
 
-// `useLinkStatus` only reports while called from a descendant of the <Link>,
-// which is why this is a child component rather than the Link itself.
+// `useLinkStatus` only reports from a descendant of the <Link>, which is why
+// this is a child component rather than the Link itself.
 function NavPending() {
   const { pending } = useLinkStatus();
 

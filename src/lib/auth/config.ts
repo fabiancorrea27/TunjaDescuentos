@@ -20,8 +20,7 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   // Database storage, not memory: Vercel runs more than one instance, so an
-  // in-memory counter would let a caller double their attempts by landing on
-  // another one. Five tries per ten minutes is plenty for one administrator.
+  // in-memory counter would hand out a fresh set of attempts per instance.
   rateLimit: {
     enabled: true,
     storage: "database",

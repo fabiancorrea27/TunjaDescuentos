@@ -27,10 +27,9 @@ export async function consumeSubmission(ip: string): Promise<boolean> {
   return row.count <= MAX_SUBMISSIONS;
 }
 
-// Only this address's own expired windows are removed, and the keys are
-// enumerated rather than matched by prefix. The key joins its parts with ':',
-// and an IPv6 address contains ':', so a prefix such as `submit-offer:2001:db8:`
-// also matched other clients' counters and deleted them, resetting their quota.
+// Only this address's own expired windows are removed, enumerated rather than
+// matched by prefix: the key joins its parts with ':', which an IPv6 address
+// contains, so a prefix also deleted other clients' counters.
 export async function pruneSubmissionWindows(ip: string, now: number) {
   const current = Math.floor(now / WINDOW_MS);
 

@@ -2,18 +2,15 @@ import { expect, test } from "@playwright/test";
 
 import { resetDatabase } from "./reset";
 
-// The submission form is sent by a server action, which needs React to be
-// running. Rather than render fields that cannot submit, the server sends a
-// skeleton and the fields arrive after hydration — so with JavaScript off the
-// page must show the skeleton, never a half-usable form.
+// The form needs React to submit, so the server sends a skeleton until hydration:
+// with JavaScript off it must show that skeleton, never a half-usable form.
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test.beforeEach(resetDatabase);
 
-  // A `loading.tsx` used to put these routes behind a Suspense boundary, which
-  // shipped the skeleton as the initial HTML and the real content inside
-  // `<div hidden>` for a script to swap in. With JavaScript off the swap never
-  // happened and every page showed "Cargando ofertas" and nothing else.
+  // A `loading.tsx` used to put these routes behind a Suspense boundary, shipping
+  // the skeleton as the initial HTML with the real content in `<div hidden>`. With
+  // JavaScript off the swap never ran and every page showed only "Cargando ofertas".
   const pages = [
     { path: "/", expected: "Ofertas vigentes" },
     { path: "/semana", expected: "Próximos siete días" },

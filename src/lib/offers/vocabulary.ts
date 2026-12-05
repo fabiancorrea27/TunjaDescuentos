@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-// The three values that cross a boundary — the database, the submission form and
-// the scraper payload — are declared once here. Prisma keeps the authoritative
-// list; these are the runtime copy both the app and the tests import, so adding
-// a value is one edit rather than four.
+// The values crossing a boundary (database, form, scraper payload) live here once.
+// Prisma keeps the authoritative list; this is the runtime copy the app and tests
+// import, so adding a value is one edit.
 export const offerTypes = ["discount", "two_for_one", "combo", "freebie"] as const;
 export const offerSources = ["instagram", "form"] as const;
 export const moderationStates = [

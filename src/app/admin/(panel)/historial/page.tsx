@@ -19,13 +19,13 @@ const actionLabel: Record<AuditAction, string> = {
   restore: "Restauró",
 };
 
-// The moderation snapshots carry who reviewed the offer and when, but the entry
-// header already prints both. Listing them again turned one approval into three
-// "changes", two of which repeated the line above.
+// The snapshots carry who reviewed the offer and when, but the entry header
+// already prints both: listing them again turned one approval into three
+// "changes".
 const redundantInHistory = new Set(["reviewedBy", "reviewedAt"]);
 
-// Field names come from the database and are English identifiers; the panel is
-// read in Spanish.
+// Field names come from the database as English identifiers; the panel is read
+// in Spanish.
 const fieldLabel: Record<string, string> = {
   moderation: "Estado",
   title: "Título",

@@ -11,9 +11,8 @@ function requestWith(entries: Record<string, string>): Headers {
 }
 
 // The forwarded headers are only trustworthy when the deployment overwrites
-// them. The value is treated as hostile: anything that is not an address is
-// rejected, because any other string would be an attacker-chosen rate-limit
-// key and would hand out a fresh quota per request.
+// them, so the value is treated as hostile: anything that is not an address would
+// be an attacker-chosen rate-limit key, handing out a fresh quota per request.
 describe("clientAddress", () => {
   it("takes the first hop of the forwarded header", () => {
     expect(

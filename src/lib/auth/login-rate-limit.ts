@@ -20,11 +20,9 @@ function keyFor(email: string, ip: string, window: number): string {
   return `admin-sign-in:${digest}:${window}`;
 }
 
-// Better Auth's rate limiter is router middleware, and the router only exists
-// inside auth.handler(). The panel signs in through auth.api.signInEmail, which
-// dispatches straight to the endpoint and never enters the router, so the
-// configured limit never applied to the only login the product offers. The
-// count has to happen here.
+// auth.api.signInEmail bypasses the router that holds Better Auth's limiter, so
+// the configured limit never applied to the panel's login: the count must happen
+// here, or the single admin password is guessable at line speed.
 export async function consumeSignInAttempt(
   email: string,
   ip: string,

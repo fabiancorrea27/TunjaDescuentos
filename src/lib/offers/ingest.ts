@@ -13,16 +13,14 @@ function toDate(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-// The offer id is derived from the shortcode so the same post always lands on
-// the same row, even if the upsert creates it. Using the shortcode itself keeps
-// it readable when someone has to look at the table by hand.
+// Derived from the shortcode so the same post always lands on the same row, and
+// readable when someone looks at the table by hand.
 function offerId(shortcode: string): string {
   return `${shortcode}-0`;
 }
 
-// What a visitor can read. A re-run may refresh the scraper's own signals, but
-// it may not change any of these on a row a moderator already approved: that
-// would publish unreviewed text behind the decision.
+// What a visitor can read: a re-run may not change these on an approved row,
+// which would publish unreviewed text behind the decision.
 type PublishedFields = {
   restaurantId: string;
   title: string;
@@ -52,12 +50,9 @@ function publishedChanged(
   );
 }
 
-// Upsert keyed on shortcode, never on title or date: Instagram returns pinned
-// posts out of order, so a re-run can see the same post at a different
-// position. A re-run must not duplicate rows and must not reset a decision a
-// moderator already made. Where those two rules meet the third — nothing
-// reaches the public catalogue without review — the decision is reopened
-// instead of bypassed.
+// Keyed on shortcode, never on title or date: Instagram returns pinned posts out
+// of order, so a re-run must neither duplicate rows nor reset a decision. Changed
+// text on an approved row reopens it.
 export async function ingestOffers(
   offers: readonly IngestOffer[],
 ): Promise<IngestResult> {
@@ -124,8 +119,8 @@ export async function ingestOffers(
     }
 
     if (existing.moderation === "approved" && publishedChanged(existing, data)) {
-      // The text changed after approval. Send it back to the queue and leave a
-      // trail, so a rewrite can never be attributed to the earlier reviewer.
+      // The text changed after approval: back to the queue with a trail, so a
+      // rewrite is never attributed to the earlier reviewer.
       await prisma.$transaction(async (tx) => {
         await tx.offer.update({
           where: { id: existing.id },
@@ -140,7 +135,7 @@ export async function ingestOffers(
         await tx.auditLog.create({
           data: {
             id: randomUUID(),
-            // No user is signed in: the scraper is the actor. Named so the
+            // No user is signed in: the scraper is the actor, named so the
             // history does not pretend a person made this change.
             userId: "ingest",
             userEmail: "scraper@instagram",

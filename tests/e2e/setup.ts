@@ -14,13 +14,11 @@ function run(command: string, args: string[], env: Record<string, string> = {}):
   }
 }
 
-// E2E_ENV already pins 127.0.0.1, because the Prisma CLI resolves `localhost`
-// to ::1 and fails with P1001 against this container. The seed script itself
-// uses the driver, which is happy with either.
+// E2E_ENV pins 127.0.0.1 because the Prisma CLI resolves `localhost` to ::1 and
+// fails with P1001 against this container. Seeding runs through `tsx`: Playwright
+// loads this file as CommonJS and the Prisma client is an ES module.
 const cliUrl = E2E_ENV.DATABASE_URL;
 
-// Seeding goes through `tsx` in a child process: Playwright loads this file as
-// CommonJS and the generated Prisma client is an ES module.
 export default async function setup(): Promise<void> {
   run("docker", ["compose", "up", "-d", "--wait", "db-test"]);
   run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: cliUrl });
