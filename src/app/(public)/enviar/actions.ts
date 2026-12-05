@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/nextjs";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { clientAddress } from "@/lib/client-address";
 import { errorFields, logEvent } from "@/lib/log";
 import { prisma } from "@/lib/db";
 import {
@@ -17,12 +18,6 @@ import {
   SUBMISSION_FIELDS,
   type SubmissionState,
 } from "@/lib/offers/submission";
-
-async function clientIp(): Promise<string> {
-  const list = await headers();
-  const forwarded = list.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || list.get("x-real-ip") || "unknown";
-}
 
 export async function submitOffer(
   previous: SubmissionState,
@@ -69,7 +64,7 @@ export async function submitOffer(
       };
     }
 
-    const ip = await clientIp();
+    const ip = clientAddress(await headers());
     if (!(await consumeSubmission(ip))) {
       return {
         status: "error",
