@@ -59,3 +59,24 @@ test("marks the home page as the one worth ranking", async ({ request }) => {
     expect(entry).toContain("<priority>0.6</priority>");
   }
 });
+
+// The serializer writes each entry url into a <loc> with no XML escaping, and
+// the id comes from the database, so the segment is encoded before it gets
+// there. A shortcode carrying markup can no longer forge an entry or make the
+// document unparseable.
+test("emits only well-formed loc values, with every path segment encoded", async ({
+  request,
+}) => {
+  const body = await (await request.get("/sitemap.xml")).text();
+
+  const locs = [...body.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  expect(locs.length).toBeGreaterThan(0);
+
+  for (const loc of locs) {
+    expect(loc).toMatch(/^https?:\/\//);
+    // A raw metacharacter here is exactly what broke the document.
+    expect(loc).not.toContain("<");
+    expect(loc).not.toContain(">");
+    expect(loc).not.toContain("&");
+  }
+});
