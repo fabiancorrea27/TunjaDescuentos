@@ -57,3 +57,18 @@ export async function recentAudit(limit = 100): Promise<AuditEntry[]> {
     },
   });
 }
+
+// The log stores the offer's id, but a moderator recognises the offer by its
+// title. One query for the whole page, not one per row.
+export async function offerTitles(ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const rows = await prisma.offer.findMany({
+    where: { id: { in: [...ids] } },
+    select: { id: true, title: true },
+  });
+
+  return new Map(rows.map((row) => [row.id, row.title]));
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { changedFields } from "@/lib/audit/changes";
-import { recentAudit, type AuditAction } from "@/lib/audit/log";
+import { offerTitles, recentAudit, type AuditAction } from "@/lib/audit/log";
 import { readOrUnavailable } from "@/lib/offers/read";
 
 export const instant = false;
@@ -19,6 +19,34 @@ const actionLabel: Record<AuditAction, string> = {
   restore: "Restauró",
 };
 
+// The moderation snapshots carry who reviewed the offer and when, but the entry
+// header already prints both. Listing them again turned one approval into three
+// "changes", two of which repeated the line above.
+const redundantInHistory = new Set(["reviewedBy", "reviewedAt"]);
+
+// Field names come from the database and are English identifiers; the panel is
+// read in Spanish.
+const fieldLabel: Record<string, string> = {
+  moderation: "Estado",
+  title: "Título",
+  description: "Descripción",
+  conditions: "Condiciones",
+  value: "Valor",
+  validFrom: "Empieza el",
+  validTo: "Termina el",
+};
+
+const moderationLabel: Record<string, string> = {
+  pending: "pendiente",
+  approved: "publicada",
+  rejected: "rechazada",
+  withdrawn: "retirada",
+};
+
+function displayValue(field: string, value: string): string {
+  return field === "moderation" ? (moderationLabel[value] ?? value) : value;
+}
+
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -26,9 +54,18 @@ const dateFormatter = new Intl.DateTimeFormat("es-CO", {
 });
 
 export default async function AuditPage() {
-  const entries = await readOrUnavailable(() => recentAudit());
+  const data = await readOrUnavailable(async () => {
+    const entries = await recentAudit();
+    const titles = await offerTitles(
+      entries
+        .filter((entry) => entry.entity === "offer")
+        .map((entry) => entry.entityId),
+    );
 
-  if (entries === null) {
+    return { entries, titles };
+  });
+
+  if (data === null) {
     return (
       <main className="mx-auto w-full max-w-6xl px-5 py-12">
         <h1 className="text-2xl font-semibold tracking-tight">Historial de cambios</h1>
@@ -38,6 +75,8 @@ export default async function AuditPage() {
       </main>
     );
   }
+
+  const { entries, titles } = data;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -53,7 +92,9 @@ export default async function AuditPage() {
       {entries.length > 0 ? (
         <ul className="mt-8 grid gap-0">
           {entries.map((entry) => {
-            const changes = changedFields(entry.before, entry.after);
+            const changes = changedFields(entry.before, entry.after).filter(
+              (change) => !redundantInHistory.has(change.field),
+            );
 
             return (
               <li
@@ -64,7 +105,9 @@ export default async function AuditPage() {
                   <span className="font-medium">{entry.userEmail}</span>{" "}
                   <span className="text-muted">
                     {actionLabel[entry.action]} la oferta{" "}
-                    <span className="text-ink">{entry.entityId}</span>
+                    <span className="text-ink">
+                      {titles.get(entry.entityId) ?? entry.entityId}
+                    </span>
                   </span>
                 </p>
                 <p className="text-muted mt-1 text-xs">
@@ -75,10 +118,16 @@ export default async function AuditPage() {
                   <dl className="border-line mt-3 grid gap-1 border-t pt-3 text-sm">
                     {changes.map((change) => (
                       <div className="flex flex-wrap gap-x-2" key={change.field}>
-                        <dt className="text-muted">{change.field}:</dt>
+                        <dt className="text-muted">
+                          {fieldLabel[change.field] ?? change.field}:
+                        </dt>
                         <dd>
-                          {change.from} <span aria-hidden="true">→</span>
-                          <span className="sr-only">cambió a</span> {change.to}
+                          {displayValue(change.field, change.from)}
+                          <span className="mx-1" aria-hidden="true">
+                            →
+                          </span>
+                          <span className="sr-only">cambió a</span>
+                          {displayValue(change.field, change.to)}
                         </dd>
                       </div>
                     ))}
