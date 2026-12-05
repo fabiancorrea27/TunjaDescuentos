@@ -19,7 +19,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PublishedOffers() {
+export default async function PublishedOffers({ searchParams }: PageProps<"/admin/ofertas">) {
+  const params = await searchParams;
   const data = await readOrUnavailable(() =>
     Promise.all([getPublishedOffers(), getWithdrawnOffers()]),
   );
@@ -37,7 +38,33 @@ export default async function PublishedOffers() {
     );
   }
 
-  const [offers, withdrawn] = data;
+  const [allOffers, withdrawn] = data;
+
+  // The restaurant is a closed set taken from the offers themselves, so the
+  // selector can never point at a name with nothing behind it.
+  const restaurants = [
+    ...new Map(
+      allOffers.map((offer) => [
+        offer.restaurantId,
+        { id: offer.restaurantId, name: offer.restaurantName },
+      ]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+  const requested = Array.isArray(params.restaurante)
+    ? params.restaurante[0]
+    : params.restaurante;
+  const selected =
+    requested !== undefined && restaurants.some((r) => r.id === requested)
+      ? requested
+      : undefined;
+
+  const offers =
+    selected === undefined
+      ? allOffers
+      : allOffers.filter((offer) => offer.restaurantId === selected);
+
+  const selectedName = restaurants.find((r) => r.id === selected)?.name;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -45,12 +72,65 @@ export default async function PublishedOffers() {
         Ofertas publicadas
       </h1>
       <p className="text-muted mt-2 text-sm">
-        {offers.length === 0
+        {allOffers.length === 0
           ? "No hay ofertas publicadas."
-          : `${offers.length} ${
-              offers.length === 1 ? "oferta publicada" : "ofertas publicadas"
-            }. Puedes corregir sus datos o retirarla del catálogo.`}
+          : selected === undefined
+            ? `${allOffers.length} ${
+                allOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"
+              }. Puedes corregir sus datos o retirarla del catálogo.`
+            : `${offers.length} ${
+                offers.length === 1 ? "oferta" : "ofertas"
+              } de ${selectedName}.`}
       </p>
+
+      {restaurants.length > 1 ? (
+        <form className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5" method="get">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-muted text-xs tracking-[0.12em] uppercase" htmlFor="restaurante">
+              Restaurante
+            </label>
+            <select
+              className="border-line bg-surface text-ink h-11 min-w-56 rounded-lg border px-3 text-sm"
+              defaultValue={selected ?? ""}
+              id="restaurante"
+              name="restaurante"
+            >
+              <option value="">Todos</option>
+              {restaurants.map((restaurant) => (
+                <option key={restaurant.id} value={restaurant.id}>
+                  {restaurant.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+            type="submit"
+          >
+            Filtrar
+          </button>
+          {selected !== undefined ? (
+            <a
+              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              href="/admin/ofertas"
+            >
+              Quitar filtro
+            </a>
+          ) : null}
+        </form>
+      ) : null}
+
+      {allOffers.length > 0 && offers.length === 0 ? (
+        <p className="text-muted mt-8 text-sm">
+          No hay ofertas publicadas de {selectedName}.{" "}
+          <a
+            className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
+            href="/admin/ofertas"
+          >
+            Ver todas
+          </a>
+        </p>
+      ) : null}
 
       {offers.length > 0 ? (
         <ul className="mt-8 grid gap-0 md:grid-cols-2 md:gap-x-12">

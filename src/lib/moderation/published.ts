@@ -2,11 +2,12 @@ import { prisma } from "@/lib/db";
 
 export type PublishedOffer = {
   id: string;
+  restaurantId: string;
+  restaurantName: string;
   title: string;
   description: string;
   conditions: string;
   value: string;
-  restaurantName: string;
   validFrom: string;
   validTo: string;
 };
@@ -21,6 +22,7 @@ function toDay(value: Date): string {
 
 const offerSelect = {
   id: true,
+  restaurantId: true,
   title: true,
   description: true,
   conditions: true,
@@ -32,6 +34,7 @@ const offerSelect = {
 
 function toPublished(row: {
   id: string;
+  restaurantId: string;
   title: string;
   description: string;
   conditions: string;
@@ -42,6 +45,7 @@ function toPublished(row: {
 }): PublishedOffer {
   return {
     id: row.id,
+    restaurantId: row.restaurantId,
     title: row.title,
     restaurantName: row.restaurant.name,
     description: row.description,
