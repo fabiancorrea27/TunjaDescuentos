@@ -13,6 +13,9 @@ export type PendingOffer = {
   title: string;
   description: string;
   conditions: string;
+  // Shown to the moderator only: it is how they reply, and the form tells the
+  // sender it is not published. Never add this to the public Offer type.
+  contact: string | null;
   value: string;
   restaurantName: string;
   source: string;
@@ -39,6 +42,7 @@ export async function getPendingOffers(): Promise<PendingOffer[]> {
     title: row.title,
     description: row.description,
     conditions: row.conditions,
+    contact: row.contact,
     value: row.value,
     restaurantName: row.restaurant.name,
     source: row.source,

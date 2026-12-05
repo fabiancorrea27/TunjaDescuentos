@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_ENV } from "../../playwright.config";
 import { ready, resetDatabase } from "./reset";
 
 // Clears the submission rate limit too, which runs out after three attempts
@@ -14,6 +15,74 @@ function ymd(offset: number): string {
   day.setUTCDate(day.getUTCDate() + offset);
   return day.toISOString().slice(0, 10);
 }
+
+async function fillOffer(
+  page: import("@playwright/test").Page,
+  contact: string,
+  title: string,
+): Promise<void> {
+  await page.goto("/enviar");
+  await ready(page);
+
+  await page.getByLabel("Restaurante").selectOption("e2e-parrilla");
+  await page.getByLabel("Email o teléfono").fill(contact);
+  await page.getByLabel("Título de la oferta").fill(title);
+  await page
+    .getByLabel("Descripción")
+    .fill("Una porción de cortesía con cada pedido del día.");
+  await page.getByLabel("Condiciones").fill("Solo para consumo en el local.");
+  await page.getByLabel("Tipo de promoción").selectOption("freebie");
+  await page.getByLabel("Valor de la oferta").fill("Una porción");
+  await page.getByLabel("Empieza el").fill(ymd(0));
+  await page.getByLabel("Termina el").fill(ymd(30));
+}
+
+async function approveNewest(
+  page: import("@playwright/test").Page,
+  title: string,
+): Promise<void> {
+  await page.goto("/admin/login");
+  await ready(page);
+  await page.getByLabel("Email").fill(E2E_ENV.ADMIN_EMAIL);
+  await page.getByLabel("Contraseña").fill(E2E_ENV.ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Cola de moderación" }),
+  ).toBeVisible();
+
+  const card = page.getByRole("listitem").filter({ hasText: title });
+  await card.getByRole("button", { name: "Aprobar" }).click();
+  // The queue keeps its own fixture offer, so wait for the approved one to go,
+  // not for an empty queue.
+  await expect(
+    page.getByRole("listitem").filter({ hasText: title }),
+  ).toHaveCount(0);
+}
+
+// The form promises "No lo publicamos". The contact used to be appended to the
+// published conditions, so approving a submission published a private phone or
+// email on the offer page.
+test("never publishes the submitter's contact on the offer page", async ({
+  page,
+}) => {
+  const contact = "3005550199";
+  const title = "Empanada de cortesía";
+
+  await fillOffer(page, contact, title);
+  await page.getByRole("button", { name: "Enviar oferta" }).click();
+  await expect(page).toHaveURL("/enviar/gracias");
+
+  await approveNewest(page, title);
+
+  await page.goto("/");
+  const card = page.getByRole("article").filter({ hasText: title });
+  await card.getByRole("link", { name: title }).click();
+
+  await expect(page.getByText("Solo para consumo en el local.")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(contact);
+  await expect(page.locator("body")).not.toContainText("Contacto:");
+});
 
 test("accepts an offer from a restaurant and leaves it waiting for approval", async ({
   page,

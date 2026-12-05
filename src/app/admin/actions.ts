@@ -13,7 +13,12 @@ import {
   ADMIN_PANEL_PATH,
 } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
+import {
+  clearSignInAttempts,
+  consumeSignInAttempt,
+} from "@/lib/auth/login-rate-limit";
 import { getAdminSession } from "@/lib/auth/session";
+import { clientAddress } from "@/lib/client-address";
 import { errorFields, logEvent } from "@/lib/log";
 import { fieldErrors } from "@/lib/offers/submission";
 import { offerEdit, type EditState } from "@/lib/moderation/edit";
@@ -26,6 +31,9 @@ const credentials = z.object({
   email: z.email(),
   password: z.string().min(1),
 });
+
+const TOO_MANY_ATTEMPTS =
+  "Demasiados intentos. Espera unos minutos y vuelve a probar.";
 
 export async function signIn(
   _previous: SignInState,
@@ -40,10 +48,30 @@ export async function signIn(
     return { error: "Escribe tu email y tu contraseña." };
   }
 
+  const requestHeaders = await headers();
+  const ip = clientAddress(requestHeaders);
+
+  // auth.api.signInEmail never enters the router, so the rateLimit block in
+  // src/lib/auth/config.ts does not see this call: without this counter the
+  // single admin password could be guessed at line speed. Fails closed, and a
+  // counter failure is not reported as a wrong password.
+  try {
+    if (!(await consumeSignInAttempt(parsed.data.email, ip))) {
+      logEvent("warn", "sign_in.throttled", { email: parsed.data.email });
+      return { error: TOO_MANY_ATTEMPTS };
+    }
+  } catch (error) {
+    Sentry.captureException(error);
+    logEvent("error", "sign_in.throttle_failed", {
+      error: errorFields(error),
+    });
+    return { error: "No se pudo iniciar sesión ahora mismo. Inténtalo de nuevo." };
+  }
+
   try {
     await auth.api.signInEmail({
       body: { email: parsed.data.email, password: parsed.data.password },
-      headers: await headers(),
+      headers: requestHeaders,
     });
   } catch (error) {
     // A rejected credential is 400/401 (statusCode is the number; status is the
@@ -58,6 +86,15 @@ export async function signIn(
     });
     return { error: "No se pudo iniciar sesión ahora mismo. Inténtalo de nuevo." };
   }
+
+  // Outside the try above: a failure to clear must not turn a successful
+  // sign-in into an error screen.
+  await clearSignInAttempts(parsed.data.email, ip).catch((error: unknown) => {
+    Sentry.captureException(error);
+    logEvent("error", "sign_in.clear_attempts_failed", {
+      error: errorFields(error),
+    });
+  });
 
   redirect(ADMIN_PANEL_PATH);
 }

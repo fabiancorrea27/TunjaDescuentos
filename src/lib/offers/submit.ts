@@ -21,7 +21,11 @@ export async function saveSubmission(
       restaurantId,
       title: data.title,
       description: data.description,
-      conditions: `${data.conditions} Contacto: ${data.contact}`,
+      // The public column holds only what the offer itself says. The contact
+      // used to be appended here, which published a private phone or email on
+      // the offer page as soon as a moderator approved it.
+      conditions: data.conditions,
+      contact: data.contact,
       type: data.type,
       value: data.value,
       validFrom: toDate(data.validFrom),

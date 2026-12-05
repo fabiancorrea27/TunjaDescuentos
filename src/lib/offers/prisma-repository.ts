@@ -4,6 +4,7 @@ import type {
 } from "@/generated/prisma/client";
 
 import { CatalogOfferRepository } from "./catalog-repository";
+import { withoutContactSuffix } from "./public-conditions";
 import type { Catalog, Offer } from "./types";
 
 function toDay(value: Date): string {
@@ -16,7 +17,9 @@ function toOffer(row: PrismaOffer): Offer {
     restaurantId: row.restaurantId,
     title: row.title,
     description: row.description,
-    conditions: row.conditions,
+    // The submitter's contact has its own column now; a row written before that
+    // column existed still carries it inline, so the suffix is removed here.
+    conditions: withoutContactSuffix(row.conditions),
     type: row.type,
     value: row.value,
     validFrom: toDay(row.validFrom),
