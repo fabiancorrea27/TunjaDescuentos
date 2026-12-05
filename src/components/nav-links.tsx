@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
@@ -9,6 +9,18 @@ const links = [
   { href: "/restaurantes", label: "Restaurantes" },
   { href: "/enviar", label: "Envía tu oferta" },
 ] as const;
+
+// `useLinkStatus` only reports while called from a descendant of the <Link>,
+// which is why this is a child component rather than the Link itself.
+function NavPending() {
+  const { pending } = useLinkStatus();
+
+  if (!pending) {
+    return null;
+  }
+
+  return <progress aria-label="Cargando" className="loading-spinner ml-1.5" />;
+}
 
 export function NavLinks() {
   const pathname = usePathname();
@@ -37,6 +49,7 @@ export function NavLinks() {
                 href={link.href}
               >
                 {link.label}
+                <NavPending />
               </Link>
             </li>
           );
