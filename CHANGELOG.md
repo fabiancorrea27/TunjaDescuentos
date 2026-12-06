@@ -8,6 +8,24 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.3.1] — 2026-12-06
+
+Maintenance release: dependency bumps and the CI gap that let a release tag go unverified.
+
+### Changed
+
+- **Dependency bumps** carried over from Dependabot: `next` and `eslint-config-next` 16.4.5 → 16.5.0, `react`/`react-dom` 19.3.0 → 19.3.1, `better-auth` and `@better-auth/prisma-adapter` 1.7.20 → 1.7.29, `vitest` 5.1.0 → 5.1.2, `@types/node` 24.19.2 → 24.19.4, `@types/react` 19.3.0 → 19.3.3, `instaloader` >=4.16 → >=4.16.1, `python-dotenv` >=1.0 → >=1.2.4.
+- **Dependabot now targets `develop`.** It reads its configuration from the default branch, so this takes effect once it reaches `main`: until then a weekly run still opens against `main`, and every `@dependabot rebase` recreates the branch from that base and undoes a manual retarget.
+
+### Fixed
+
+- **A published tag ran no CI.** `ci.yml` triggered only on `push` and `pull_request` to `develop` and `main`, so `v0.3.0` — the one ref that ships — was the only one nothing verified. Tags matching `v*` now run the same gate.
+- **Any branch could open a pull request to `main`.** The `guard-main` ruleset requires a PR and passing checks but cannot see the head branch, so a `feature/*` branch could merge straight to production. `all-green` now fails when a PR to `main` does not come from `release/*`. It lives inside the job the ruleset already requires, so no ruleset change was needed.
+
+### Note
+
+`better-auth` 1.7.29 marks an "Action required" change for plugins reading `updateVerificationByIdentifier` or `createVerificationValue`, which must now handle `null`. This project uses only `emailAndPassword` and never calls those, so the change does not apply.
+
 ## [0.3.0] — 2026-12-06
 
 The release that turns a read-only catalogue into a product: offers arrive from the scraper and from restaurants, wait for moderation, and the deploy applies its own schema.
@@ -78,6 +96,7 @@ The first public release: a catalogue of offers read from Postgres.
 
 Initial scaffold: the Next.js application, the offer status rule and the fixture catalogue the later releases replaced with Postgres.
 
-[Unreleased]: https://github.com/fabiancorrea27/TunjaDescuentos/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/fabiancorrea27/TunjaDescuentos/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/fabiancorrea27/TunjaDescuentos/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/fabiancorrea27/TunjaDescuentos/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/fabiancorrea27/TunjaDescuentos/releases/tag/v0.2.0
