@@ -5,7 +5,7 @@ import { ingestOffers } from "@/lib/offers/ingest";
 import type { IngestOffer } from "@/lib/offers/ingest-payload";
 import { resetDatabase, seedCatalog } from "./helpers";
 
-const account = "papapaaytunja";
+const account = "papapaaydemo";
 
 function incoming(overrides: Partial<IngestOffer> = {}): IngestOffer {
   return {

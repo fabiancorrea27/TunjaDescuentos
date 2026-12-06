@@ -43,6 +43,15 @@ probe/
 # Scraper raw captures: evidence of one run, not source
 scraper/output/
 
+# The scraper's extraction logic is the core of the product, and the demo
+# catalogue is business data. Both stay local; ingest-contract.json stays tracked
+# because the ingest route validates against it and holds no logic.
+scraper/*.py
+scraper/README.md
+
+# Seeded catalogue: kept out of the repository, row data is not source
+src/data/offers.json
+
 # The account list the scraper walks: it is personal, the format lives in .env.example
 accounts.local.txt
 

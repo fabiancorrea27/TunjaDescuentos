@@ -32,8 +32,8 @@ describe("buildRestaurantJsonLd", () => {
   it("links the restaurant to its Instagram account and its zone", () => {
     const jsonLd = buildRestaurantJsonLd({
       id: "papas-burguer",
-      name: "Papas Burguer",
-      account: "papasburguertunja",
+      name: "Burger de Prueba",
+      account: "papasburguerdemo",
       category: "hamburguesas",
       zone: "UPTC",
       followers: null,
@@ -41,7 +41,7 @@ describe("buildRestaurantJsonLd", () => {
 
     expect(jsonLd["@type"]).toBe("Restaurant");
     expect(jsonLd.sameAs).toEqual([
-      "https://www.instagram.com/papasburguertunja/",
+      "https://www.instagram.com/papasburguerdemo/",
     ]);
     expect(jsonLd.areaServed).toBe("UPTC");
   });

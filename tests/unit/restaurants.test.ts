@@ -50,8 +50,8 @@ describe("getRestaurants", () => {
     });
 
     expect(restaurants.map((restaurant) => restaurant.name)).toEqual([
-      "El Corral Boyacá",
-      "Papá Pa'ay",
+      "Asadero de Prueba",
+      "Parrilla de Prueba",
     ]);
   });
 
@@ -61,8 +61,8 @@ describe("getRestaurants", () => {
     });
 
     expect(restaurants.map((restaurant) => restaurant.name)).toEqual([
-      "Papas Burguer",
-      "Verde Vivo",
+      "Burger de Prueba",
+      "Saludable de Prueba",
     ]);
   });
 });
