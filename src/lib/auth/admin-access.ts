@@ -2,6 +2,7 @@ export const ADMIN_LOGIN_PATH = "/admin/login";
 export const ADMIN_PANEL_PATH = "/admin";
 export const ADMIN_OFFERS_PATH = "/admin/ofertas";
 export const ADMIN_HISTORY_PATH = "/admin/historial";
+export const ADMIN_RESTAURANTS_PATH = "/admin/restaurantes";
 
 export type AdminAccess = "next" | "to-login" | "to-panel";
 

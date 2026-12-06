@@ -17,6 +17,7 @@ const actionLabel: Record<AuditAction, string> = {
   edit: "Editó",
   withdraw: "Retiró",
   restore: "Restauró",
+  create: "Creó",
 };
 
 // The snapshots carry who reviewed the offer and when, but the entry header
