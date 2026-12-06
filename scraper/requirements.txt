@@ -1,2 +1,2 @@
-instaloader>=4.16,<5
-python-dotenv>=1.0
+instaloader>=4.16.1,<5
+python-dotenv>=1.2.4
