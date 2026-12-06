@@ -11,7 +11,7 @@ test("narrows the list by category and by zone", async ({ page }) => {
 
   await page
     .getByRole("navigation", { name: "Filtrar por categoría" })
-    .getByRole("link", { name: "parrilla" })
+    .getByRole("link", { name: "Parrilla" })
     .click();
 
   await expect(page).toHaveURL(/\?categoria=parrilla/);
@@ -38,7 +38,7 @@ test("marks the chosen filter and keeps the other one when it changes", async ({
   const categoryNav = page.getByRole("navigation", {
     name: "Filtrar por categoría",
   });
-  await expect(categoryNav.getByRole("link", { name: "parrilla" })).toHaveAttribute(
+  await expect(categoryNav.getByRole("link", { name: "Parrilla" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -56,6 +56,6 @@ test("marks the chosen filter and keeps the other one when it changes", async ({
   ).toContainText("Promo de parrilla");
   await expect(
     page.getByRole("navigation", { name: "Filtrar por categoría" })
-      .getByRole("link", { name: "parrilla" }),
+      .getByRole("link", { name: "Parrilla" }),
   ).toHaveAttribute("aria-current", "page");
 });

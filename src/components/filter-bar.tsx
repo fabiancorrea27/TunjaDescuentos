@@ -45,6 +45,12 @@ export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   );
 }
 
+// The value stays lowercase because it is the URL key and the exact match the
+// filter applies; only the label a person reads is capitalised.
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 type FilterGroupProps = {
   basePath: string;
   filters: OfferFilters;
@@ -82,7 +88,7 @@ function FilterGroup({
               active={selected === value}
               href={buildHref(basePath, filters, param, value)}
             >
-              {value}
+              {capitalize(value)}
             </FilterLink>
           </li>
         ))}

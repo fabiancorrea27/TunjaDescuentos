@@ -29,10 +29,10 @@ test("offers the filters present in the week, and only those", async ({ page }) 
   });
 
   // Only the offer that starts in the window feeds these options.
-  await expect(categories.getByRole("link", { name: "parrilla" })).toBeVisible();
-  await expect(categories.getByRole("link", { name: "cafetería" })).toHaveCount(0);
+  await expect(categories.getByRole("link", { name: "Parrilla" })).toBeVisible();
+  await expect(categories.getByRole("link", { name: "Cafetería" })).toHaveCount(0);
 
-  await categories.getByRole("link", { name: "parrilla" }).click();
+  await categories.getByRole("link", { name: "Parrilla" }).click();
   await expect(page).toHaveURL(/\/semana\?categoria=parrilla/);
   await expect(page.getByRole("article")).toHaveCount(1);
 });
