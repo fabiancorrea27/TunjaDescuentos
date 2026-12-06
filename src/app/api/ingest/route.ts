@@ -157,7 +157,12 @@ export async function POST(request: Request): Promise<Response> {
       status: 202,
       sent: parsed.data.offers.length,
       accepted: result.accepted,
+      updated: result.updated,
+      conflicts: result.conflicts,
       rejected: result.rejected,
+      // Named so an operator can add the missing restaurants without guessing
+      // which account a re-run is waiting on.
+      unknownAccounts: result.unknownAccounts,
       durationMs: Date.now() - startedAt,
     });
     return Response.json(result, { status: 202 });
