@@ -3,6 +3,9 @@ name: CI
 on:
   push:
     branches: [develop, main]
+    # A published tag is what ships, so it gets the same gate as main. Without
+    # this the release tag is the one ref nothing ever verified.
+    tags: ["v*"]
   pull_request:
     branches: [develop, main]
 
@@ -163,8 +166,14 @@ jobs:
           path: lighthouse-report/
           retention-days: 7
 
-  # One check to require in branch protection instead of three: adding a job
+  # One check to require in branch protection instead of four: adding a job
   # later does not mean editing the ruleset again.
+  #
+  # It also enforces that only a release branch reaches main. A ruleset cannot
+  # express that: its conditions filter the ref being pushed to, never the head
+  # of a pull request, so a feature branch could open a PR to main and merge it
+  # once the other jobs passed. This job is the only place that sees both sides
+  # of the PR, and folding the check in here keeps a single required context.
   all-green:
     name: All checks passed
     if: always()
@@ -173,4 +182,16 @@ jobs:
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
+      - if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/?*) echo "Release branch source accepted: $HEAD_REF" ;;
+            *)
+              echo "::error::main only accepts pull requests from a release/* branch, got '$HEAD_REF'."
+              echo "Merge through develop, then cut a release branch."
+              exit 1
+              ;;
+          esac
       - run: echo "Every job passed."
