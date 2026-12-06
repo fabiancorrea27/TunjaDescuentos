@@ -6,7 +6,16 @@ import type { IngestOffer } from "@/lib/offers/ingest-payload";
 
 export type IngestResult = {
   accepted: number;
+  // Rows that already existed and were refreshed without changing what a
+  // visitor reads. Separate from `accepted` so a run can say "nothing new".
+  updated: number;
+  // Published text that changed: it reopens so a reviewer sees the edit before
+  // it is live again, which is why it is not counted as an acceptance.
+  conflicts: number;
   rejected: number;
+  // The Instagram accounts with no restaurant behind them, so the operator
+  // knows which ones to add before re-running the delivery.
+  unknownAccounts: string[];
 };
 
 function toDate(value: string): Date {
@@ -57,7 +66,10 @@ export async function ingestOffers(
   offers: readonly IngestOffer[],
 ): Promise<IngestResult> {
   let accepted = 0;
+  let updated = 0;
+  let conflicts = 0;
   let rejected = 0;
+  const unknownAccounts = new Set<string>();
 
   for (const offer of offers) {
     const restaurant = await prisma.restaurant.findUnique({
@@ -66,9 +78,11 @@ export async function ingestOffers(
     });
 
     // An account nobody has added to the catalogue cannot be guessed at: the
-    // offer would need an invented restaurant, category and zone.
+    // offer would need an invented restaurant, category and zone. Reported by
+    // name so the operator knows what to add, then re-runs the delivery.
     if (restaurant === null) {
       rejected += 1;
+      unknownAccounts.add(offer.username);
       continue;
     }
 
@@ -168,18 +182,25 @@ export async function ingestOffers(
         });
       });
 
-      accepted += 1;
+      conflicts += 1;
       continue;
     }
 
     // Not published, or approved with nothing a visitor could see changed: the
-    // row is still the scraper's to describe, and the decision stands.
+    // row is still the scraper's to describe, and the decision stands. Either
+    // way it is a refresh of a row that already existed, never a new offer.
     await prisma.offer.update({
       where: { id: existing.id },
       data,
     });
-    accepted += 1;
+    updated += 1;
   }
 
-  return { accepted, rejected };
+  return {
+    accepted,
+    updated,
+    conflicts,
+    rejected,
+    unknownAccounts: [...unknownAccounts],
+  };
 }

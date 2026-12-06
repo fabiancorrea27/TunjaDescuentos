@@ -5,7 +5,8 @@ export type AuditAction =
   | "reject"
   | "edit"
   | "withdraw"
-  | "restore";
+  | "restore"
+  | "create";
 export type AuditEntity = "offer" | "restaurant";
 
 export type AuditSnapshot = Record<string, unknown>;

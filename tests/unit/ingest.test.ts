@@ -212,7 +212,13 @@ describe("ingestOffers", () => {
 
     const result = await ingestOffers([offer]);
 
-    expect(result).toEqual({ accepted: 0, rejected: 1 });
+    expect(result).toEqual({
+      accepted: 0,
+      updated: 0,
+      conflicts: 0,
+      rejected: 1,
+      unknownAccounts: ["tiger_food_colombia"],
+    });
     expect(offerCreate).not.toHaveBeenCalled();
     expect(offerUpdate).not.toHaveBeenCalled();
   });
@@ -227,7 +233,13 @@ describe("ingestOffers", () => {
       { ...offer, shortcode: "OTHER", username: "desconocido" },
     ]);
 
-    expect(result).toEqual({ accepted: 1, rejected: 1 });
+    expect(result).toEqual({
+      accepted: 1,
+      updated: 0,
+      conflicts: 0,
+      rejected: 1,
+      unknownAccounts: ["desconocido"],
+    });
   });
 
   it("stores the dates at UTC midnight so the day cannot shift", async () => {

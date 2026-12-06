@@ -13,7 +13,7 @@ describe("getRestaurantBySlug", () => {
       today,
     );
 
-    expect(restaurant?.name).toBe("Papas Burguer");
+    expect(restaurant?.name).toBe("Burger de Prueba");
     expect(restaurant?.activeOffers).toBe(1);
   });
 

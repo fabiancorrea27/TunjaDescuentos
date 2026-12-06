@@ -10,7 +10,7 @@ describe("getOfferById", () => {
   it("returns the offer with its restaurant and status", async () => {
     const offer = await offerReader.getOfferById("DbMD3a-Bh_J-0", today);
 
-    expect(offer?.restaurant.name).toBe("Papá Pa'ay");
+    expect(offer?.restaurant.name).toBe("Parrilla de Prueba");
     expect(offer?.status).toBe("active");
   });
 

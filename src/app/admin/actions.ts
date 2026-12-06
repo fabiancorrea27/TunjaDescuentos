@@ -8,9 +8,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import {
+  ADMIN_HISTORY_PATH,
   ADMIN_LOGIN_PATH,
   ADMIN_OFFERS_PATH,
   ADMIN_PANEL_PATH,
+  ADMIN_RESTAURANTS_PATH,
 } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
 import {
@@ -24,6 +26,11 @@ import { fieldErrors } from "@/lib/offers/submission";
 import { offerEdit, type EditState } from "@/lib/moderation/edit";
 import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
 import { setOfferModeration } from "@/lib/moderation/queue";
+import {
+  restaurantDraft,
+  type CreateRestaurantState,
+} from "@/lib/restaurants/draft";
+import { createRestaurant } from "@/lib/restaurants/repository";
 
 export type SignInState = { error: string } | null;
 
@@ -213,4 +220,51 @@ export async function withdrawPublishedOffer(formData: FormData): Promise<void> 
 
 export async function restorePublishedOffer(formData: FormData): Promise<void> {
   await changePublication(formData, restoreOffer);
+}
+
+export async function createRestaurantAction(
+  _previous: CreateRestaurantState,
+  formData: FormData,
+): Promise<CreateRestaurantState> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const parsed = restaurantDraft.safeParse({
+    id: formData.get("id"),
+    name: formData.get("name"),
+    account: formData.get("account"),
+    category: formData.get("category"),
+    zone: formData.get("zone"),
+  });
+
+  if (!parsed.success) {
+    return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
+  }
+
+  try {
+    await createRestaurant(parsed.data, {
+      id: session.user.id,
+      email: session.user.email,
+    });
+  } catch (error) {
+    Sentry.captureException(error);
+    logEvent("error", "restaurant_create.failed", {
+      restaurantId: parsed.data.id,
+      error: errorFields(error),
+    });
+    return {
+      status: "error",
+      message:
+        "No se pudo crear el restaurante. Revisa que el identificador y la cuenta no estén en uso.",
+    };
+  }
+
+  revalidatePath(ADMIN_RESTAURANTS_PATH);
+  revalidatePath(ADMIN_HISTORY_PATH);
+  revalidatePath("/");
+  revalidatePath("/restaurantes");
+
+  return { status: "ok", name: parsed.data.name };
 }

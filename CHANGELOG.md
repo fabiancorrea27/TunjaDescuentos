@@ -8,6 +8,25 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.4.0] — 2026-12-06
+
+The release that closes the last gap in the catalogue: a restaurant can be added from the panel instead of from the database, and a delivery now reports what it did to each offer instead of a single counter.
+
+### Added
+
+- **Restaurant screen in the panel** (`/admin/restaurantes`): creates a restaurant with its name, category, zone, Instagram account and identifier, and lists the catalogue with each account and its approved offers. Until now an account had to exist before the ingest would accept its offers, and the only way to create one was a manual insert.
+- **`AuditAction.create`** so the panel records who added a restaurant. The row and its audit entry share one transaction: if the log cannot be written, the creation rolls back.
+
+### Changed
+
+- **The ingest response separates four outcomes.** It answered `{ accepted, rejected }`, where `accepted` also counted refreshed rows and approved offers reopened by a text change, so a run that changed nothing and a run that quietly unpublished an offer looked identical. It now returns `accepted`, `updated`, `conflicts`, `rejected` and `unknownAccounts`, and the CLI prints the account names.
+- **The scraper left version control.** `scraper/` and the seeded catalogue are gitignored and live on disk. The ingest contract they used to define now lives on the server side, where the endpoint enforces it.
+
+### Fixed
+
+- **`package-lock.json` reported the wrong version.** It stayed at `0.3.0` through the `0.3.1` release, so the lock disagreed with `package.json`. Both now read `0.4.0`.
+- **The seed refused to write outside a known database** and the specs read real business rows. It now stops unless the target is a local database or the Neon preview branch, and the tests use an invented fixture catalogue.
+
 ## [0.3.1] — 2026-12-06
 
 Maintenance release: dependency bumps and the CI gap that let a release tag go unverified.
