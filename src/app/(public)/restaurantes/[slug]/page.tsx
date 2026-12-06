@@ -15,6 +15,10 @@ export const instant = false;
 export async function generateMetadata({
   params,
 }: PageProps<"/restaurantes/[slug]">): Promise<Metadata> {
+  // The read depends on today for its active offers, and today is unstable
+  // during prerender: wait for the request, as the page component does.
+  await connection();
+
   const { slug } = await params;
   const restaurant = await readOrUnavailable(() =>
     offerReader.getRestaurantBySlug(slug, new Date()),
@@ -67,8 +71,11 @@ export default async function RestaurantPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <Link className="text-muted text-sm hover:text-ink" href="/restaurantes">
+    <main className="mx-auto w-full max-w-6xl px-5 py-12">
+      <Link
+        className="text-muted inline-flex min-h-11 items-center text-sm hover:text-ink"
+        href="/restaurantes"
+      >
         Volver a restaurantes
       </Link>
 
@@ -87,24 +94,26 @@ export default async function RestaurantPage({
                 offers.length === 1 ? "oferta vigente" : "ofertas vigentes"
               }`}
         </p>
-        <a
-          className="mt-3 inline-block text-sm underline underline-offset-4"
-          href={`https://www.instagram.com/${restaurant.account}/`}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          @{restaurant.account}
-        </a>
+        {restaurant.account === null ? null : (
+          <a
+            className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            href={`https://www.instagram.com/${restaurant.account}/`}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            @{restaurant.account}
+          </a>
+        )}
       </header>
 
       <JsonLd data={buildRestaurantJsonLd(restaurant)} />
 
       <section
         aria-label={`Ofertas de ${restaurant.name}`}
-        className="mt-6 flex flex-col gap-4"
+        className="border-line mt-6 grid gap-x-12 gap-y-0 border-t sm:grid-cols-2"
       >
         {offers.length === 0 ? (
-          <p className="text-muted text-sm">
+          <p className="text-muted text-sm sm:col-span-full">
             Este restaurante no tiene ofertas vigentes ahora. Sus publicaciones
             se revisan todos los días.
           </p>

@@ -1,0 +1,176 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, unit tests and build
+    runs-on: ubuntu-latest
+    # The build applies migrations, so it needs a real database. That is the
+    # point: a migration that cannot run from scratch fails here instead of
+    # failing the deploy against a database nobody looked at.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ofertas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/ofertas?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-secret-long-enough-to-sign-a-session
+      INGEST_TOKEN: ci-only-ingest-token-long-enough-to-pass
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      - run: npm run build
+
+      # After the build, which applies the migrations: comparing an empty
+      # database against the datamodel would report every table as drift. Now it
+      # asks whether the migrations actually produce schema.prisma, so a model
+      # edited without its migration fails here, not in production months later.
+      - run: npm run db:drift
+
+  database:
+    name: Against a real Postgres
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # `npm test` skips this suite so the default run stays Docker-free. Left
+      # out here it would never run anywhere and quietly stop being true.
+      - run: npm run test:db
+
+  e2e:
+    name: End-to-end flows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # Split from the download so each step reports its own time: a slow apt
+      # mirror and a slow CDN download are indistinguishable when combined.
+      - run: npx playwright install chromium
+
+      - run: npx playwright install-deps chromium
+
+      # Before Playwright, not inside it. The webServer runs `npm run build`,
+      # the build applies migrations, and Playwright starts the webServer
+      # before its globalSetup — so the database has to be up before the run
+      # begins. globalSetup repeats this idempotently for local runs, where
+      # there is no workflow to do it first.
+      - run: docker compose up -d --wait db-test
+
+      # The suite brings up `db-test` itself and builds the app before serving
+      # it, so nothing else is needed here.
+      - run: npm run test:e2e
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # Lighthouse needs a running app with real pages, so it reuses the e2e setup:
+  # the same db-test, the same fixture, the same port.
+  lighthouse:
+    name: Accessibility and performance
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5434/ofertas?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      BETTER_AUTH_SECRET: lighthouse-secret-long-enough-to-sign-session
+      INGEST_TOKEN: lighthouse-ingest-token-long-enough-to-pass
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: docker compose up -d --wait db-test
+
+      # The Prisma CLI resolves localhost to ::1 on the runner and fails with
+      # P3025; the app's driver is happy with either.
+      - run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5434/ofertas?schema=public
+
+      - run: npx tsx tests/e2e/fixtures.ts
+
+      - run: npm run build
+
+      - run: npm run test:a11y
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 7
+
+  # One check to require in branch protection instead of three: adding a job
+  # later does not mean editing the ruleset again.
+  all-green:
+    name: All checks passed
+    if: always()
+    needs: [checks, database, e2e, lighthouse]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "Every job passed."

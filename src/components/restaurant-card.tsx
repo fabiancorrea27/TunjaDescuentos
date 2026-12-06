@@ -15,28 +15,30 @@ export function RestaurantCard({
         }`;
 
   return (
-    <article className="border-line rounded-xl border bg-white p-5">
+    <article className="border-line bg-surface flex h-full flex-col rounded-xl border p-5">
       <p className="text-muted text-xs tracking-wide uppercase">
         {restaurant.category}
         {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
       </p>
       <h2 className="mt-1 text-lg font-semibold">
         <Link
-          className="hover:underline hover:underline-offset-4"
+          className="hover:underline hover:underline-offset-4 -my-2 inline-flex min-h-11 items-center"
           href={`/restaurantes/${restaurant.id}`}
         >
           {restaurant.name}
         </Link>
       </h2>
-      <p className="text-muted mt-2 text-sm">{offersText}</p>
-      <a
-        className="mt-4 inline-block text-sm underline underline-offset-4"
-        href={`https://www.instagram.com/${restaurant.account}/`}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        @{restaurant.account}
-      </a>
+      <p className="mt-2 text-sm">{offersText}</p>
+      {restaurant.account === null ? null : (
+        <a
+          className="text-muted mt-auto inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          href={`https://www.instagram.com/${restaurant.account}/`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          @{restaurant.account}
+        </a>
+      )}
     </article>
   );
 }

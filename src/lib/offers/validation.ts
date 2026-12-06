@@ -1,13 +1,14 @@
 import { z } from "zod";
 
-import type { OfferStatus } from "./types";
+import type { OfferStatus } from "./vocabulary";
+import { moderationStateSchema, offerSourceSchema, offerTypeSchema } from "./vocabulary";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD");
 
 export const restaurantSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  account: z.string().min(1),
+  account: z.string().min(1).nullable(),
   category: z.string().min(1),
   zone: z.string().nullable(),
   followers: z.number().int().nullable(),
@@ -19,16 +20,16 @@ export const offerSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   conditions: z.string().min(1),
-  type: z.enum(["discount", "two_for_one", "combo", "freebie"]),
+  type: offerTypeSchema,
   value: z.string().min(1),
   validFrom: dateSchema,
   validTo: dateSchema,
   publishedAt: dateSchema,
-  shortcode: z.string().min(1),
-  url: z.url(),
+  shortcode: z.string().min(1).nullable(),
+  url: z.url().nullable(),
   confidence: z.number().min(0).max(1),
-  source: z.enum(["instagram", "form"]),
-  moderation: z.enum(["pending", "approved", "rejected"]),
+  source: offerSourceSchema,
+  moderation: moderationStateSchema,
 });
 
 export const catalogSchema = z.object({
@@ -49,6 +50,10 @@ function currentUtcDay(today: Date): number {
   return Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 }
 
+export function daysLeft(validTo: string, today: Date): number {
+  return Math.floor((toUtcDay(validTo) - currentUtcDay(today)) / DAY_MS);
+}
+
 export function getOfferStatus(
   validFrom: string,
   validTo: string,
@@ -64,8 +69,7 @@ export function getOfferStatus(
     return "expired";
   }
 
-  const daysLeft = Math.floor((toUtcDay(validTo) - current) / DAY_MS);
-  return daysLeft <= EXPIRING_DAYS ? "expiring" : "active";
+  return daysLeft(validTo, today) <= EXPIRING_DAYS ? "expiring" : "active";
 }
 
 export function startsWithinDays(

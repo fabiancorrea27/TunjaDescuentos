@@ -55,8 +55,15 @@ describe("prisma schema", () => {
     ).toEqual([]);
   });
 
-  it("makes the shortcode unique, since it is the identity of a post", () => {
-    expect(modelBlock("Offer")).toMatch(/shortcode\s+String\s+@unique/);
+  it("keeps the shortcode unique when there is a post behind it", () => {
+    expect(modelBlock("Offer")).toMatch(/shortcode\s+String\?\s+@unique/);
+  });
+
+  it("lets an offer live without an Instagram post", () => {
+    const block = modelBlock("Offer");
+
+    expect(block).toMatch(/shortcode\s+String\?/);
+    expect(block).toMatch(/url\s+String\?/);
   });
 
   it("stores validity as dates, not timestamps", () => {

@@ -23,12 +23,26 @@ enum ModerationState {
   pending
   approved
   rejected
+  withdrawn
+}
+
+enum AuditAction {
+  approve
+  reject
+  edit
+  withdraw
+  restore
+}
+
+enum AuditEntity {
+  offer
+  restaurant
 }
 
 model Restaurant {
   id        String  @id
   name      String
-  account   String  @unique
+  account   String? @unique
   category  String
   zone      String?
   followers Int?
@@ -47,16 +61,27 @@ model Offer {
   title       String
   description String
   conditions  String
-  type        OfferType
-  value       String
+
+  // Only set for offers that came through the public form. It is how the
+  // moderator replies, and it must never be rendered on a public page: the
+  // form promises "No lo publicamos". Kept in its own column so it can be
+  // selected, deleted or exported without touching the published text.
+  contact String?
+
+  type  OfferType
+  value String
 
   validFrom   DateTime @db.Date
   validTo     DateTime @db.Date
   publishedAt DateTime @db.Date
 
-  shortcode  String @unique
-  url        String
+  shortcode  String? @unique
+  url        String?
   confidence Float
+
+  // The extraction could not finish this offer by itself: it waits in the queue
+  // as a draft, for a moderator to complete before approving.
+  needsReview Boolean @default(false)
 
   source     OfferSource
   moderation ModerationState @default(pending)
@@ -67,4 +92,95 @@ model Offer {
   @@index([restaurantId])
   @@index([validTo])
   @@index([moderation])
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// Better Auth's rate limiter, stored in the database instead of memory: Vercel
+// runs several instances, so an in-memory counter would not see the other ones.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// Who changed what, and what the row looked like before. Kept as JSON pairs
+// because the fields audited differ per entity and per action.
+model AuditLog {
+  id        String      @id
+  userId    String
+  userEmail String
+  action    AuditAction
+  entity    AuditEntity
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime    @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
 }

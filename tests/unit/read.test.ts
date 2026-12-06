@@ -9,14 +9,17 @@ describe("readOrUnavailable", () => {
 
   it("returns null and logs when the read fails", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    const error = new Error("database is down");
 
     const result = await readOrUnavailable(async () => {
-      throw error;
+      throw new Error("database is down");
     });
 
     expect(result).toBeNull();
-    expect(logged).toHaveBeenCalledWith("offer read failed", error);
+    expect(JSON.parse(logged.mock.calls[0][0] as string)).toMatchObject({
+      level: "error",
+      event: "offer_read.failed",
+      error: { name: "Error", message: "database is down" },
+    });
     logged.mockRestore();
   });
 });

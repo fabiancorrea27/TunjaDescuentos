@@ -27,6 +27,8 @@ next-env.d.ts
 coverage/
 playwright-report/
 test-results/
+.lighthouseci/
+lighthouse-report/
 
 # Prisma generated client
 src/generated/
@@ -37,6 +39,12 @@ src/generated/
 
 # Instagram probe
 probe/
+
+# Scraper raw captures: evidence of one run, not source
+scraper/output/
+
+# The account list the scraper walks: it is personal, the format lives in .env.example
+accounts.local.txt
 
 # Python
 __pycache__/

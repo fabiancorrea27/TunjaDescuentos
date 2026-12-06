@@ -1,0 +1,65 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+
+import { prisma } from "@/lib/db";
+import { saveSubmission } from "@/lib/offers/submit";
+import type { OfferSubmission } from "@/lib/offers/submission";
+import { resetDatabase, seedCatalog } from "./helpers";
+
+const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+
+const submission: OfferSubmission = {
+  restaurantId: "wok-andino",
+  contact: "3001234567",
+  title: "Bebida gratis con el menú",
+  description: "Limonada natural sin costo con el menú del día.",
+  conditions: "Solo para consumo en el local.",
+  type: "freebie",
+  value: "Limonada gratis",
+  validFrom: tomorrow,
+  validTo: nextWeek,
+};
+
+beforeEach(async () => {
+  await resetDatabase(prisma);
+  await seedCatalog(prisma);
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+// The contact is only for the moderator to reply. It used to be appended to the
+// conditions, so approving published a private contact on the offer page.
+describe("saveSubmission", () => {
+  it("keeps the contact out of the published conditions", async () => {
+    await saveSubmission(submission.restaurantId, submission);
+
+    const row = await prisma.offer.findFirstOrThrow({
+      where: { title: submission.title },
+    });
+
+    expect(row.conditions).toBe(submission.conditions);
+    expect(row.conditions).not.toContain(submission.contact);
+  });
+
+  it("stores the contact in its own column so the moderator can reply", async () => {
+    await saveSubmission(submission.restaurantId, submission);
+
+    const row = await prisma.offer.findFirstOrThrow({
+      where: { title: submission.title },
+    });
+
+    expect(row.contact).toBe(submission.contact);
+  });
+
+  it("keeps the offer unapproved, so nothing is published without review", async () => {
+    await saveSubmission(submission.restaurantId, submission);
+
+    const row = await prisma.offer.findFirstOrThrow({
+      where: { title: submission.title },
+    });
+
+    expect(row.moderation).toBe("pending");
+  });
+});

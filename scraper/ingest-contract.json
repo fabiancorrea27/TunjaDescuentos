@@ -1,0 +1,9 @@
+{
+  "maxLength": {
+    "title": 120,
+    "description": 400,
+    "conditions": 300,
+    "value": 80,
+    "caption": 2200
+  }
+}

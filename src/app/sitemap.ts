@@ -9,15 +9,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const today = new Date();
 
+  // The serializer writes the entry url into a <loc> with no XML escaping and
+  // the id comes from the database, so the segment is encoded here.
+  const segment = (value: string) => encodeURIComponent(value);
+
   const paths = [
     "/",
     "/semana",
     "/restaurantes",
     ...(await offerReader.getRestaurants(today)).map(
-      (restaurant) => `/restaurantes/${restaurant.id}`,
+      (restaurant) => `/restaurantes/${segment(restaurant.id)}`,
     ),
     ...(await offerReader.getAllOffers(today)).map(
-      (offer) => `/oferta/${offer.id}`,
+      (offer) => `/oferta/${segment(offer.id)}`,
     ),
   ];
 
