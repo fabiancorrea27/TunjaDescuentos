@@ -41,6 +41,12 @@ export default async function AdminLayout({
             </Link>
             <Link
               className="text-muted hover:text-ink inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4"
+              href="/admin/restaurantes"
+            >
+              Restaurantes
+            </Link>
+            <Link
+              className="text-muted hover:text-ink inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4"
               href="/admin/historial"
             >
               Historial
