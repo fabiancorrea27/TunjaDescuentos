@@ -42,8 +42,22 @@ afterAll(async () => {
 
 describe("ingestOffers against the real database", () => {
   it("creates the row once and leaves the same row on a second run", async () => {
-    expect(await ingestOffers([incoming()])).toEqual({ accepted: 1, rejected: 0 });
-    expect(await ingestOffers([incoming()])).toEqual({ accepted: 1, rejected: 0 });
+    expect(await ingestOffers([incoming()])).toEqual({
+      accepted: 1,
+      updated: 0,
+      conflicts: 0,
+      rejected: 0,
+      unknownAccounts: [],
+    });
+    // The second run changes nothing a visitor reads, so it refreshes the row
+    // rather than adding an offer.
+    expect(await ingestOffers([incoming()])).toEqual({
+      accepted: 0,
+      updated: 1,
+      conflicts: 0,
+      rejected: 0,
+      unknownAccounts: [],
+    });
 
     expect(
       await prisma.offer.count({ where: { shortcode: "REALSHORTCODE" } }),
@@ -73,12 +87,23 @@ describe("ingestOffers against the real database", () => {
       },
     });
 
-    await ingestOffers([incoming({ title: "2x1 en hamburguesas, hoy" })]);
+    const second = await ingestOffers([
+      incoming({ title: "2x1 en hamburguesas, hoy" }),
+    ]);
 
     const row = await prisma.offer.findUniqueOrThrow({
       where: { shortcode: "REALSHORTCODE" },
     });
 
+    // A rewrite of published text is a conflict, not an acceptance: the row
+    // reopened and a person has to approve what will be shown.
+    expect(second).toEqual({
+      accepted: 0,
+      updated: 0,
+      conflicts: 1,
+      rejected: 0,
+      unknownAccounts: [],
+    });
     // The new text is stored, but it is not published: the decision reopens so
     // a person approves the text that will actually be shown.
     expect(row.title).toBe("2x1 en hamburguesas, hoy");
@@ -122,12 +147,19 @@ describe("ingestOffers against the real database", () => {
     });
 
     // Same text, new confidence: only the scraper's own signal moved.
-    await ingestOffers([incoming({ confidence: 0.4 })]);
+    const second = await ingestOffers([incoming({ confidence: 0.4 })]);
 
     const row = await prisma.offer.findUniqueOrThrow({
       where: { shortcode: "REALSHORTCODE" },
     });
 
+    expect(second).toEqual({
+      accepted: 0,
+      updated: 1,
+      conflicts: 0,
+      rejected: 0,
+      unknownAccounts: [],
+    });
     expect(row.moderation).toBe("approved");
     expect(row.reviewedBy).toBe("admin-1");
     expect(row.confidence).toBe(0.4);
@@ -139,8 +171,24 @@ describe("ingestOffers against the real database", () => {
 
     expect(
       await ingestOffers([incoming({ username: "cuenta_que_no_existe" })]),
-    ).toEqual({ accepted: 0, rejected: 1 });
+    ).toEqual({
+      accepted: 0,
+      updated: 0,
+      conflicts: 0,
+      rejected: 1,
+      unknownAccounts: ["cuenta_que_no_existe"],
+    });
     expect(await prisma.offer.count()).toBe(before);
+  });
+
+  it("names each unknown account once, even when several offers share it", async () => {
+    const result = await ingestOffers([
+      incoming({ username: "cuenta_que_no_existe", shortcode: "A1" }),
+      incoming({ username: "cuenta_que_no_existe", shortcode: "A2" }),
+    ]);
+
+    expect(result.rejected).toBe(2);
+    expect(result.unknownAccounts).toEqual(["cuenta_que_no_existe"]);
   });
 
   it("stores the dates at UTC midnight, so the day cannot shift later", async () => {

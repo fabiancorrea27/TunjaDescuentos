@@ -74,7 +74,13 @@ test("accepts a normal payload and stores it unapproved", async ({ request }) =>
   });
 
   expect(response.status()).toBe(202);
-  expect(await response.json()).toEqual({ accepted: 1, rejected: 0 });
+  expect(await response.json()).toEqual({
+    accepted: 1,
+    updated: 0,
+    conflicts: 0,
+    rejected: 0,
+    unknownAccounts: [],
+  });
 });
 
 // The offer-count cap bounds how many offers arrive, not how large the request
@@ -146,7 +152,13 @@ test("still accepts the largest payload the scraper can legitimately send", asyn
   });
 
   expect(response.status()).toBe(202);
-  expect(await response.json()).toEqual({ accepted: 200, rejected: 0 });
+  expect(await response.json()).toEqual({
+    accepted: 200,
+    updated: 0,
+    conflicts: 0,
+    rejected: 0,
+    unknownAccounts: [],
+  });
 });
 
 // A re-run that changes the text of an approved offer must send it back to the
