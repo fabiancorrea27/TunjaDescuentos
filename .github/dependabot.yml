@@ -3,9 +3,15 @@ version: 2
 # Patch and minor only, grouped into one PR per ecosystem. Majors are a manual
 # read of the changelog: `npm outdated` currently reports `prisma` 8.0.0-rc.40
 # and `typescript` 7 as "latest", and neither belongs in an automatic PR.
+#
+# Targeting `develop`, not the default branch: a dependency bump is integration
+# work, so it goes through the same flow as any other change. Opening these
+# against `main` bypassed the CI gate that `develop` exists to hold, and put
+# unreleased code straight onto the branch that is deployed.
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -19,6 +25,7 @@ updates:
 
   - package-ecosystem: "pip"
     directory: "/scraper"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -32,6 +39,7 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
