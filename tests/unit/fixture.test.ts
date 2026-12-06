@@ -8,7 +8,7 @@ import { catalogSchema } from "../../src/lib/offers/validation";
 const catalog = catalogSchema.parse(
   JSON.parse(
     readFileSync(
-      fileURLToPath(new URL("../../src/data/offers.json", import.meta.url)),
+      fileURLToPath(new URL("../../src/data/fixture-catalog.json", import.meta.url)),
       "utf8",
     ),
   ),

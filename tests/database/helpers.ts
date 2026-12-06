@@ -7,7 +7,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 import { catalogSchema } from "@/lib/offers/validation";
 
 const catalogPath = fileURLToPath(
-  new URL("../../src/data/offers.json", import.meta.url),
+  new URL("../../src/data/fixture-catalog.json", import.meta.url),
 );
 
 export const catalog = catalogSchema.parse(
