@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { offerTypeSchema } from "@/lib/offers/vocabulary";
-import contract from "../../../scraper/ingest-contract.json";
+import contract from "@/lib/offers/ingest-contract.json";
 
 const limits = contract.maxLength;
 
@@ -28,7 +28,8 @@ const signals = z.array(z.string().min(1).max(64)).max(32);
 
 // What extract.py writes. `evidence` is required so a reviewer can tell a real
 // deal from a false positive. The length limits come from
-// scraper/ingest-contract.json, which extract.py truncates to as well.
+// src/lib/offers/ingest-contract.json, which the scraper (its own repository)
+// truncates to as well: it is the one file both sides copy.
 export const ingestOffer = z.object({
   username,
   shortcode,
