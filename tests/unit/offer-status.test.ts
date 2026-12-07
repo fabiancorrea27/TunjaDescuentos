@@ -35,6 +35,7 @@ function offerOn(validFrom: string, validTo: string): OfferWithRestaurant {
       category: "Comida asiática",
       zone: "Centro",
       followers: null,
+      archivedAt: null,
     },
   };
 }
