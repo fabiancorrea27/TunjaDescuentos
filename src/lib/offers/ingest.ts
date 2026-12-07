@@ -72,8 +72,12 @@ export async function ingestOffers(
   const unknownAccounts = new Set<string>();
 
   for (const offer of offers) {
+    // An archived restaurant is deliberately invisible, so it is looked up as if
+    // it were absent: otherwise the scraper would keep writing offers nobody can
+    // read. It lands in unknownAccounts, which is the operator's cue to either
+    // unarchive it or stop tracking the account.
     const restaurant = await prisma.restaurant.findUnique({
-      where: { account: offer.username },
+      where: { account: offer.username, archivedAt: null },
       select: { id: true },
     });
 
