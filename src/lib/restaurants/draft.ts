@@ -43,6 +43,18 @@ export const restaurantDraft = z.object({
 
 export type RestaurantDraft = z.infer<typeof restaurantDraft>;
 
+// The identifier is the primary key and the public URL, so an edit cannot change
+// it. Everything else is the same contract as creation.
+export const restaurantEdit = restaurantDraft.omit({ id: true });
+
+export type RestaurantEdit = z.infer<typeof restaurantEdit>;
+
+export type EditRestaurantState =
+  | { status: "idle" }
+  | { status: "ok" }
+  | { status: "invalid"; errors: Partial<Record<string, string>> }
+  | { status: "error"; message: string };
+
 export type CreateRestaurantState =
   | { status: "idle" }
   | { status: "ok"; name: string }

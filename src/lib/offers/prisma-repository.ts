@@ -39,13 +39,20 @@ export class PrismaOfferRepository extends CatalogOfferRepository {
   }
 
   protected async loadCatalog(): Promise<Catalog> {
+    // Archived restaurants are excluded here, not in each selector: every public
+    // view loads the catalogue through this method, and resolveOffers already
+    // drops an offer whose restaurant is missing. Filtering once is what makes
+    // archiving hide the restaurant and all of its offers everywhere.
     const [restaurants, offers] = await Promise.all([
-      this.prisma.restaurant.findMany(),
+      this.prisma.restaurant.findMany({ where: { archivedAt: null } }),
       this.prisma.offer.findMany({ where: { moderation: "approved" } }),
     ]);
 
     return {
-      restaurants,
+      restaurants: restaurants.map((row) => ({
+        ...row,
+        archivedAt: row.archivedAt === null ? null : toDay(row.archivedAt),
+      })),
       offers: offers.map(toOffer),
     };
   }

@@ -28,9 +28,16 @@ import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-of
 import { setOfferModeration } from "@/lib/moderation/queue";
 import {
   restaurantDraft,
+  restaurantEdit,
   type CreateRestaurantState,
+  type EditRestaurantState,
 } from "@/lib/restaurants/draft";
-import { createRestaurant } from "@/lib/restaurants/repository";
+import {
+  archiveRestaurant,
+  createRestaurant,
+  editRestaurant,
+  unarchiveRestaurant,
+} from "@/lib/restaurants/repository";
 
 export type SignInState = { error: string } | null;
 
@@ -267,4 +274,88 @@ export async function createRestaurantAction(
   revalidatePath("/restaurantes");
 
   return { status: "ok", name: parsed.data.name };
+}
+
+export async function saveRestaurantEdit(
+  _previous: EditRestaurantState,
+  formData: FormData,
+): Promise<EditRestaurantState> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const id = z.string().min(1).safeParse(formData.get("id"));
+  if (!id.success) {
+    return { status: "error", message: "No sabemos qué restaurante editar." };
+  }
+
+  const parsed = restaurantEdit.safeParse({
+    name: formData.get("name"),
+    account: formData.get("account"),
+    category: formData.get("category"),
+    zone: formData.get("zone"),
+  });
+
+  if (!parsed.success) {
+    return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
+  }
+
+  try {
+    await editRestaurant(id.data, parsed.data, {
+      id: session.user.id,
+      email: session.user.email,
+    });
+  } catch (error) {
+    Sentry.captureException(error);
+    logEvent("error", "restaurant_edit.failed", {
+      restaurantId: id.data,
+      error: errorFields(error),
+    });
+    return {
+      status: "error",
+      message:
+        "No se pudo guardar el cambio. Revisa que la cuenta no esté ya en uso.",
+    };
+  }
+
+  revalidatePath(ADMIN_RESTAURANTS_PATH);
+  revalidatePath(ADMIN_HISTORY_PATH);
+  revalidatePath("/");
+  revalidatePath("/restaurantes");
+
+  return { status: "ok" };
+}
+
+async function changeArchive(
+  formData: FormData,
+  write: (id: string, actor: { id: string; email: string }) => Promise<void>,
+): Promise<void> {
+  const session = await getAdminSession();
+  if (session === null) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+
+  const id = z.string().min(1).safeParse(formData.get("id"));
+  if (!id.success) {
+    return;
+  }
+
+  await write(id.data, { id: session.user.id, email: session.user.email });
+
+  revalidatePath(ADMIN_RESTAURANTS_PATH);
+  revalidatePath(ADMIN_HISTORY_PATH);
+  revalidatePath("/");
+  revalidatePath("/restaurantes");
+  revalidatePath("/semana");
+}
+
+export async function archiveRestaurantAction(formData: FormData): Promise<void> {
+  await changeArchive(formData, archiveRestaurant);
+}
+
+export async function unarchiveRestaurantAction(
+  formData: FormData,
+): Promise<void> {
+  await changeArchive(formData, unarchiveRestaurant);
 }

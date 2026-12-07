@@ -12,6 +12,9 @@ export const restaurantSchema = z.object({
   category: z.string().min(1),
   zone: z.string().nullable(),
   followers: z.number().int().nullable(),
+  // Defaulted so the fixture catalogue, which carries only live restaurants,
+  // keeps parsing without repeating the field on every row.
+  archivedAt: z.string().nullable().default(null),
 });
 
 export const offerSchema = z.object({

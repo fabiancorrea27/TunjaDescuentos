@@ -79,7 +79,12 @@ export function CreateRestaurantForm() {
   const errors = state.status === "invalid" ? state.errors : {};
 
   return (
-    <form action={action} className="mt-6 flex flex-col gap-6" noValidate>
+    <form
+      action={action}
+      aria-label="Crear restaurante"
+      className="mt-6 flex flex-col gap-6"
+      noValidate
+    >
       {state.status === "ok" ? (
         <p className="text-sm" role="status">
           {state.name} ya está en el directorio. Las ofertas de su cuenta entrarán

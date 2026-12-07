@@ -12,8 +12,10 @@ export async function detailExists(lookup: DetailLookup): Promise<boolean> {
     return offer !== null;
   }
 
-  const restaurant = await prisma.restaurant.findUnique({
-    where: { id: lookup.id },
+  // An archived restaurant answers as absent, so its URL 404s right away instead
+  // of rendering a page the catalogue no longer lists.
+  const restaurant = await prisma.restaurant.findFirst({
+    where: { id: lookup.id, archivedAt: null },
     select: { id: true },
   });
 

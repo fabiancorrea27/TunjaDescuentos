@@ -198,13 +198,25 @@ describe("ingestOffers", () => {
     expect(offerCreate.mock.calls[0][0].data.needsReview).toBe(true);
   });
 
-  it("matches the restaurant by its Instagram account", async () => {
+  it("matches the restaurant by its Instagram account, ignoring archived ones", async () => {
     await ingestOffers([offer]);
 
     expect(findUniqueRestaurant).toHaveBeenCalledWith({
-      where: { account: "tiger_food_colombia" },
+      where: { account: "tiger_food_colombia", archivedAt: null },
       select: { id: true },
     });
+  });
+
+  // The archive is what makes the account stop being written to, so the lookup
+  // has to be blind to it, or the scraper would keep creating offers nobody can
+  // read.
+  it("treats an archived restaurant as an account nobody added", async () => {
+    findUniqueRestaurant.mockResolvedValue(null);
+
+    const result = await ingestOffers([offer]);
+
+    expect(result.unknownAccounts).toEqual(["tiger_food_colombia"]);
+    expect(offerCreate).not.toHaveBeenCalled();
   });
 
   it("rejects an offer from an account nobody added, instead of inventing one", async () => {

@@ -1,6 +1,6 @@
 import { snapshot } from "@/lib/audit/snapshot";
 import { prisma } from "@/lib/db";
-import type { RestaurantDraft } from "@/lib/restaurants/draft";
+import type { RestaurantDraft, RestaurantEdit } from "@/lib/restaurants/draft";
 
 export type CatalogRestaurant = {
   id: string;
@@ -9,6 +9,7 @@ export type CatalogRestaurant = {
   category: string;
   zone: string | null;
   activeOffers: number;
+  archived: boolean;
 };
 
 export type CreateRestaurantActor = {
@@ -24,6 +25,7 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
       account: true,
       category: true,
       zone: true,
+      archivedAt: true,
       _count: { select: { offers: { where: { moderation: "approved" } } } },
     },
     orderBy: [{ name: "asc" }],
@@ -36,6 +38,7 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
     category: row.category,
     zone: row.zone,
     activeOffers: row._count.offers,
+    archived: row.archivedAt !== null,
   }));
 }
 
@@ -75,4 +78,94 @@ export async function createRestaurant(
       },
     });
   });
+}
+
+// Same shape as editOffer: read the fields the trail reports, write, log, all in
+// one transaction, so a restaurant can never change without a record of it.
+export async function editRestaurant(
+  id: string,
+  edit: RestaurantEdit,
+  actor: CreateRestaurantActor,
+): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const before = await tx.restaurant.findUniqueOrThrow({
+      where: { id },
+      select: { name: true, account: true, category: true, zone: true },
+    });
+
+    await tx.restaurant.update({
+      where: { id },
+      data: {
+        name: edit.name,
+        account: edit.account === "" ? null : edit.account,
+        category: edit.category,
+        zone: edit.zone,
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        id: crypto.randomUUID(),
+        userId: actor.id,
+        userEmail: actor.email,
+        action: "edit",
+        entity: "restaurant",
+        entityId: id,
+        before: snapshot(before),
+        after: snapshot({
+          name: edit.name,
+          account: edit.account,
+          category: edit.category,
+          zone: edit.zone,
+        }),
+      },
+    });
+  });
+}
+
+// Archive and unarchive differ only in the value written, so they share the
+// transaction. Archiving hides the restaurant and its offers from every public
+// view; unarchiving puts them back exactly as they were.
+async function setArchived(
+  id: string,
+  archived: boolean,
+  actor: CreateRestaurantActor,
+): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const before = await tx.restaurant.findUniqueOrThrow({
+      where: { id },
+      select: { archivedAt: true },
+    });
+
+    const archivedAt = archived ? new Date() : null;
+
+    await tx.restaurant.update({ where: { id }, data: { archivedAt } });
+
+    await tx.auditLog.create({
+      data: {
+        id: crypto.randomUUID(),
+        userId: actor.id,
+        userEmail: actor.email,
+        action: archived ? "archive" : "unarchive",
+        entity: "restaurant",
+        entityId: id,
+        before: snapshot(before),
+        after: snapshot({ archivedAt }),
+      },
+    });
+  });
+}
+
+export async function archiveRestaurant(
+  id: string,
+  actor: CreateRestaurantActor,
+): Promise<void> {
+  await setArchived(id, true, actor);
+}
+
+export async function unarchiveRestaurant(
+  id: string,
+  actor: CreateRestaurantActor,
+): Promise<void> {
+  await setArchived(id, false, actor);
 }
