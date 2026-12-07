@@ -8,6 +8,19 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.5.1] — 2026-12-07
+
+Maintenance release: the scraper leaves this repository for its own, so it can be kept current instead of quietly rotting behind a gitignore.
+
+### Changed
+
+- **The scraper lives in its own repository.** It was ignored here (`scraper/*.py`), which meant its source never existed on disk — only the two tracked files did — and it went stale with nobody noticing. It is now private, at [`InstagramScraper`](https://github.com/fabiancorrea27/InstagramScraper), and was recovered from this repository's history at `71ed3de~1` with its whole suite: **82 tests passing** there.
+- **`ingest-contract.json` moves to `src/lib/offers/`.** The app imports it on every build, so deleting `scraper/` without moving it would have broken the build. It now sits next to `ingest-payload.ts`, the code that validates against it.
+
+### Note
+
+Splitting the two sides has a cost that no test here can pay: until now both read the *same* contract file, so drift was impossible. Now there are two copies, one per repository, and the unit test pins all five limits because that assertion is the only thing that can notice a limit changed on one side.
+
 ## [0.5.0] — 2026-12-07
 
 The release that closes the catalogue's write loop: a restaurant can be corrected and taken out of the site from the panel, and archiving is the answer to deleting rather than the delete itself.

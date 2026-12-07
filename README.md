@@ -35,7 +35,10 @@ npm run stack                        # database, migrations, seed, dev server
 
 The app refuses to start without four of them: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `INGEST_TOKEN`. Each is documented in `.env.example`, and the two secrets have a generator command in the comment above them — `src/lib/env.ts` validates the whole set at startup and names the missing one instead of failing later. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read by `npm run db:admin`, which creates the single admin account and leaves the password untouched if the account already exists. `NEXT_PUBLIC_SENTRY_DSN` is optional: with no value the SDK stays silent, which is what a local checkout wants.
 
-To write data from the scraper instead of the seed, see [`scraper/README.md`](scraper/README.md). The panel is at `/admin`, with the credentials from `.env`.
+To write data from the scraper instead of the seed, see the
+[`InstagramScraper`](https://github.com/fabiancorrea27/InstagramScraper)
+repository: it is private, it runs on the PC, and it delivers to
+`POST /api/ingest`. The panel is at `/admin`, with the credentials from `.env`.
 
 Both the database and the e2e suites bring up their own throwaway container, so none of the commands below touch the database you are working in.
 
@@ -51,7 +54,7 @@ Both the database and the e2e suites bring up their own throwaway container, so 
 | Auth | Better Auth (single admin; the proxy guards the pages, each server action re-checks the session) |
 | Validation | Zod 4, one schema per boundary: ingest, form, env |
 | Errors | Sentry for production, plus one JSON log line per event |
-| Capture | Python scraper, run from a residential IP ([`scraper/README.md`](scraper/README.md)) |
+| Capture | Python scraper in its own private repository, run from a residential IP ([`InstagramScraper`](https://github.com/fabiancorrea27/InstagramScraper)) |
 | Hosting | Vercel |
 
 ## How it flows

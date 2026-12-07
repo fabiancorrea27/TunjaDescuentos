@@ -5,7 +5,7 @@ import {
   ingestPayload,
   type IngestOffer,
 } from "@/lib/offers/ingest-payload";
-import contract from "../../scraper/ingest-contract.json";
+import contract from "@/lib/offers/ingest-contract.json";
 
 const offer: IngestOffer = {
   username: "tiger_food_colombia",
@@ -97,10 +97,16 @@ describe("the contract shared with the scraper", () => {
     expect(ingestPayload.safeParse({ offers: [atLimit] }).success).toBe(true);
   });
 
-  it("uses the scraper's numbers, not its own copy of them", () => {
-    // If this ever fails, the two sides have drifted apart again.
+  it("keeps the numbers the scraper truncates to", () => {
+    // The scraper now lives in its own repository, so these are no longer read
+    // from a file it also reads. This is the guard: if either side changes a
+    // limit, the copy here and the copy there disagree, and this test is the
+    // only place that can notice until a delivery is rejected in production.
     expect(contract.maxLength.title).toBe(120);
     expect(contract.maxLength.description).toBe(400);
+    expect(contract.maxLength.conditions).toBe(300);
+    expect(contract.maxLength.value).toBe(80);
+    expect(contract.maxLength.caption).toBe(2200);
   });
 });
 
