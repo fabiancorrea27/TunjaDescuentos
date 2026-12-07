@@ -40,19 +40,16 @@ src/generated/
 # Instagram probe
 probe/
 
-# Scraper raw captures: evidence of one run, not source
-scraper/output/
-
-# The scraper's extraction logic is the core of the product, and the demo
-# catalogue is business data. Both stay local; ingest-contract.json stays tracked
-# because the ingest route validates against it and holds no logic.
-scraper/*.py
-scraper/README.md
+# The scraper lives in its own repository now
+# (github.com/fabiancorrea27/InstagramScraper). `scraper/` is gone from this one;
+# the only file it still shares is the ingest contract, which now sits next to
+# the code that validates against it (src/lib/offers/ingest-contract.json).
 
 # Seeded catalogue: kept out of the repository, row data is not source
 src/data/offers.json
 
-# The account list the scraper walks: it is personal, the format lives in .env.example
+# The account list the scraper walks: it is personal, and now lives in the
+# scraper's own repository. The format still lives in .env.example.
 accounts.local.txt
 
 # Python
