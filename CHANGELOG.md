@@ -8,6 +8,29 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.5.0] — 2026-12-07
+
+The release that closes the catalogue's write loop: a restaurant can be corrected and taken out of the site from the panel, and archiving is the answer to deleting rather than the delete itself.
+
+### Added
+
+- **Edit and archive a restaurant from the panel** (`/admin/restaurantes`). Name, category, zone and Instagram account are editable; the identifier is not, because it is the primary key and the public URL. Each write and its audit row share one transaction, as the offer actions already did.
+- **`AuditAction.archive` and `AuditAction.unarchive`**, so the history reports who took a restaurant out and who put it back.
+- **An archived section in the directory**, with its own restore button, so pulling a restaurant from the site is a two-click operation rather than a manual `UPDATE`.
+
+### Changed
+
+- **Archiving replaces deleting, and it hides the offers too.** There was no delete at all: `Offer.restaurantId` is `RESTRICT`, so the database would have refused one for a restaurant that had offers. An archived row keeps its identity and is reversible, and since every public view loads the catalogue through one method, filtering there hides the restaurant *and* its offers from home, week, the directory, the offer and restaurant pages and the sitemap. Both URLs answer 404 immediately instead of rendering a page the catalogue no longer lists.
+- **The ingest reports an archived account as unknown.** The alternative was writing offers into a restaurant nobody can read. It lands in `unknownAccounts` on each delivery, which is the operator's cue to unarchive it or stop tracking the account.
+
+### Fixed
+
+- **The create form could not be addressed by a label.** Once each directory row carried its own edit form, every field named "Nombre" matched all of them. The create form now has an accessible name, which fixed the spec and improved the screen.
+
+### Note
+
+The archive is admin-only in one respect: the moderation queue and `/admin/ofertas` do not filter by `archivedAt`, so a pending offer from an archived restaurant still appears there. Nothing about it reaches the public site, but archiving does not retire a decision someone was about to make.
+
 ## [0.4.0] — 2026-12-06
 
 The release that closes the last gap in the catalogue: a restaurant can be added from the panel instead of from the database, and a delivery now reports what it did to each offer instead of a single counter.
