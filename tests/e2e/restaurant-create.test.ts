@@ -19,6 +19,12 @@ async function signIn(page: Page): Promise<void> {
   ).toBeVisible();
 }
 
+// Each restaurant in the directory now carries its own edit form, so the create
+// form is addressed by its accessible name instead of by a bare label.
+function createForm(page: Page) {
+  return page.getByRole("form", { name: "Crear restaurante" });
+}
+
 test("creates a restaurant from the panel and it appears in the directory", async ({
   page,
 }) => {
@@ -30,14 +36,15 @@ test("creates a restaurant from the panel and it appears in the directory", asyn
     page.getByRole("heading", { level: 1, name: "Restaurantes" }),
   ).toBeVisible();
 
-  await page.getByLabel("Nombre").fill("Sabor Local");
-  await page.getByLabel("Categoría").fill("parrilla");
-  await page.getByLabel("Zona").fill("Centro");
-  await page.getByLabel("Cuenta de Instagram").fill("saborlocal");
-  await page.getByLabel("Identificador").fill("sabor-local");
-  await page.getByRole("button", { name: "Crear restaurante" }).click();
+  const form = createForm(page);
+  await form.getByLabel("Nombre").fill("Sabor Local");
+  await form.getByLabel("Categoría").fill("parrilla");
+  await form.getByLabel("Zona").fill("Centro");
+  await form.getByLabel("Cuenta de Instagram").fill("saborlocal");
+  await form.getByLabel("Identificador").fill("sabor-local");
+  await form.getByRole("button", { name: "Crear restaurante" }).click();
 
-  await expect(page.getByRole("status")).toContainText("Sabor Local");
+  await expect(form.getByRole("status")).toContainText("Sabor Local");
   await expect(page.getByText("@saborlocal")).toBeVisible();
 });
 
@@ -48,12 +55,13 @@ test("rejects an account that is not a handle, without writing", async ({
   await page.goto("/admin/restaurantes");
   await ready(page);
 
-  await page.getByLabel("Nombre").fill("Malo");
-  await page.getByLabel("Categoría").fill("parrilla");
-  await page.getByLabel("Cuenta de Instagram").fill("cuenta con espacios");
-  await page.getByLabel("Identificador").fill("malo");
-  await page.getByRole("button", { name: "Crear restaurante" }).click();
+  const form = createForm(page);
+  await form.getByLabel("Nombre").fill("Malo");
+  await form.getByLabel("Categoría").fill("parrilla");
+  await form.getByLabel("Cuenta de Instagram").fill("cuenta con espacios");
+  await form.getByLabel("Identificador").fill("malo");
+  await form.getByRole("button", { name: "Crear restaurante" }).click();
 
-  await expect(page.getByText(/solo admite letras/)).toBeVisible();
+  await expect(form.getByText(/solo admite letras/)).toBeVisible();
   await expect(page.getByText("@cuenta con espacios")).toHaveCount(0);
 });

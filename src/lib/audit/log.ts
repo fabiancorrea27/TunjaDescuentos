@@ -6,7 +6,9 @@ export type AuditAction =
   | "edit"
   | "withdraw"
   | "restore"
-  | "create";
+  | "create"
+  | "archive"
+  | "unarchive";
 export type AuditEntity = "offer" | "restaurant";
 
 export type AuditSnapshot = Record<string, unknown>;
@@ -72,4 +74,22 @@ export async function offerTitles(ids: readonly string[]): Promise<Map<string, s
   });
 
   return new Map(rows.map((row) => [row.id, row.title]));
+}
+
+// Same idea as offerTitles: the entry stores the restaurant id, but a moderator
+// reads the name. Archived ones are included on purpose, since archiving is
+// exactly the change the history is here to report.
+export async function restaurantNames(
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const rows = await prisma.restaurant.findMany({
+    where: { id: { in: [...ids] } },
+    select: { id: true, name: true },
+  });
+
+  return new Map(rows.map((row) => [row.id, row.name]));
 }

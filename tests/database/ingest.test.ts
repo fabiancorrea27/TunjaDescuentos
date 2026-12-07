@@ -191,6 +191,26 @@ describe("ingestOffers against the real database", () => {
     expect(result.unknownAccounts).toEqual(["cuenta_que_no_existe"]);
   });
 
+  // An archived restaurant is invisible, so writing offers into it would be work
+  // nobody could ever read. Reported like an unknown account instead.
+  it("treats an archived restaurant's account as unknown", async () => {
+    await prisma.restaurant.update({
+      where: { account },
+      data: { archivedAt: new Date() },
+    });
+
+    const before = await prisma.offer.count();
+
+    expect(await ingestOffers([incoming()])).toEqual({
+      accepted: 0,
+      updated: 0,
+      conflicts: 0,
+      rejected: 1,
+      unknownAccounts: [account],
+    });
+    expect(await prisma.offer.count()).toBe(before);
+  });
+
   it("stores the dates at UTC midnight, so the day cannot shift later", async () => {
     await ingestOffers([incoming()]);
 

@@ -37,6 +37,7 @@ describe("buildRestaurantJsonLd", () => {
       category: "hamburguesas",
       zone: "UPTC",
       followers: null,
+      archivedAt: null,
     });
 
     expect(jsonLd["@type"]).toBe("Restaurant");
@@ -54,6 +55,7 @@ describe("buildRestaurantJsonLd", () => {
       category: "cafetería",
       zone: null,
       followers: null,
+      archivedAt: null,
     });
 
     expect(jsonLd).not.toHaveProperty("areaServed");

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
+import {
+  archiveRestaurantAction,
+  unarchiveRestaurantAction,
+} from "@/app/admin/actions";
 import { CreateRestaurantForm } from "@/app/admin/(panel)/restaurantes/create-restaurant-form";
+import { EditRestaurantForm } from "@/app/admin/(panel)/restaurantes/edit-restaurant-form";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getCatalogRestaurants } from "@/lib/restaurants/repository";
 
@@ -13,6 +18,9 @@ export const metadata: Metadata = {
 
 export default async function RestaurantsPage() {
   const restaurants = await readOrUnavailable(getCatalogRestaurants);
+
+  const live = restaurants?.filter((restaurant) => !restaurant.archived) ?? [];
+  const archived = restaurants?.filter((restaurant) => restaurant.archived) ?? [];
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-12">
@@ -35,41 +43,124 @@ export default async function RestaurantsPage() {
             En el directorio
           </h2>
           <p className="text-muted mt-2 text-sm">
-            {restaurants.length === 0
+            {live.length === 0
               ? "Todavía no hay restaurantes."
-              : `${restaurants.length} ${
-                  restaurants.length === 1 ? "restaurante" : "restaurantes"
+              : `${live.length} ${
+                  live.length === 1 ? "restaurante" : "restaurantes"
                 }. Sin cuenta de Instagram, el scraper no puede asignarle ofertas.`}
           </p>
 
-          {restaurants.length > 0 ? (
+          {live.length > 0 ? (
             <ul className="mt-6 grid gap-0">
-              {restaurants.map((restaurant) => (
+              {live.map((restaurant) => (
                 <li
-                  className="border-line flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-3 first:border-t"
+                  className="border-line flex flex-col border-b py-5 first:border-t"
                   key={restaurant.id}
                 >
-                  <div className="min-w-0">
-                    <p className="font-medium">{restaurant.name}</p>
-                    <p className="text-muted text-xs">
-                      {restaurant.category}
-                      {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
-                      {" · "}
-                      {restaurant.account === null
-                        ? "sin cuenta"
-                        : `@${restaurant.account}`}
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <div className="min-w-0">
+                      <p className="font-medium">{restaurant.name}</p>
+                      <p className="text-muted text-xs">
+                        {restaurant.category}
+                        {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+                        {" · "}
+                        {restaurant.account === null
+                          ? "sin cuenta"
+                          : `@${restaurant.account}`}
+                      </p>
+                    </div>
+                    <p className="text-muted shrink-0 text-xs">
+                      {restaurant.activeOffers}{" "}
+                      {restaurant.activeOffers === 1 ? "oferta" : "ofertas"}
                     </p>
                   </div>
-                  <p className="text-muted shrink-0 text-xs">
-                    {restaurant.activeOffers}{" "}
-                    {restaurant.activeOffers === 1 ? "oferta" : "ofertas"}
-                  </p>
+
+                  <details className="group border-line mt-4 border-t pt-3">
+                    <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">Editar</span>
+                      <span className="hidden group-open:inline">Cerrar</span>
+                      <svg
+                        aria-hidden="true"
+                        className="transition-transform group-open:rotate-180"
+                        fill="none"
+                        height="16"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                        width="16"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </summary>
+
+                    <EditRestaurantForm restaurant={restaurant} />
+                  </details>
+
+                  <form
+                    action={archiveRestaurantAction}
+                    className="border-line mt-4 border-t pt-3"
+                  >
+                    <input name="id" type="hidden" value={restaurant.id} />
+                    <button
+                      className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+                      type="submit"
+                    >
+                      Archivar
+                    </button>
+                    <p className="text-muted mt-2 text-xs">
+                      Deja de aparecer en el sitio, con todas sus ofertas. Nada
+                      se borra: puedes desarchivarlo cuando quieras.
+                    </p>
+                  </form>
                 </li>
               ))}
             </ul>
           ) : null}
         </section>
       )}
+
+      {archived.length > 0 ? (
+        <section className="mt-14">
+          <h2 className="text-lg font-semibold tracking-tight">Archivados</h2>
+          <p className="text-muted mt-2 text-sm">
+            No se ven en el sitio: ni el restaurante ni sus ofertas. Desarchivar
+            los devuelve con sus datos intactos.
+          </p>
+
+          <ul className="mt-6 grid gap-0">
+            {archived.map((restaurant) => (
+              <li
+                className="border-line flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 first:border-t"
+                key={restaurant.id}
+              >
+                <div className="min-w-0">
+                  <p className="font-medium">{restaurant.name}</p>
+                  <p className="text-muted text-xs">
+                    {restaurant.category}
+                    {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+                    {" · "}
+                    {restaurant.account === null
+                      ? "sin cuenta"
+                      : `@${restaurant.account}`}
+                  </p>
+                </div>
+
+                <form action={unarchiveRestaurantAction}>
+                  <input name="id" type="hidden" value={restaurant.id} />
+                  <button
+                    className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                    type="submit"
+                  >
+                    Desarchivar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

@@ -19,6 +19,9 @@ export type Restaurant = {
   category: string;
   zone: string | null;
   followers: number | null;
+  // Null for a live restaurant. The catalogue only ever carries live rows, so a
+  // consumer never has to ask; the admin panel reads the column itself.
+  archivedAt: string | null;
 };
 
 export type Offer = {
