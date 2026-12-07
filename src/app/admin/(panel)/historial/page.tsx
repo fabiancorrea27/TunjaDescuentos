@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 
 import { changedFields } from "@/lib/audit/changes";
-import { offerTitles, recentAudit, type AuditAction } from "@/lib/audit/log";
+import {
+  offerTitles,
+  recentAudit,
+  restaurantNames,
+  type AuditAction,
+} from "@/lib/audit/log";
 import { readOrUnavailable } from "@/lib/offers/read";
 
 export const instant = false;
@@ -18,6 +23,8 @@ const actionLabel: Record<AuditAction, string> = {
   withdraw: "Retiró",
   restore: "Restauró",
   create: "Creó",
+  archive: "Archivó",
+  unarchive: "Desarchivó",
 };
 
 // The snapshots carry who reviewed the offer and when, but the entry header
@@ -35,6 +42,11 @@ const fieldLabel: Record<string, string> = {
   value: "Valor",
   validFrom: "Empieza el",
   validTo: "Termina el",
+  name: "Nombre",
+  account: "Cuenta",
+  category: "Categoría",
+  zone: "Zona",
+  archivedAt: "Archivado",
 };
 
 const moderationLabel: Record<string, string> = {
@@ -44,8 +56,20 @@ const moderationLabel: Record<string, string> = {
   withdrawn: "retirada",
 };
 
+// The cabinet is read in Spanish; these are the two values a snapshot carries
+// verbatim and would otherwise show as "null" or an ISO timestamp.
 function displayValue(field: string, value: string): string {
-  return field === "moderation" ? (moderationLabel[value] ?? value) : value;
+  if (field === "moderation") {
+    return moderationLabel[value] ?? value;
+  }
+
+  if (field === "archivedAt") {
+    // changedFields renders a null snapshot value as an em dash; any timestamp
+    // means it was archived.
+    return value === "—" ? "no" : "sí";
+  }
+
+  return value;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {
@@ -57,13 +81,20 @@ const dateFormatter = new Intl.DateTimeFormat("es-CO", {
 export default async function AuditPage() {
   const data = await readOrUnavailable(async () => {
     const entries = await recentAudit();
-    const titles = await offerTitles(
-      entries
-        .filter((entry) => entry.entity === "offer")
-        .map((entry) => entry.entityId),
-    );
+    const [titles, restaurantLabels] = await Promise.all([
+      offerTitles(
+        entries
+          .filter((entry) => entry.entity === "offer")
+          .map((entry) => entry.entityId),
+      ),
+      restaurantNames(
+        entries
+          .filter((entry) => entry.entity === "restaurant")
+          .map((entry) => entry.entityId),
+      ),
+    ]);
 
-    return { entries, titles };
+    return { entries, titles, restaurantLabels };
   });
 
   if (data === null) {
@@ -77,7 +108,26 @@ export default async function AuditPage() {
     );
   }
 
-  const { entries, titles } = data;
+  const { entries, titles, restaurantLabels } = data;
+
+  // The trail names its entity by kind; the sentence reads in Spanish, and a
+  // restaurant is masculine where an offer is feminine.
+  function entityPhrase(entry: { entity: string; entityId: string }): {
+    noun: string;
+    name: string;
+  } {
+    if (entry.entity === "restaurant") {
+      return {
+        noun: "el restaurante",
+        name: restaurantLabels.get(entry.entityId) ?? entry.entityId,
+      };
+    }
+
+    return {
+      noun: "la oferta",
+      name: titles.get(entry.entityId) ?? entry.entityId,
+    };
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -96,6 +146,7 @@ export default async function AuditPage() {
             const changes = changedFields(entry.before, entry.after).filter(
               (change) => !redundantInHistory.has(change.field),
             );
+            const phrase = entityPhrase(entry);
 
             return (
               <li
@@ -105,10 +156,8 @@ export default async function AuditPage() {
                 <p className="text-sm">
                   <span className="font-medium">{entry.userEmail}</span>{" "}
                   <span className="text-muted">
-                    {actionLabel[entry.action]} la oferta{" "}
-                    <span className="text-ink">
-                      {titles.get(entry.entityId) ?? entry.entityId}
-                    </span>
+                    {actionLabel[entry.action]} {phrase.noun}{" "}
+                    <span className="text-ink">{phrase.name}</span>
                   </span>
                 </p>
                 <p className="text-muted mt-1 text-xs">
