@@ -33,6 +33,8 @@ enum AuditAction {
   withdraw
   restore
   create
+  archive
+  unarchive
 }
 
 enum AuditEntity {
@@ -47,6 +49,11 @@ model Restaurant {
   category  String
   zone      String?
   followers Int?
+
+  // An archived restaurant keeps its offers, but neither it nor they are read by
+  // the public catalogue. Archiving is the answer to "delete this restaurant":
+  // the row stays, so the offers keep pointing at something real.
+  archivedAt DateTime?
 
   offers Offer[]
 
