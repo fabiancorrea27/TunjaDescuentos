@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { buildRestaurantJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
@@ -32,10 +33,9 @@ export async function generateMetadata({
     return { title: "Restaurante no encontrado" };
   }
 
-  const place =
-    restaurant.zone === null
-      ? "Tunja"
-      : `${restaurant.zone}, Tunja`;
+  const spot =
+    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+  const place = spot === null ? "Tunja" : `${spot}, Tunja`;
 
   return {
     title: restaurant.name,
@@ -70,6 +70,9 @@ export default async function RestaurantPage({
     return <ErrorScreen />;
   }
 
+  const spot =
+    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <Link
@@ -82,7 +85,7 @@ export default async function RestaurantPage({
       <header className="border-line mt-6 border-b pb-6">
         <p className="text-muted text-xs tracking-[0.12em] uppercase">
           {restaurant.category}
-          {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+          {spot === null ? "" : ` · ${spot}`}
         </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
           {restaurant.name}

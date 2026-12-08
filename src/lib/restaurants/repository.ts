@@ -7,6 +7,7 @@ export type CatalogRestaurant = {
   name: string;
   account: string | null;
   category: string;
+  neighbourhood: string | null;
   zone: string | null;
   activeOffers: number;
   archived: boolean;
@@ -24,6 +25,7 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
       name: true,
       account: true,
       category: true,
+      neighbourhood: true,
       zone: true,
       archivedAt: true,
       _count: { select: { offers: { where: { moderation: "approved" } } } },
@@ -36,6 +38,7 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
     name: row.name,
     account: row.account,
     category: row.category,
+    neighbourhood: row.neighbourhood,
     zone: row.zone,
     activeOffers: row._count.offers,
     archived: row.archivedAt !== null,
@@ -56,6 +59,7 @@ export async function createRestaurant(
         name: draft.name,
         account: draft.account === "" ? null : draft.account,
         category: draft.category,
+        neighbourhood: draft.neighbourhood,
         zone: draft.zone,
       },
     });
@@ -73,6 +77,7 @@ export async function createRestaurant(
           name: draft.name,
           account: draft.account,
           category: draft.category,
+          neighbourhood: draft.neighbourhood,
           zone: draft.zone,
         }),
       },
@@ -90,7 +95,13 @@ export async function editRestaurant(
   await prisma.$transaction(async (tx) => {
     const before = await tx.restaurant.findUniqueOrThrow({
       where: { id },
-      select: { name: true, account: true, category: true, zone: true },
+      select: {
+        name: true,
+        account: true,
+        category: true,
+        neighbourhood: true,
+        zone: true,
+      },
     });
 
     await tx.restaurant.update({
@@ -99,6 +110,7 @@ export async function editRestaurant(
         name: edit.name,
         account: edit.account === "" ? null : edit.account,
         category: edit.category,
+        neighbourhood: edit.neighbourhood,
         zone: edit.zone,
       },
     });
@@ -116,6 +128,7 @@ export async function editRestaurant(
           name: edit.name,
           account: edit.account,
           category: edit.category,
+          neighbourhood: edit.neighbourhood,
           zone: edit.zone,
         }),
       },

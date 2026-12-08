@@ -38,8 +38,8 @@ test("creates a restaurant from the panel and it appears in the directory", asyn
 
   const form = createForm(page);
   await form.getByLabel("Nombre").fill("Sabor Local");
-  await form.getByLabel("Categoría").fill("parrilla");
-  await form.getByLabel("Zona").fill("Centro");
+  await form.getByLabel("Categoría").selectOption("parrilla");
+  await form.getByLabel("Barrio").selectOption("maldonado");
   await form.getByLabel("Cuenta de Instagram").fill("saborlocal");
   await form.getByLabel("Identificador").fill("sabor-local");
   await form.getByRole("button", { name: "Crear restaurante" }).click();
@@ -57,7 +57,7 @@ test("rejects an account that is not a handle, without writing", async ({
 
   const form = createForm(page);
   await form.getByLabel("Nombre").fill("Malo");
-  await form.getByLabel("Categoría").fill("parrilla");
+  await form.getByLabel("Categoría").selectOption("parrilla");
   await form.getByLabel("Cuenta de Instagram").fill("cuenta con espacios");
   await form.getByLabel("Identificador").fill("malo");
   await form.getByRole("button", { name: "Crear restaurante" }).click();

@@ -20,7 +20,7 @@ test("lists every restaurant, including the one with nothing on offer", async ({
   await expect(list).toContainText("Mercado E2E");
   // The one nobody submitted an offer for still appears, and says so.
   await expect(list).toContainText("Sin ofertas vigentes");
-  await expect(list).toContainText("postres · Centro");
+  await expect(list).toContainText("postres · Suárez");
 });
 
 test("opens a restaurant and shows only its own offers", async ({ page }) => {

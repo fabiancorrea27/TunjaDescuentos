@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  RESTAURANT_CATEGORIES,
+  findNeighbourhood,
+} from "@/lib/restaurants/options";
+
 // Stored lowercase because the ingest looks a restaurant up by the username
 // exactly as the scraper sent it: a row saved as "SaborLocal" would never match.
 const account = z
@@ -21,7 +26,29 @@ const slug = z
     message: "Usa minúsculas, números y guiones; sin espacios ni acentos.",
   });
 
-export const restaurantDraft = z.object({
+// Closed lists instead of free text, so two restaurants in the same place cannot
+// end up under different spellings and split the public filter in two.
+const category = z
+  .string()
+  .trim()
+  .refine(
+    (value) => RESTAURANT_CATEGORIES.some((option) => option.value === value),
+    { message: "Elige una categoría de la lista." },
+  );
+
+// Optional on input: the create form always submits it (possibly empty), but a
+// caller that predates the column can leave it out entirely.
+const neighbourhood = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value === undefined || value === "" ? null : value))
+  .refine(
+    (value) => value === null || findNeighbourhood(value) !== undefined,
+    { message: "Elige un barrio de la lista." },
+  );
+
+const restaurantFields = z.object({
   id: slug,
   name: z
     .string()
@@ -29,23 +56,24 @@ export const restaurantDraft = z.object({
     .min(2, "Escribe el nombre del restaurante.")
     .max(80, "El nombre es demasiado largo."),
   account,
-  category: z
-    .string()
-    .trim()
-    .min(2, "Escribe la categoría.")
-    .max(40, "La categoría es demasiado larga."),
-  zone: z
-    .string()
-    .trim()
-    .max(40, "La zona es demasiado larga.")
-    .transform((value) => (value === "" ? null : value)),
+  category,
+  neighbourhood,
 });
+
+// The zone is not a field of its own: it is the bucket the chosen neighbourhood
+// belongs to, derived here so the two can never disagree. That is what keeps the
+// public filter at five options instead of one per barrio.
+function withZone<T extends { neighbourhood: string | null }>(draft: T) {
+  return { ...draft, zone: findNeighbourhood(draft.neighbourhood)?.zone ?? null };
+}
+
+export const restaurantDraft = restaurantFields.transform(withZone);
 
 export type RestaurantDraft = z.infer<typeof restaurantDraft>;
 
 // The identifier is the primary key and the public URL, so an edit cannot change
 // it. Everything else is the same contract as creation.
-export const restaurantEdit = restaurantDraft.omit({ id: true });
+export const restaurantEdit = restaurantFields.omit({ id: true }).transform(withZone);
 
 export type RestaurantEdit = z.infer<typeof restaurantEdit>;
 

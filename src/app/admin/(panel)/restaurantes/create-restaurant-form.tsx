@@ -5,6 +5,10 @@ import { useFormStatus } from "react-dom";
 
 import { createRestaurantAction } from "@/app/admin/actions";
 import type { CreateRestaurantState } from "@/lib/restaurants/draft";
+import {
+  RESTAURANT_CATEGORIES,
+  neighbourhoodsByZone,
+} from "@/lib/restaurants/options";
 
 const initialState: CreateRestaurantState = { status: "idle" };
 
@@ -74,6 +78,80 @@ function Field({
   );
 }
 
+type SelectOption = { value: string; label: string };
+
+type SelectFieldProps = {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  placeholder: string;
+  // Either a flat list (categories) or grouped by zone, which is how the 145
+  // neighbourhoods stay readable.
+  options?: readonly SelectOption[];
+  groups?: readonly { label: string; options: readonly SelectOption[] }[];
+};
+
+function SelectField({
+  id,
+  name,
+  label,
+  hint,
+  error,
+  placeholder,
+  options,
+  groups,
+}: SelectFieldProps) {
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-ink text-sm font-medium" htmlFor={id}>
+        {label}
+      </label>
+      <select
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        defaultValue=""
+        id={id}
+        name={name}
+      >
+        <option disabled value="">
+          {placeholder}
+        </option>
+        {options?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+        {groups?.map((group) => (
+          <optgroup key={group.label} label={group.label}>
+            {group.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      {hint ? (
+        <p className="text-muted text-xs" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="text-danger text-sm" id={errorId}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function CreateRestaurantForm() {
   const [state, action] = useActionState(createRestaurantAction, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
@@ -110,20 +188,26 @@ export function CreateRestaurantForm() {
           name="name"
           required
         />
-        <Field
+        <SelectField
           error={errors.category}
-          hint="Por ejemplo: parrilla, cafetería, postres."
+          hint="De la lista, para que el filtro público no se parta en dos."
           id="category"
           label="Categoría"
           name="category"
-          required
+          options={RESTAURANT_CATEGORIES}
+          placeholder="Elige la categoría"
         />
-        <Field
-          error={errors.zone}
-          hint="Opcional. Por ejemplo: Centro, Norte, UPTC."
-          id="zone"
-          label="Zona"
-          name="zone"
+        <SelectField
+          error={errors.neighbourhood}
+          groups={neighbourhoodsByZone().map((group) => ({
+            label: group.zone.label,
+            options: group.options,
+          }))}
+          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
+          id="neighbourhood"
+          label="Barrio"
+          name="neighbourhood"
+          placeholder="Elige el barrio"
         />
       </fieldset>
 

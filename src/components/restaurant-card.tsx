@@ -1,12 +1,17 @@
 import Link from "next/link";
 
 import type { RestaurantSummary } from "@/lib/offers/types";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 
 export function RestaurantCard({
   restaurant,
 }: {
   restaurant: RestaurantSummary;
 }) {
+  // Neighbourhood first: it is the place a visitor recognises. Zone is the filter
+  // bucket and only stands in for rows saved before the list existed.
+  const spot =
+    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
   const offersText =
     restaurant.activeOffers === 0
       ? "Sin ofertas vigentes"
@@ -18,7 +23,7 @@ export function RestaurantCard({
     <article className="border-line bg-surface flex h-full flex-col rounded-xl border p-5">
       <p className="text-muted text-xs tracking-wide uppercase">
         {restaurant.category}
-        {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+        {spot === null ? "" : ` · ${spot}`}
       </p>
       <h2 className="mt-1 text-lg font-semibold">
         <Link

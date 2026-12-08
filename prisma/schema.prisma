@@ -43,11 +43,18 @@ enum AuditEntity {
 }
 
 model Restaurant {
-  id        String  @id
-  name      String
-  account   String? @unique
-  category  String
-  zone      String?
+  id       String  @id
+  name     String
+  account  String? @unique
+  category String
+
+  // The neighbourhood is the specific place a visitor reads ("Maldonado"), and
+  // zone is the five-bucket group the public filter uses. Zone is derived from
+  // the neighbourhood when a restaurant is saved, so the two cannot disagree and
+  // the filter never grows to one entry per barrio.
+  neighbourhood String?
+  zone          String?
+
   followers Int?
 
   // An archived restaurant keeps its offers, but neither it nor they are read by
