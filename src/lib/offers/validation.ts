@@ -10,6 +10,9 @@ export const restaurantSchema = z.object({
   name: z.string().min(1),
   account: z.string().min(1).nullable(),
   category: z.string().min(1),
+  // Defaulted so the fixture catalogue, which predates the neighbourhood column,
+  // keeps parsing without a value on every row.
+  neighbourhood: z.string().nullable().default(null),
   zone: z.string().nullable(),
   followers: z.number().int().nullable(),
   // Defaulted so the fixture catalogue, which carries only live restaurants,

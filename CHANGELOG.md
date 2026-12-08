@@ -8,6 +8,29 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.6.0] — 2026-12-08
+
+The release that makes a restaurant's location something a person recognises: the panel now asks for the barrio from the city's own list, and the filter keeps working because the zone is derived instead of typed.
+
+### Added
+
+- **A `Barrio` picker with the 145 urban neighbourhoods of Tunja**, taken from the Alcaldía's open dataset (`datos.gov.co`, `4ryc-k7fx`, 2022 division). The dropdown groups them by zone, so it reads as a map instead of an alphabetical wall of names. `Restaurant.neighbourhood` is a nullable column and its migration is additive, so existing rows keep working.
+- **The neighbourhood shows on every surface a visitor reads**: the offer card, the restaurant card, the offer detail page, the restaurant page, the `/enviar` restaurant picker, the admin directory, and the JSON-LD `areaServed` that a search engine uses for local results. Rows saved before this release fall back to their zone, so no card loses its place line.
+
+### Changed
+
+- **`zone` is no longer a form field; it is derived from the barrio.** Free text had produced "Centro", "centro" and "UPTC" as three different filter options for the same place. Picking "Maldonado" now stores `centro`, so the two can never disagree and the public filter stays at five buckets (centro, norte, oriente, occidente, sur) instead of growing to one link per neighbourhood.
+- **Category is a closed list of 13 values** for the same reason, replacing free text.
+- **The edit form keeps an unknown value as an "(anterior)" option.** A restaurant saved before the lists existed could hold something like "UPTC"; without this, opening the form and saving any other field would have silently rewritten it.
+
+### Fixed
+
+- **The fixture catalogue stored barrios in the `zone` column.** `"zone": "UPTC"` and `"zone": "Las Quintas"` would have shown up in the public filter beside the real zones; they are now `neighbourhood` plus the derived zone.
+
+### Note
+
+The sector-to-zone mapping is the one judgement in `src/lib/restaurants/options.ts`: the dataset numbers its ten sectors without naming them, so each zone was read off the centroid of its sector's coordinates. If the city renames a sector, that mapping is the line to revisit.
+
 ## [0.5.1] — 2026-12-07
 
 Maintenance release: the scraper leaves this repository for its own, so it can be kept current instead of quietly rotting behind a gitignore.

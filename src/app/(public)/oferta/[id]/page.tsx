@@ -11,6 +11,7 @@ import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import { daysLeft } from "@/lib/offers/validation";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { buildOfferJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
@@ -65,6 +66,11 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
 
   const days = daysLeft(offer.validTo, new Date());
   const highlight = offerHighlight(offer.type, offer.value);
+  // The neighbourhood is what a visitor recognises; zone is the filter bucket and
+  // only stands in for rows saved before the list existed.
+  const spot =
+    neighbourhoodLabel(offer.restaurant.neighbourhood) ??
+    offer.restaurant.zone;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -82,9 +88,7 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
             href={`/restaurantes/${offer.restaurant.id}`}
           >
             {offer.restaurant.name}
-            {offer.restaurant.zone === null
-              ? ""
-              : ` · ${offer.restaurant.zone}`}
+            {spot === null ? "" : ` · ${spot}`}
           </Link>
 
           <p className="text-accent mt-3 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
@@ -151,9 +155,7 @@ export default async function OfferPage({ params }: PageProps<"/oferta/[id]">) {
                 </Link>
                 {" · "}
                 {offer.restaurant.category}
-                {offer.restaurant.zone === null
-                  ? ""
-                  : ` · ${offer.restaurant.zone}`}
+                {spot === null ? "" : ` · ${spot}`}
               </dd>
             </div>
           </dl>

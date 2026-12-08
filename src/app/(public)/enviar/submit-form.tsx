@@ -6,6 +6,13 @@ import { useFormStatus } from "react-dom";
 import { submitOffer } from "@/app/(public)/enviar/actions";
 import type { SubmissionState } from "@/lib/offers/submission";
 import type { RestaurantSummary } from "@/lib/offers/types";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
+
+// A visitor picking their restaurant recognises the neighbourhood ("Maldonado"),
+// not the filter bucket. Zone only stands in for rows saved before the list.
+function spotOf(restaurant: RestaurantSummary): string | null {
+  return neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+}
 
 const initialState: SubmissionState = { status: "idle" };
 
@@ -196,9 +203,8 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
             </option>
             {restaurants.map((restaurant) => (
               <option key={restaurant.id} value={restaurant.id}>
-                {restaurant.zone === null
-                  ? `${restaurant.name} · ${restaurant.category}`
-                  : `${restaurant.name} · ${restaurant.category} · ${restaurant.zone}`}
+                {`${restaurant.name} · ${restaurant.category}`}
+                {spotOf(restaurant) === null ? "" : ` · ${spotOf(restaurant)}`}
               </option>
             ))}
           </select>

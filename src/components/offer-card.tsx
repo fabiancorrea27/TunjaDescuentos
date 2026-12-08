@@ -4,6 +4,7 @@ import { offerHighlight } from "@/lib/offers/highlight";
 import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { daysLeft } from "@/lib/offers/validation";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 
 // A ruled entry, not a box: the value sits in a fixed left column on the title's
 // baseline so the eye scans one edge. The title's link stretches over the entry;
@@ -21,12 +22,17 @@ export function OfferCard({
   // A word headline ("Combo", "Gratis") cannot carry the figure size in a
   // 5.5rem column; a number can.
   const isWord = !/\d/.test(highlight.headline);
+  // The neighbourhood is the specific place ("Maldonado"); zone is only the
+  // filter bucket, so it is the fallback for rows saved before the list existed.
+  const spot =
+    neighbourhoodLabel(offer.restaurant.neighbourhood) ??
+    offer.restaurant.zone;
 
   return (
     <article className="group border-line relative grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b pb-5 pt-4 has-[a.card-link:focus-visible]:outline has-[a.card-link:focus-visible]:outline-2 has-[a.card-link:focus-visible]:outline-offset-4">
       <p className="text-muted col-start-2 row-start-1 m-0 mb-0.5 text-[0.625rem] tracking-[0.08em] uppercase">
         {offer.restaurant.name}
-        {offer.restaurant.zone === null ? "" : ` · ${offer.restaurant.zone}`}
+        {spot === null ? "" : ` · ${spot}`}
       </p>
 
       <div

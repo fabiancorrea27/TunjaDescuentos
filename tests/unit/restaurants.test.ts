@@ -57,12 +57,14 @@ describe("getRestaurants", () => {
 
   it("filters by zone", async () => {
     const restaurants = await offerReader.getRestaurants(today, {
-      zone: "UPTC",
+      zone: "norte",
     });
 
     expect(restaurants.map((restaurant) => restaurant.name)).toEqual([
       "Burger de Prueba",
+      "Parrilla de Prueba",
       "Saludable de Prueba",
+      "Taquería de Prueba",
     ]);
   });
 });
@@ -84,6 +86,6 @@ describe("getRestaurantFilterOptions", () => {
       zones,
     });
     expect(categories).toHaveLength(8);
-    expect(zones).toHaveLength(4);
+    expect(zones).toHaveLength(3);
   });
 });

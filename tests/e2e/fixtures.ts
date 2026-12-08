@@ -23,7 +23,8 @@ const restaurants = [
     name: "Café E2E",
     account: null,
     category: "cafetería",
-    zone: "Centro",
+    neighbourhood: "centro",
+    zone: "centro",
     followers: null,
   },
   {
@@ -31,7 +32,8 @@ const restaurants = [
     name: "Parrilla E2E",
     account: "parrillae2e",
     category: "parrilla",
-    zone: "Norte",
+    neighbourhood: "las-quintas",
+    zone: "norte",
     followers: null,
   },
   {
@@ -39,7 +41,8 @@ const restaurants = [
     name: "Mercado E2E",
     account: null,
     category: "postres",
-    zone: "Centro",
+    neighbourhood: "suarez",
+    zone: "centro",
     followers: null,
   },
 ];

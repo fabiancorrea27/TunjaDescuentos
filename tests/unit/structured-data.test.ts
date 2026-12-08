@@ -29,13 +29,14 @@ describe("buildOfferJsonLd", () => {
 });
 
 describe("buildRestaurantJsonLd", () => {
-  it("links the restaurant to its Instagram account and its zone", () => {
+  it("links the restaurant to its Instagram account and its neighbourhood", () => {
     const jsonLd = buildRestaurantJsonLd({
       id: "papas-burguer",
       name: "Burger de Prueba",
       account: "papasburguerdemo",
       category: "hamburguesas",
-      zone: "UPTC",
+      neighbourhood: "los-rosales",
+      zone: "norte",
       followers: null,
       archivedAt: null,
     });
@@ -44,15 +45,33 @@ describe("buildRestaurantJsonLd", () => {
     expect(jsonLd.sameAs).toEqual([
       "https://www.instagram.com/papasburguerdemo/",
     ]);
-    expect(jsonLd.areaServed).toBe("UPTC");
+    expect(jsonLd.areaServed).toBe("Los Rosales");
   });
 
-  it("leaves the area out when the restaurant has no zone", () => {
+  // A row saved before the neighbourhood column existed still has a zone, and
+  // the area must not disappear for it.
+  it("falls back to the zone when the neighbourhood is missing", () => {
+    const jsonLd = buildRestaurantJsonLd({
+      id: "solo-zona",
+      name: "Solo Zona",
+      account: null,
+      category: "parrilla",
+      neighbourhood: null,
+      zone: "norte",
+      followers: null,
+      archivedAt: null,
+    });
+
+    expect(jsonLd.areaServed).toBe("norte");
+  });
+
+  it("leaves the area out when the restaurant has no place at all", () => {
     const jsonLd = buildRestaurantJsonLd({
       id: "sin-zona",
       name: "Sin Zona",
       account: "sinzona",
       category: "cafetería",
+      neighbourhood: null,
       zone: null,
       followers: null,
       archivedAt: null,

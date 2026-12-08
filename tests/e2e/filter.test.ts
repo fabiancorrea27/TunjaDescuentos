@@ -25,7 +25,7 @@ test("narrows the list by category and by zone", async ({ page }) => {
     .getByRole("link", { name: "Centro" })
     .click();
 
-  await expect(page).toHaveURL(/categoria=parrilla.*zona=Centro/);
+  await expect(page).toHaveURL(/categoria=parrilla.*zona=centro/);
   await expect(grid).toContainText("No hay ofertas vigentes con estos filtros.");
 });
 
@@ -46,7 +46,7 @@ test("marks the chosen filter and keeps the other one when it changes", async ({
   const zoneNav = page.getByRole("navigation", { name: "Filtrar por zona" });
   await expect(zoneNav.getByRole("link", { name: "Norte" })).toHaveAttribute(
     "href",
-    "/?categoria=parrilla&zona=Norte",
+    "/?categoria=parrilla&zona=norte",
   );
 
   await zoneNav.getByRole("link", { name: "Norte" }).click();
