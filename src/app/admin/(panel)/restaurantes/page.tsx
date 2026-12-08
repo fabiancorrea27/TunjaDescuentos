@@ -7,9 +7,19 @@ import {
 import { CreateRestaurantForm } from "@/app/admin/(panel)/restaurantes/create-restaurant-form";
 import { EditRestaurantForm } from "@/app/admin/(panel)/restaurantes/edit-restaurant-form";
 import { readOrUnavailable } from "@/lib/offers/read";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { getCatalogRestaurants } from "@/lib/restaurants/repository";
 
 export const instant = false;
+
+// The panel reads the same label the public cards show: the neighbourhood, with
+// the filter zone only standing in for rows saved before the list existed.
+function spotOf(restaurant: {
+  neighbourhood: string | null;
+  zone: string | null;
+}): string | null {
+  return neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+}
 
 export const metadata: Metadata = {
   title: "Restaurantes",
@@ -62,7 +72,9 @@ export default async function RestaurantsPage() {
                       <p className="font-medium">{restaurant.name}</p>
                       <p className="text-muted text-xs">
                         {restaurant.category}
-                        {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+                        {spotOf(restaurant) === null
+                          ? ""
+                          : ` · ${spotOf(restaurant)}`}
                         {" · "}
                         {restaurant.account === null
                           ? "sin cuenta"
@@ -139,7 +151,9 @@ export default async function RestaurantsPage() {
                   <p className="font-medium">{restaurant.name}</p>
                   <p className="text-muted text-xs">
                     {restaurant.category}
-                    {restaurant.zone === null ? "" : ` · ${restaurant.zone}`}
+                    {spotOf(restaurant) === null
+                      ? ""
+                      : ` · ${spotOf(restaurant)}`}
                     {" · "}
                     {restaurant.account === null
                       ? "sin cuenta"

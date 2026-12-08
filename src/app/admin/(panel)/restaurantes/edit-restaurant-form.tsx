@@ -5,6 +5,10 @@ import { useFormStatus } from "react-dom";
 
 import { saveRestaurantEdit } from "@/app/admin/actions";
 import type { EditRestaurantState } from "@/lib/restaurants/draft";
+import {
+  RESTAURANT_CATEGORIES,
+  neighbourhoodsByZone,
+} from "@/lib/restaurants/options";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 
 const initialState: EditRestaurantState = { status: "idle" };
@@ -65,12 +69,101 @@ function TextField({ id, name, label, hint, defaultValue, error }: FieldProps) {
   );
 }
 
+type SelectOption = { value: string; label: string };
+
+type SelectFieldProps = {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  placeholder: string;
+  defaultValue: string;
+  options?: readonly SelectOption[];
+  groups?: readonly { label: string; options: readonly SelectOption[] }[];
+};
+
+// A restaurant saved before the lists existed can hold a value that is no longer
+// offered. Dropping it from the <select> would silently rewrite that field the
+// next time anything else is saved, so the old value is kept as an option of its
+// own and stays selected until someone changes it on purpose.
+function SelectField({
+  id,
+  name,
+  label,
+  hint,
+  error,
+  placeholder,
+  defaultValue,
+  options,
+  groups,
+}: SelectFieldProps) {
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
+  const known =
+    options?.some((option) => option.value === defaultValue) ??
+    groups?.some((group) =>
+      group.options.some((option) => option.value === defaultValue),
+    ) ??
+    false;
+  const legacy = defaultValue !== "" && !known;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-ink text-sm font-medium" htmlFor={id}>
+        {label}
+      </label>
+      <select
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        defaultValue={defaultValue}
+        id={id}
+        name={name}
+      >
+        <option disabled value="">
+          {placeholder}
+        </option>
+        {legacy ? <option value={defaultValue}>{defaultValue} (anterior)</option> : null}
+        {options?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+        {groups?.map((group) => (
+          <optgroup key={group.label} label={group.label}>
+            {group.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      {hint ? (
+        <p className="text-muted text-xs" id={hintId}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="text-danger text-sm" id={errorId}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 // The identifier is the primary key and the public URL, so it is shown but not
 // editable here.
 export function EditRestaurantForm({
   restaurant,
 }: {
-  restaurant: Pick<CatalogRestaurant, "id" | "name" | "account" | "category" | "zone">;
+  restaurant: Pick<
+    CatalogRestaurant,
+    "id" | "name" | "account" | "category" | "neighbourhood"
+  >;
 }) {
   const [state, action] = useActionState(saveRestaurantEdit, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
@@ -106,21 +199,28 @@ export function EditRestaurantForm({
           label="Nombre"
           name="name"
         />
-        <TextField
+        <SelectField
           defaultValue={restaurant.category}
           error={errors.category}
-          hint="Por ejemplo: parrilla, cafetería, postres."
+          hint="De la lista, para que el filtro público no se parta en dos."
           id={`${restaurant.id}-category`}
           label="Categoría"
           name="category"
+          options={RESTAURANT_CATEGORIES}
+          placeholder="Elige la categoría"
         />
-        <TextField
-          defaultValue={restaurant.zone ?? ""}
-          error={errors.zone}
-          hint="Opcional. Por ejemplo: Centro, Norte, UPTC."
-          id={`${restaurant.id}-zone`}
-          label="Zona"
-          name="zone"
+        <SelectField
+          defaultValue={restaurant.neighbourhood ?? ""}
+          error={errors.neighbourhood}
+          groups={neighbourhoodsByZone().map((group) => ({
+            label: group.zone.label,
+            options: group.options,
+          }))}
+          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
+          id={`${restaurant.id}-neighbourhood`}
+          label="Barrio"
+          name="neighbourhood"
+          placeholder="Elige el barrio"
         />
       </fieldset>
 

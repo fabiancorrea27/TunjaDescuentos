@@ -75,17 +75,20 @@ describe("getActiveOffers", () => {
   });
 
   it("filters by zone", async () => {
-    const offers = await offerReader.getActiveOffers(today, { zone: "UPTC" });
+    const offers = await offerReader.getActiveOffers(today, { zone: "norte" });
 
-    expect(offers.every((offer) => offer.restaurant.zone === "UPTC")).toBe(true);
-    expect(offers.map((offer) => offer.id)).toEqual(["DW99McJjokR-0"]);
+    expect(offers.every((offer) => offer.restaurant.zone === "norte")).toBe(true);
+    expect(offers.map((offer) => offer.id)).toEqual([
+      "DbMD3a-Bh_J-0",
+      "DW99McJjokR-0",
+    ]);
   });
 
   it("returns nothing when both filters point at different restaurants", async () => {
     expect(
       await offerReader.getActiveOffers(today, {
-        category: "parrilla",
-        zone: "UPTC",
+        category: "postres",
+        zone: "oriente",
       }),
     ).toHaveLength(0);
   });
@@ -114,6 +117,6 @@ describe("getFilterOptions", () => {
 
     expect(getFilterOptions(offers)).toEqual({ categories, zones });
     expect(categories).toContain("cafetería");
-    expect(zones).toContain("Centro");
+    expect(zones).toContain("centro");
   });
 });

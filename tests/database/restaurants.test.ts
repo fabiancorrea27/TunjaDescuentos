@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
 import { offerReader } from "@/lib/offers/repository";
+import type { RestaurantDraft } from "@/lib/restaurants/draft";
 import {
   archiveRestaurant,
   createRestaurant,
@@ -13,12 +14,15 @@ import { resetDatabase } from "./helpers";
 
 const actor = { id: "admin-1", email: "admin@example.com" };
 
-const draft = {
+// The zone is derived from the neighbourhood by the schema, so the fixtures set
+// the neighbourhood and let the derivation produce the bucket.
+const draft: RestaurantDraft = {
   id: "sabor-local",
   name: "Sabor Local",
   account: "saborlocal",
   category: "parrilla",
-  zone: "Centro" as string | null,
+  neighbourhood: "maldonado",
+  zone: "centro",
 };
 
 beforeEach(async () => {
@@ -41,7 +45,8 @@ describe("createRestaurant", () => {
       id: "sabor-local",
       name: "Sabor Local",
       category: "parrilla",
-      zone: "Centro",
+      neighbourhood: "maldonado",
+      zone: "centro",
     });
   });
 
@@ -186,7 +191,13 @@ describe("editRestaurant", () => {
 
     await editRestaurant(
       "sabor-local",
-      { name: "Sabor Local 2", account: "nuevacuenta", category: "café", zone: null },
+      {
+        name: "Sabor Local 2",
+        account: "nuevacuenta",
+        category: "café",
+        neighbourhood: null,
+        zone: null,
+      },
       actor,
     );
 
@@ -197,6 +208,7 @@ describe("editRestaurant", () => {
       name: "Sabor Local 2",
       account: "nuevacuenta",
       category: "café",
+      neighbourhood: null,
       zone: null,
     });
 
@@ -212,7 +224,13 @@ describe("editRestaurant", () => {
 
     await editRestaurant(
       "sabor-local",
-      { name: "Sabor Local", account: "", category: "parrilla", zone: "Centro" },
+      {
+        name: "Sabor Local",
+        account: "",
+        category: "parrilla",
+        neighbourhood: "maldonado",
+        zone: "centro",
+      },
       actor,
     );
 

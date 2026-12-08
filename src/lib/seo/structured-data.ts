@@ -1,4 +1,5 @@
 import type { OfferWithRestaurant, Restaurant } from "@/lib/offers/types";
+import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { siteUrl } from "@/lib/site";
 
 export type JsonLd = Record<string, unknown>;
@@ -6,6 +7,10 @@ export type JsonLd = Record<string, unknown>;
 const CONTEXT = "https://schema.org";
 
 function restaurantNode(restaurant: Restaurant): JsonLd {
+  // The neighbourhood is the real place for local search ("Maldonado, Tunja");
+  // the zone is only the filter bucket, so it stands in for older rows.
+  const area =
+    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
   return {
     "@type": "Restaurant",
     name: restaurant.name,
@@ -19,7 +24,7 @@ function restaurantNode(restaurant: Restaurant): JsonLd {
       addressLocality: "Tunja",
       addressCountry: "CO",
     },
-    ...(restaurant.zone === null ? {} : { areaServed: restaurant.zone }),
+    ...(area === null ? {} : { areaServed: area }),
   };
 }
 

@@ -243,7 +243,7 @@ export async function createRestaurantAction(
     name: formData.get("name"),
     account: formData.get("account"),
     category: formData.get("category"),
-    zone: formData.get("zone"),
+    neighbourhood: formData.get("neighbourhood"),
   });
 
   if (!parsed.success) {
@@ -294,7 +294,7 @@ export async function saveRestaurantEdit(
     name: formData.get("name"),
     account: formData.get("account"),
     category: formData.get("category"),
-    zone: formData.get("zone"),
+    neighbourhood: formData.get("neighbourhood"),
   });
 
   if (!parsed.success) {

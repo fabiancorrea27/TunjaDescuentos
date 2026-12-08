@@ -5,7 +5,8 @@
       "name": "Burger de Prueba",
       "account": "papasburguerdemo",
       "category": "hamburguesas",
-      "zone": "UPTC",
+      "neighbourhood": "los-rosales",
+      "zone": "norte",
       "followers": null
     },
     {
@@ -13,7 +14,8 @@
       "name": "Parrilla de Prueba",
       "account": "papapaaydemo",
       "category": "parrilla",
-      "zone": "Las Quintas",
+      "neighbourhood": "las-quintas",
+      "zone": "norte",
       "followers": null
     },
     {
@@ -21,7 +23,8 @@
       "name": "Café de Prueba",
       "account": "latertuliademo",
       "category": "cafetería",
-      "zone": "Centro",
+      "neighbourhood": "centro",
+      "zone": "centro",
       "followers": 4200
     },
     {
@@ -29,7 +32,8 @@
       "name": "Wok de Prueba",
       "account": "wokandinodemo",
       "category": "comida asiática",
-      "zone": "Norte",
+      "neighbourhood": "maldonado",
+      "zone": "centro",
       "followers": 3100
     },
     {
@@ -37,7 +41,8 @@
       "name": "Arepas de Prueba",
       "account": "arepasdelparquedemo",
       "category": "comidas rápidas",
-      "zone": "Centro",
+      "neighbourhood": "suarez",
+      "zone": "centro",
       "followers": 7800
     },
     {
@@ -45,6 +50,7 @@
       "name": "Postres de Prueba",
       "account": "dolcevitademo",
       "category": "postres",
+      "neighbourhood": null,
       "zone": null,
       "followers": 2600
     },
@@ -53,7 +59,8 @@
       "name": "Asadero de Prueba",
       "account": "elcorralboyacademo",
       "category": "parrilla",
-      "zone": "Norte",
+      "neighbourhood": "bochica",
+      "zone": "oriente",
       "followers": 5400
     },
     {
@@ -61,7 +68,8 @@
       "name": "Saludable de Prueba",
       "account": "verdevivodemo",
       "category": "saludable",
-      "zone": "UPTC",
+      "neighbourhood": "los-muiscas",
+      "zone": "norte",
       "followers": 1900
     },
     {
@@ -69,7 +77,8 @@
       "name": "Taquería de Prueba",
       "account": "taqueriala43demo",
       "category": "mexicana",
-      "zone": "Las Quintas",
+      "neighbourhood": "santa-ines",
+      "zone": "norte",
       "followers": 3300
     }
   ],
