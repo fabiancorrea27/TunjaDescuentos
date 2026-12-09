@@ -8,6 +8,24 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.6.1] — 2026-12-08
+
+Maintenance release: the admin directory stops wasting the width it was given, so 30 restaurants read as a grid of entries instead of a long half-empty column.
+
+### Changed
+
+- **`/admin/restaurantes` lays the catalogue out as a two-column card grid.** Every other panel view (queue, published offers, history) already ran at `max-w-6xl`; this one was pinned to `max-w-3xl`, which with 30 restaurants meant 30 rows using barely half the viewport. Each entry is now an `<article>` inside its `<li>`, so the list keeps its semantics while each record reads as a closed block. Two columns from `md` up, one below, verified at 1440, 1024, 768 and 375 px with no horizontal overflow at any width.
+- **The create form stays at `max-w-2xl`.** The page is wide for the grid, not for inputs: a form at 72rem is hard to read line by line.
+- **The archived section uses the same card treatment**, so the page does not speak two visual languages at once.
+
+### Fixed
+
+- **Opening an edit disclosure no longer stretches its neighbour card.** The grid's default stretch dragged the card beside an open form to the same height, leaving an almost empty box; `items-start` gives each card its natural height. Verified at 882 px against 268 px.
+
+### Note
+
+Card heights within a row are intentionally unequal when a form is open. Sharing heights (`subgrid`) was the alternative, and it buys alignment at the price of a large empty gap beside every open form.
+
 ## [0.6.0] — 2026-12-08
 
 The release that makes a restaurant's location something a person recognises: the panel now asks for the barrio from the city's own list, and the filter keeps working because the zone is derived instead of typed.
