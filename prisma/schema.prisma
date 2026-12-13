@@ -70,6 +70,10 @@ model Restaurant {
   // proposal needs to know when it arrived.
   createdAt DateTime @default(now())
 
+  // When the submitter accepted the privacy policy. Only a public proposal has
+  // someone to consent; admin-created rows and the ingest leave it null.
+  consentedAt DateTime?
+
   offers Offer[]
 
   @@index([category])
@@ -91,6 +95,10 @@ model Offer {
   // form promises "No lo publicamos". Kept in its own column so it can be
   // selected, deleted or exported without touching the published text.
   contact String?
+
+  // When the submitter accepted the privacy policy. It is the record of the
+  // authorization Ley 1581 asks for; the values themselves go in their columns.
+  consentedAt DateTime?
 
   type  OfferType
   value String
