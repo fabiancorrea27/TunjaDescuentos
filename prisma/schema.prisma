@@ -62,10 +62,19 @@ model Restaurant {
   // the row stays, so the offers keep pointing at something real.
   archivedAt DateTime?
 
+  // Rows created by the admin are live; a visitor's proposal starts pending and
+  // stays out of every public view until it is approved.
+  moderation ModerationState @default(approved)
+
+  // Orders the review queue oldest first. The admin has no such column, but a
+  // proposal needs to know when it arrived.
+  createdAt DateTime @default(now())
+
   offers Offer[]
 
   @@index([category])
   @@index([zone])
+  @@index([moderation])
 }
 
 model Offer {

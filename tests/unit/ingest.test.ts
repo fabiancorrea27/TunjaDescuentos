@@ -198,11 +198,15 @@ describe("ingestOffers", () => {
     expect(offerCreate.mock.calls[0][0].data.needsReview).toBe(true);
   });
 
-  it("matches the restaurant by its Instagram account, ignoring archived ones", async () => {
+  it("matches the restaurant by its Instagram account, ignoring archived or unapproved ones", async () => {
     await ingestOffers([offer]);
 
     expect(findUniqueRestaurant).toHaveBeenCalledWith({
-      where: { account: "tiger_food_colombia", archivedAt: null },
+      where: {
+        account: "tiger_food_colombia",
+        archivedAt: null,
+        moderation: "approved",
+      },
       select: { id: true },
     });
   });
