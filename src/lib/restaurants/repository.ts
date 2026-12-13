@@ -1,6 +1,9 @@
 import { snapshot } from "@/lib/audit/snapshot";
 import { prisma } from "@/lib/db";
+import type { ModerationState } from "@/lib/offers/vocabulary";
 import type { RestaurantDraft, RestaurantEdit } from "@/lib/restaurants/draft";
+import { nextRestaurantSlug } from "@/lib/restaurants/slug";
+import type { RestaurantSubmission } from "@/lib/restaurants/submission";
 
 export type CatalogRestaurant = {
   id: string;
@@ -11,6 +14,8 @@ export type CatalogRestaurant = {
   zone: string | null;
   activeOffers: number;
   archived: boolean;
+  moderation: ModerationState;
+  createdAt: Date;
 };
 
 export type CreateRestaurantActor = {
@@ -28,6 +33,8 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
       neighbourhood: true,
       zone: true,
       archivedAt: true,
+      moderation: true,
+      createdAt: true,
       _count: { select: { offers: { where: { moderation: "approved" } } } },
     },
     orderBy: [{ name: "asc" }],
@@ -42,6 +49,8 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
     zone: row.zone,
     activeOffers: row._count.offers,
     archived: row.archivedAt !== null,
+    moderation: row.moderation,
+    createdAt: row.createdAt,
   }));
 }
 
@@ -181,4 +190,58 @@ export async function unarchiveRestaurant(
   actor: CreateRestaurantActor,
 ): Promise<void> {
   await setArchived(id, false, actor);
+}
+
+// A visitor cannot choose the id or the state: the slug is derived from the name
+// and the row starts pending, so nothing it writes is public until a moderator
+// approves it. No user is signed in, so the trail names the form as the actor,
+// the same way the ingest names the scraper.
+export async function createRestaurantSubmission(
+  draft: RestaurantSubmission,
+): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const id = await nextRestaurantSlug(
+      draft.name,
+      async (slug) =>
+        (await tx.restaurant.findUnique({
+          where: { id: slug },
+          select: { id: true },
+        })) !== null,
+    );
+
+    const account = draft.account === "" ? null : draft.account;
+
+    await tx.restaurant.create({
+      data: {
+        id,
+        name: draft.name,
+        account,
+        category: draft.category,
+        neighbourhood: draft.neighbourhood,
+        zone: draft.zone,
+        moderation: "pending",
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        id: crypto.randomUUID(),
+        userId: "public",
+        userEmail: "visitante@web",
+        action: "create",
+        entity: "restaurant",
+        entityId: id,
+        before: snapshot({}),
+        after: snapshot({
+          id,
+          name: draft.name,
+          account,
+          category: draft.category,
+          neighbourhood: draft.neighbourhood,
+          zone: draft.zone,
+          moderation: "pending",
+        }),
+      },
+    });
+  });
 }
