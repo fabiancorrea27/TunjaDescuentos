@@ -77,7 +77,7 @@ export async function ingestOffers(
     // read. It lands in unknownAccounts, which is the operator's cue to either
     // unarchive it or stop tracking the account.
     const restaurant = await prisma.restaurant.findUnique({
-      where: { account: offer.username, archivedAt: null },
+      where: { account: offer.username, archivedAt: null, moderation: "approved" },
       select: { id: true },
     });
 

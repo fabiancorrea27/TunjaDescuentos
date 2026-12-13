@@ -41,6 +41,22 @@ test.describe("without JavaScript", () => {
       page.getByRole("button", { name: "Enviar oferta" }),
     ).toHaveCount(0);
   });
+
+  test("shows the restaurant form skeleton instead of an unusable form", async ({
+    page,
+  }) => {
+    await page.goto("/agregar-restaurante", { waitUntil: "domcontentloaded" });
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Agrega tu restaurante" }),
+    ).toBeVisible();
+
+    await expect(page.getByTestId("form-skeleton")).toBeVisible();
+    await expect(page.getByLabel("Nombre")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Enviar restaurante" }),
+    ).toHaveCount(0);
+  });
 });
 
 test.describe("with JavaScript", () => {
@@ -53,6 +69,18 @@ test.describe("with JavaScript", () => {
     await expect(page.getByTestId("form-skeleton")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Enviar oferta" }),
+    ).toBeVisible();
+  });
+
+  test("replaces the restaurant skeleton with a working form", async ({
+    page,
+  }) => {
+    await page.goto("/agregar-restaurante");
+
+    await expect(page.getByLabel("Nombre")).toBeVisible();
+    await expect(page.getByTestId("form-skeleton")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Enviar restaurante" }),
     ).toBeVisible();
   });
 });
