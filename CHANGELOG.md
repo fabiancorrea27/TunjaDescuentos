@@ -8,6 +8,29 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.7.0] — 2026-12-13
+
+The release that lets visitors help fill the directory: a missing restaurant can be proposed from a public form, and every proposal waits for a moderator before it exists on the site.
+
+### Added
+
+- **A public form at `/agregar-restaurante`**, linked from the main menu and from the restaurant picker on `/enviar`, that asks for the same fields the admin form does — name, category, barrio and Instagram account — minus the identifier. It is a static page, ships a skeleton until hydration and keeps everything typed when a submission comes back with an error.
+- **`Restaurant.moderation` (`pending`, `approved`, `rejected`) and `Restaurant.createdAt`.** The migration is additive and defaults `moderation` to `approved`, so every existing row and every admin-created restaurant stays live; only a visitor's proposal starts `pending`. The queue orders by `createdAt`, oldest first.
+- **A "Propuestos por visitantes" queue in `/admin/restaurantes`.** A moderator opens the proposal, corrects any field (including the identifier), approves it, or rejects it. Rejected rows stay hidden and can be returned to the queue from a "Rechazados" section. Approve, reject and restore share the offer moderation's transaction-with-audit-row pattern (`entity: restaurant`).
+- **The identifier is derived from the name** (`Café Ñandú & Bar` → `cafe-nandu-bar`), gets a `-2` suffix on collision, and stays editable until approval, because the visitor never picks a public URL and the primary key cannot guess it.
+
+### Changed
+
+- **Every public read now requires `moderation = 'approved'`.** Home, week, directory, offer and restaurant pages, the sitemap and the scraper's account lookup all pass through the catalogue load (or its two direct siblings), so a pending or rejected restaurant is absent from all of them and its detail URL answers 404.
+- **Both proposal forms echo what was typed when the action is rejected**, so a validation error does not cost the visitor the form nor the moderator the correction.
+- **Dependencies (Dependabot, #82):** `better-auth` and `@better-auth/prisma-adapter` 1.7.30, `@sentry/nextjs` 11.25.0, `next` and `eslint-config-next` 16.5.1, `@lhci/cli` 0.17.0. Minor and patch only; CI re-ran on the updated branch before merging.
+
+### Note
+
+- The public form has no contact field, as requested: a moderator can approve or reject a proposal but has no way to reply to the submitter.
+- `reviewedBy`/`reviewedAt` were left off `Restaurant` on purpose: the audit log already records who decided and when, and no screen reads those columns for restaurants.
+- A proposal is gated by Zod, the closed category and barrio lists, the unique handle check and its own per-IP rate-limit bucket, but there is no captcha or email verification. The moderation queue is the control, and an unreviewed proposal holds its slug and handle until someone decides.
+
 ## [0.6.1] — 2026-12-08
 
 Maintenance release: the admin directory stops wasting the width it was given, so 30 restaurants read as a grid of entries instead of a long half-empty column.
