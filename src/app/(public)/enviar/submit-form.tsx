@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -209,7 +210,14 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
             ))}
           </select>
           <p className="text-muted text-xs" id="restaurantId-hint">
-            Si el tuyo no está en la lista, escríbenos y lo añadimos.
+            Si el tuyo no está en la lista,{" "}
+            <Link
+              className="text-ink underline underline-offset-4"
+              href="/agregar-restaurante"
+            >
+              agrégalo aquí
+            </Link>
+            .
           </p>
           {errors.restaurantId ? (
             <FieldError id="restaurantId-error" message={errors.restaurantId} />

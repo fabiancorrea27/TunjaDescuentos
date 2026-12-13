@@ -88,3 +88,29 @@ export type CreateRestaurantState =
   | { status: "ok"; name: string }
   | { status: "invalid"; errors: Partial<Record<string, string>> }
   | { status: "error"; message: string };
+
+// Approving a proposal edits the same fields an admin would, so it echoes them
+// back: a rejected correction must not make the moderator retype everything.
+export type ApproveRestaurantState =
+  | { status: "idle" }
+  | { status: "ok" }
+  | {
+      status: "invalid";
+      errors: Partial<Record<string, string>>;
+      values: Record<string, string>;
+      attempt: number;
+    }
+  | {
+      status: "error";
+      message: string;
+      values: Record<string, string>;
+      attempt: number;
+    };
+
+export const APPROVE_RESTAURANT_FIELDS = [
+  "name",
+  "id",
+  "category",
+  "neighbourhood",
+  "account",
+] as const;

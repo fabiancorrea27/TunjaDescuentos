@@ -12,10 +12,10 @@ export async function detailExists(lookup: DetailLookup): Promise<boolean> {
     return offer !== null;
   }
 
-  // An archived restaurant answers as absent, so its URL 404s right away instead
-  // of rendering a page the catalogue no longer lists.
+  // An archived or unapproved restaurant answers as absent, so its URL 404s
+  // right away instead of rendering a page the catalogue no longer lists.
   const restaurant = await prisma.restaurant.findFirst({
-    where: { id: lookup.id, archivedAt: null },
+    where: { id: lookup.id, archivedAt: null, moderation: "approved" },
     select: { id: true },
   });
 
