@@ -18,6 +18,7 @@ const draft: RestaurantSubmission = {
   category: "parrilla",
   neighbourhood: "maldonado",
   zone: "centro",
+  consent: "on",
 };
 
 beforeEach(async () => {
@@ -42,6 +43,7 @@ describe("createRestaurantSubmission", () => {
       category: "parrilla",
       moderation: "pending",
     });
+    expect(row.consentedAt).not.toBeNull();
   });
 
   it("keeps the proposal out of every public read", async () => {

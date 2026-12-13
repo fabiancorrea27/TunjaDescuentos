@@ -25,6 +25,9 @@ export async function saveSubmission(
       // appended here, publishing a private phone or email once approved.
       conditions: data.conditions,
       contact: data.contact,
+      // The value of the checkbox is not stored: this timestamp is the record
+      // that the authorization happened, which is what the law asks for.
+      consentedAt: new Date(),
       type: data.type,
       value: data.value,
       validFrom: toDate(data.validFrom),

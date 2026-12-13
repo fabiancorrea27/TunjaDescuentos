@@ -20,6 +20,7 @@ async function fillOffer(
   page: import("@playwright/test").Page,
   contact: string,
   title: string,
+  consent = true,
 ): Promise<void> {
   await page.goto("/enviar");
   await ready(page);
@@ -35,6 +36,12 @@ async function fillOffer(
   await page.getByLabel("Valor de la oferta").fill("Una porción");
   await page.getByLabel("Empieza el").fill(ymd(0));
   await page.getByLabel("Termina el").fill(ymd(30));
+
+  if (consent) {
+    await page
+      .getByRole("checkbox", { name: /política de privacidad/i })
+      .check();
+  }
 }
 
 async function approveNewest(
@@ -104,6 +111,9 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
   await page.getByLabel("Valor de la oferta").fill("Un pan dulce");
   await page.getByLabel("Empieza el").fill(ymd(0));
   await page.getByLabel("Termina el").fill(ymd(30));
+  await page
+    .getByRole("checkbox", { name: /política de privacidad/i })
+    .check();
 
   await page.getByRole("button", { name: "Enviar oferta" }).click();
 
@@ -130,6 +140,27 @@ test("explains what is missing instead of submitting an empty form", async ({
   await expect(page.getByRole("status")).toHaveCount(0);
 });
 
+// The checkbox is the authorization itself: without it the offer must not be
+// written, and the form has to say so without losing what was typed.
+test("requires accepting the privacy policy", async ({ page }) => {
+  await fillOffer(page, "3001234567", "Promo sin autorización", false);
+
+  await page.getByRole("button", { name: "Enviar oferta" }).click();
+
+  await expect(
+    page.getByText("Debes aceptar la política de privacidad."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Título de la oferta")).toHaveValue(
+    "Promo sin autorización",
+  );
+
+  await page
+    .getByRole("checkbox", { name: /política de privacidad/i })
+    .check();
+  await page.getByRole("button", { name: "Enviar oferta" }).click();
+  await expect(page).toHaveURL("/enviar/gracias");
+});
+
 // A form action resets uncontrolled fields when it settles, so a rejected
 // submission used to leave every field empty and the sender retyped everything.
 test("keeps what was typed when the submission comes back with an error", async ({
@@ -152,6 +183,9 @@ test("keeps what was typed when the submission comes back with an error", async 
   // everything else has to survive.
   await page.getByLabel("Empieza el").fill(ymd(-10));
   await page.getByLabel("Termina el").fill(ymd(-5));
+  await page
+    .getByRole("checkbox", { name: /política de privacidad/i })
+    .check();
 
   await page.getByRole("button", { name: "Enviar oferta" }).click();
 

@@ -3,6 +3,7 @@
 import { useActionState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ConsentField } from "@/components/consent-field";
 import { submitRestaurant } from "@/app/(public)/agregar-restaurante/actions";
 import {
   RESTAURANT_CATEGORIES,
@@ -247,6 +248,11 @@ export function RestaurantSubmitForm() {
           name="account"
         />
       </fieldset>
+
+      <ConsentField
+        checked={initial("consent") === "on"}
+        error={errors.consent}
+      />
 
       <SubmitButton />
     </form>

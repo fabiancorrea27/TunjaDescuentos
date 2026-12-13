@@ -9,6 +9,7 @@ async function fillRestaurant(
   page: import("@playwright/test").Page,
   name: string,
   account: string,
+  consent = true,
 ): Promise<void> {
   await page.goto("/agregar-restaurante");
   await ready(page);
@@ -17,6 +18,12 @@ async function fillRestaurant(
   await page.getByLabel("Categoría").selectOption("parrilla");
   await page.getByLabel("Barrio").selectOption("maldonado");
   await page.getByLabel("Cuenta de Instagram").fill(account);
+
+  if (consent) {
+    await page
+      .getByRole("checkbox", { name: /política de privacidad/i })
+      .check();
+  }
 }
 
 async function signIn(page: import("@playwright/test").Page): Promise<void> {
@@ -60,6 +67,25 @@ async function approveRestaurant(
     page.getByRole("heading", { name: "Propuestos por visitantes" }),
   ).toHaveCount(0);
 }
+
+// The checkbox is the authorization itself: without it the proposal must not be
+// written, and the form has to say so without losing what was typed.
+test("requires accepting the privacy policy", async ({ page }) => {
+  await fillRestaurant(page, "Panadería E2E", "panaderiae2e", false);
+
+  await page.getByRole("button", { name: "Enviar restaurante" }).click();
+
+  await expect(
+    page.getByText("Debes aceptar la política de privacidad."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Nombre")).toHaveValue("Panadería E2E");
+
+  await page
+    .getByRole("checkbox", { name: /política de privacidad/i })
+    .check();
+  await page.getByRole("button", { name: "Enviar restaurante" }).click();
+  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+});
 
 // A visitor can only propose: the restaurant must not be readable until an admin
 // approves it, not by the directory and not by guessing its URL.

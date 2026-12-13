@@ -18,6 +18,7 @@ const submission: OfferSubmission = {
   value: "Limonada gratis",
   validFrom: tomorrow,
   validTo: nextWeek,
+  consent: "on",
 };
 
 beforeEach(async () => {
@@ -51,6 +52,16 @@ describe("saveSubmission", () => {
     });
 
     expect(row.contact).toBe(submission.contact);
+  });
+
+  it("records when the submitter accepted the privacy policy", async () => {
+    await saveSubmission(submission.restaurantId, submission);
+
+    const row = await prisma.offer.findFirstOrThrow({
+      where: { title: submission.title },
+    });
+
+    expect(row.consentedAt).not.toBeNull();
   });
 
   it("keeps the offer unapproved, so nothing is published without review", async () => {

@@ -40,6 +40,12 @@ export const offerSubmission = z
       .max(80, "El valor es demasiado largo."),
     validFrom: day,
     validTo: day,
+    // The checkbox is the authorization itself, so it is validated as a literal:
+    // leave it unchecked and the form comes back with this wording, not a generic
+    // type error.
+    consent: z.literal("on", {
+      message: "Debes aceptar la política de privacidad.",
+    }),
   })
   .refine(
     (data) => data.validTo >= data.validFrom,
@@ -78,6 +84,7 @@ export const SUBMISSION_FIELDS: readonly SubmissionField[] = [
   "value",
   "validFrom",
   "validTo",
+  "consent",
 ];
 
 export function fieldErrors(
