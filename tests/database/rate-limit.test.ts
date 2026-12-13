@@ -6,7 +6,9 @@ import {
   consumeSignInAttempt,
 } from "@/lib/auth/login-rate-limit";
 import {
+  consumeRestaurantSubmission,
   consumeSubmission,
+  pruneRestaurantSubmissionWindows,
   pruneSubmissionWindows,
 } from "@/lib/offers/rate-limit";
 
@@ -142,5 +144,71 @@ describe("consumeSubmission", () => {
     }
 
     expect(await consumeSubmission(ip)).toBe(false);
+  });
+});
+
+describe("consumeRestaurantSubmission", () => {
+  it("allows three proposals per window and refuses the fourth", async () => {
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      expect(await consumeRestaurantSubmission(ip)).toBe(true);
+    }
+
+    expect(await consumeRestaurantSubmission(ip)).toBe(false);
+  });
+
+  // One bucket per form: filling the offer form must not use up the restaurant
+  // form's quota.
+  it("counts separately from offer submissions", async () => {
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      await consumeSubmission(ip);
+    }
+
+    expect(await consumeSubmission(ip)).toBe(false);
+    expect(await consumeRestaurantSubmission(ip)).toBe(true);
+  });
+});
+
+describe("pruneRestaurantSubmissionWindows", () => {
+  const hour = 60 * 60 * 1000;
+
+  it("removes only this bucket's own expired windows", async () => {
+    const now = Date.now();
+    const current = Math.floor(now / hour);
+
+    await prisma.rateLimit.createMany({
+      data: [
+        {
+          id: "restaurant-old",
+          key: `submit-restaurant:${ip}:${current - 1}`,
+          count: 2,
+          lastRequest: now,
+        },
+        {
+          id: "restaurant-current",
+          key: `submit-restaurant:${ip}:${current}`,
+          count: 1,
+          lastRequest: now,
+        },
+        {
+          id: "offer-current",
+          key: `submit-offer:${ip}:${current}`,
+          count: 3,
+          lastRequest: now,
+        },
+      ],
+    });
+
+    await pruneRestaurantSubmissionWindows(ip, now);
+
+    const left = (
+      await prisma.rateLimit.findMany({ select: { key: true } })
+    )
+      .map((row) => row.key)
+      .sort();
+
+    expect(left).toEqual([
+      `submit-offer:${ip}:${current}`,
+      `submit-restaurant:${ip}:${current}`,
+    ]);
   });
 });
