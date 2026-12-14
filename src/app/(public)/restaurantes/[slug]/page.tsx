@@ -113,7 +113,7 @@ export default async function RestaurantPage({
 
       <section
         aria-label={`Ofertas de ${restaurant.name}`}
-        className="border-line mt-6 grid gap-x-12 gap-y-0 border-t sm:grid-cols-2"
+        className="border-line mt-6 grid gap-x-12 gap-y-0 sm:grid-cols-2"
       >
         {offers.length === 0 ? (
           <p className="text-muted text-sm sm:col-span-full">
