@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 
 const links = [
   { href: "/", label: "Hoy" },
@@ -27,32 +28,42 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    // Below ~46rem the row cannot hold the brand and four links on one line, so
-    // the list scrolls sideways inside its own track instead of wrapping into
-    // three rows that push the content down the page.
+    // The header's own `flex-wrap` drops the nav to its own line on narrow
+    // screens. There the list wraps into two rows instead of scrolling: a
+    // sideways scroller clipped the last link, and right-aligning it hid the
+    // first ones past the edge. The zero-height item before "Agrega tu
+    // restaurante" keeps the split from leaving a single lonely link.
     <nav aria-label="Secciones del sitio" className="min-w-0 max-w-full">
-      <ul className="flex items-center justify-end gap-x-4 overflow-x-auto text-sm [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        {links.map((link) => {
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        {links.map((link, index) => {
           const isCurrent =
             link.href === "/"
               ? pathname === "/"
               : pathname.startsWith(link.href);
 
           return (
-            <li key={link.href} className="shrink-0">
-              <Link
-                aria-current={isCurrent ? "page" : undefined}
-                className={
-                  isCurrent
-                    ? "text-ink inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4"
-                    : "text-muted hover:text-ink active:text-ink inline-flex min-h-11 items-center whitespace-nowrap"
-                }
-                href={link.href}
-              >
-                {link.label}
-                <NavPending />
-              </Link>
-            </li>
+            <Fragment key={link.href}>
+              {index === 3 ? (
+                <li
+                  aria-hidden="true"
+                  className="h-0 w-full min-[500px]:hidden"
+                />
+              ) : null}
+              <li className="shrink-0">
+                <Link
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={
+                    isCurrent
+                      ? "text-ink inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4"
+                      : "text-muted hover:text-ink active:text-ink inline-flex min-h-11 items-center whitespace-nowrap"
+                  }
+                  href={link.href}
+                >
+                  {link.label}
+                  <NavPending />
+                </Link>
+              </li>
+            </Fragment>
           );
         })}
       </ul>
