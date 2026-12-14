@@ -1,6 +1,7 @@
 import { snapshot } from "@/lib/audit/snapshot";
 import { prisma } from "@/lib/db";
 import type { ModerationState } from "@/lib/offers/vocabulary";
+import { normalizeAccounts } from "@/lib/restaurants/accounts";
 import type { RestaurantDraft, RestaurantEdit } from "@/lib/restaurants/draft";
 import { nextRestaurantSlug } from "@/lib/restaurants/slug";
 import type { RestaurantSubmission } from "@/lib/restaurants/submission";
@@ -52,6 +53,22 @@ export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
     moderation: row.moderation,
     createdAt: row.createdAt,
   }));
+}
+
+// The scraper walks the same accounts a visitor can see: approved, not archived
+// and with a handle. A proposal or an archived row would scrape content the
+// public catalogue does not show.
+export async function getScraperAccounts(): Promise<string[]> {
+  const rows = await prisma.restaurant.findMany({
+    where: {
+      account: { not: null },
+      moderation: "approved",
+      archivedAt: null,
+    },
+    select: { account: true },
+  });
+
+  return normalizeAccounts(rows.map((row) => row.account));
 }
 
 // The audit row shares the transaction with the restaurant: if the log cannot be
