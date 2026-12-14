@@ -10,7 +10,10 @@
         "http://localhost:3100/restaurantes",
         "http://localhost:3100/oferta/e2e-active",
         "http://localhost:3100/restaurantes/e2e-parrilla",
-        "http://localhost:3100/enviar"
+        "http://localhost:3100/enviar",
+        "http://localhost:3100/agregar-restaurante",
+        "http://localhost:3100/privacidad",
+        "http://localhost:3100/terminos"
       ],
       "numberOfRuns": 3,
       "settings": {

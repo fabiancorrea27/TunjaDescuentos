@@ -18,6 +18,7 @@ const valid = {
   value: "Limonada gratis",
   validFrom: tomorrow,
   validTo: nextWeek,
+  consent: "on",
 };
 
 describe("offerSubmission", () => {
@@ -94,6 +95,15 @@ describe("offerSubmission", () => {
     expect(result.success).toBe(false);
     expect(fieldErrors(result.error?.issues ?? []).validTo).toBe(
       "La oferta no puede terminar en el pasado.",
+    );
+  });
+
+  it("requires the privacy policy to be accepted", () => {
+    const result = offerSubmission.safeParse({ ...valid, consent: "" });
+
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error?.issues ?? []).consent).toBe(
+      "Debes aceptar la política de privacidad.",
     );
   });
 

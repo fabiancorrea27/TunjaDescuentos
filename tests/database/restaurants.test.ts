@@ -8,6 +8,7 @@ import {
   createRestaurant,
   editRestaurant,
   getCatalogRestaurants,
+  getScraperAccounts,
   unarchiveRestaurant,
 } from "@/lib/restaurants/repository";
 import { resetDatabase } from "./helpers";
@@ -159,6 +160,30 @@ describe("getCatalogRestaurants", () => {
     const [restaurant] = await getCatalogRestaurants();
 
     expect(restaurant.activeOffers).toBe(1);
+  });
+});
+
+describe("getScraperAccounts", () => {
+  it("returns only the accounts a visitor can see, sorted", async () => {
+    await createRestaurant(draft, actor);
+    await createRestaurant({ ...draft, id: "otra", account: "otra" }, actor);
+    await createRestaurant({ ...draft, id: "sin-cuenta", account: "" }, actor);
+    await createRestaurant(
+      { ...draft, id: "archivado", account: "archivado" },
+      actor,
+    );
+    await archiveRestaurant("archivado", actor);
+    await prisma.restaurant.create({
+      data: {
+        id: "pendiente",
+        name: "Pendiente",
+        account: "pendiente",
+        category: "parrilla",
+        moderation: "pending",
+      },
+    });
+
+    expect(await getScraperAccounts()).toEqual(["otra", "saborlocal"]);
   });
 });
 

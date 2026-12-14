@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ConsentField } from "@/components/consent-field";
 import { submitOffer } from "@/app/(public)/enviar/actions";
 import type { SubmissionState } from "@/lib/offers/submission";
 import type { RestaurantSummary } from "@/lib/offers/types";
@@ -321,6 +322,11 @@ export function SubmitForm({ restaurants }: { restaurants: RestaurantSummary[] }
           name="contact"
         />
       </fieldset>
+
+      <ConsentField
+        checked={initial("consent") === "on"}
+        error={errors.consent}
+      />
 
       <SubmitButton />
     </form>

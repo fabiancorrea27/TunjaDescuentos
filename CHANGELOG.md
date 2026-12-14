@@ -8,6 +8,32 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.8.0] — 2026-12-14
+
+The release that closes the legal gap around the public forms and takes the scraper's account list out of the developer's machine: privacy and terms pages, recorded consent on every public submission, and an export you can trigger from the admin panel.
+
+### Added
+
+- **`/privacidad` and `/terminos`**, in Spanish and linked from the footer, plus a GitHub link for data-rights requests. There is no cookie policy on purpose: the only cookie is the strictly necessary admin session one.
+- **A required consent checkbox on `/enviar` and `/agregar-restaurante`**, validated server-side with Zod and unchecked by default. A rejection keeps the typed values. A nullable `consentedAt` on `Offer` and `Restaurant` records when it was accepted; the migration is additive, so existing rows keep it null.
+- **`npm run accounts:export`** writes `accounts.local.txt` from the approved, non-archived restaurants that have a handle, normalised, deduplicated and sorted. It refuses to overwrite the file when the query returns nothing.
+- **A "Descargar cuentas" button on `/admin/restaurantes`** downloads the same file from `/admin/restaurantes/cuentas`, behind the admin session. Both paths share the formatter and the visibility rule.
+
+### Fixed
+
+- **The public header on mobile** wraps its five links into two balanced rows below 500 px instead of pushing the first ones past the left edge and clipping the last one; above 500 px it stays on one row. All links are reachable at 320 px, at the cost of 52 px of header height.
+- **The header groups its links** with a decorative dot: the date views (`Hoy`, `Semana`) apart from the rest, and `Restaurantes` apart from the two submission actions. The dots are `aria-hidden`.
+- **One rule under the filters.** The filter bar already drew a bottom border; the list no longer adds a top border and 32 px of margin, so the first card sits 32 px below a single rule.
+
+### Changed
+
+- **The privacy policy no longer promises a retention rule for the audit log.** The app still records who approved or rejected each offer; the policy only describes the submission contact and the rate-limit IP as retained.
+
+### Note
+
+- The legal text is an engineering draft and should be reviewed by someone with legal training, especially the Ley 1581 and Ley 1480 sections.
+- The exported account list is read-only and excludes pending or archived restaurants, so a proposal or an archived row never sends the scraper to content the public catalogue does not show.
+
 ## [0.7.0] — 2026-12-13
 
 The release that lets visitors help fill the directory: a missing restaurant can be proposed from a public form, and every proposal waits for a moderator before it exists on the site.

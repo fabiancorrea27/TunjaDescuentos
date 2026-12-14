@@ -1,10 +1,20 @@
-import { restaurantEdit, type RestaurantEdit } from "@/lib/restaurants/draft";
+import { z } from "zod";
 
-// A visitor proposes a restaurant with exactly the fields an admin edits. The id
-// is derived server-side and the moderation state is decided by review.
-export const restaurantSubmission = restaurantEdit;
+import { restaurantFields, withZone } from "@/lib/restaurants/draft";
 
-export type RestaurantSubmission = RestaurantEdit;
+// A visitor proposes a restaurant with exactly the fields an admin edits, plus
+// the authorization checkbox: the id is derived server-side and the moderation
+// state is decided by review.
+export const restaurantSubmission = restaurantFields
+  .omit({ id: true })
+  .extend({
+    consent: z.literal("on", {
+      message: "Debes aceptar la política de privacidad.",
+    }),
+  })
+  .transform(withZone);
+
+export type RestaurantSubmission = z.infer<typeof restaurantSubmission>;
 
 export type RestaurantSubmissionState =
   | { status: "idle" }
@@ -32,4 +42,5 @@ export const RESTAURANT_SUBMISSION_FIELDS = [
   "category",
   "neighbourhood",
   "account",
+  "consent",
 ] as const;
