@@ -104,11 +104,6 @@ export default function PrivacyPage() {
               necesario para responderte; puedes pedir su supresión antes.
             </li>
             <li>La IP del límite de envíos se elimina en unas dos horas.</li>
-            <li>
-              Los registros de auditoría del panel (quién aprobó o rechazó un
-              envío) se conservan para mantener la trazabilidad del contenido
-              publicado.
-            </li>
           </ul>
         </section>
 
