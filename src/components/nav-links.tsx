@@ -43,11 +43,26 @@ export function NavLinks() {
 
           return (
             <Fragment key={link.href}>
+              {index === 2 ? (
+                <li aria-hidden="true" className="text-muted select-none">
+                  ·
+                </li>
+              ) : null}
               {index === 3 ? (
-                <li
-                  aria-hidden="true"
-                  className="h-0 w-full min-[500px]:hidden"
-                />
+                <>
+                  {/* Above 500 px the rows do not split, so the dot is the
+                      separator; below it, the row break already is. */}
+                  <li
+                    aria-hidden="true"
+                    className="text-muted hidden select-none min-[500px]:block"
+                  >
+                    ·
+                  </li>
+                  <li
+                    aria-hidden="true"
+                    className="h-0 w-full min-[500px]:hidden"
+                  />
+                </>
               ) : null}
               <li className="shrink-0">
                 <Link
