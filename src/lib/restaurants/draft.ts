@@ -48,7 +48,7 @@ const neighbourhood = z
     { message: "Elige un barrio de la lista." },
   );
 
-const restaurantFields = z.object({
+export const restaurantFields = z.object({
   id: slug,
   name: z
     .string()
@@ -63,7 +63,7 @@ const restaurantFields = z.object({
 // The zone is not a field of its own: it is the bucket the chosen neighbourhood
 // belongs to, derived here so the two can never disagree. That is what keeps the
 // public filter at five options instead of one per barrio.
-function withZone<T extends { neighbourhood: string | null }>(draft: T) {
+export function withZone<T extends { neighbourhood: string | null }>(draft: T) {
   return { ...draft, zone: findNeighbourhood(draft.neighbourhood)?.zone ?? null };
 }
 

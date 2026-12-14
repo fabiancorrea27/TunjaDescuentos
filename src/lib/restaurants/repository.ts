@@ -220,6 +220,7 @@ export async function createRestaurantSubmission(
         neighbourhood: draft.neighbourhood,
         zone: draft.zone,
         moderation: "pending",
+        consentedAt: new Date(),
       },
     });
 

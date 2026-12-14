@@ -10,6 +10,7 @@ const valid = {
   category: "parrilla",
   neighbourhood: "maldonado",
   account: "@LaMona",
+  consent: "on",
 };
 
 describe("restaurantSubmission", () => {
@@ -50,6 +51,12 @@ describe("restaurantSubmission", () => {
     expect(result.success).toBe(false);
   });
 
+  it("requires the privacy policy to be accepted", () => {
+    const result = restaurantSubmission.safeParse({ ...valid, consent: "" });
+
+    expect(result.success).toBe(false);
+  });
+
   it("requires a name", () => {
     const result = restaurantSubmission.safeParse({ ...valid, name: "" });
 
@@ -62,6 +69,7 @@ describe("restaurantSubmission", () => {
       "category",
       "neighbourhood",
       "account",
+      "consent",
     ]);
   });
 });
