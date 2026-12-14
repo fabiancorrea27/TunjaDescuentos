@@ -20,7 +20,8 @@
     "db:test:up": "docker compose up -d db-test",
     "db:migrate": "prisma migrate deploy",
     "db:admin": "tsx prisma/seed-admin.ts",
-    "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code"
+    "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
+    "accounts:export": "tsx scripts/export-accounts.mts"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.7.30",

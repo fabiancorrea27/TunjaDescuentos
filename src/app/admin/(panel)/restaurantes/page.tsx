@@ -76,10 +76,22 @@ export default async function RestaurantsPage() {
     [];
   const live = approved.filter((restaurant) => !restaurant.archived);
   const archived = approved.filter((restaurant) => restaurant.archived);
+  const canDownload = live.some((restaurant) => restaurant.account !== null);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
+        {canDownload ? (
+          <a
+            className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+            download
+            href="/admin/restaurantes/cuentas"
+          >
+            Descargar cuentas
+          </a>
+        ) : null}
+      </div>
       <p className="text-muted mt-2 max-w-[70ch] text-sm">
         Las ofertas del scraper entran solo si su cuenta está aquí. Si la entrega
         reporta una cuenta desconocida, créala con ese mismo nombre y vuelve a
