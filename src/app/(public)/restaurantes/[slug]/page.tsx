@@ -6,8 +6,15 @@ import { connection } from "next/server";
 import { ErrorScreen } from "@/components/error-screen";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
+import { Pagination } from "@/components/pagination";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
+import {
+  OFFERS_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { buildRestaurantJsonLd } from "@/lib/seo/structured-data";
 
@@ -46,10 +53,12 @@ export async function generateMetadata({
 
 export default async function RestaurantPage({
   params,
+  searchParams,
 }: PageProps<"/restaurantes/[slug]">) {
   await connection();
 
   const { slug } = await params;
+  const query = await searchParams;
   const today = new Date();
   const restaurant = await readOrUnavailable(() =>
     offerReader.getRestaurantBySlug(slug, today),
@@ -69,6 +78,12 @@ export default async function RestaurantPage({
   if (offers === null) {
     return <ErrorScreen />;
   }
+
+  const offersPage = paginate(
+    offers,
+    parsePage(query.pagina),
+    OFFERS_PER_PAGE,
+  );
 
   const spot =
     neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
@@ -121,9 +136,20 @@ export default async function RestaurantPage({
             se revisan todos los días.
           </p>
         ) : (
-          offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)
+          offersPage.items.map((offer) => (
+            <OfferCard key={offer.id} offer={offer} />
+          ))
         )}
       </section>
+
+      <Pagination
+        buildHref={(page) =>
+          pageHref(`/restaurantes/${restaurant.id}`, {}, "pagina", page)
+        }
+        label={`Paginación de ofertas de ${restaurant.name}`}
+        page={offersPage.page}
+        totalPages={offersPage.totalPages}
+      />
     </main>
   );
 }
