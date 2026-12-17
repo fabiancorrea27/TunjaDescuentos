@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 
 import { moderateOffer } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
+import { Pagination } from "@/components/pagination";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getPendingOffers } from "@/lib/moderation/queue";
+import {
+  ADMIN_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 
 export const instant = false;
 
@@ -12,7 +19,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ModerationQueue() {
+export default async function ModerationQueue({
+  searchParams,
+}: PageProps<"/admin">) {
+  const params = await searchParams;
   const offers = await readOrUnavailable(getPendingOffers);
 
   if (offers === null) {
@@ -27,6 +37,12 @@ export default async function ModerationQueue() {
       </main>
     );
   }
+
+  const queue = paginate(
+    offers,
+    parsePage(params.pagina),
+    ADMIN_PER_PAGE,
+  );
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -43,7 +59,7 @@ export default async function ModerationQueue() {
 
       {offers.length > 0 ? (
         <ul className="mt-8 grid gap-0">
-          {offers.map((offer) => (
+          {queue.items.map((offer) => (
             <li
               className="border-line border-b py-5 first:border-t"
               key={offer.id}
@@ -117,6 +133,13 @@ export default async function ModerationQueue() {
           ))}
         </ul>
       ) : null}
+
+      <Pagination
+        buildHref={(page) => pageHref("/admin", {}, "pagina", page)}
+        label="Paginación de la cola de moderación"
+        page={queue.page}
+        totalPages={queue.totalPages}
+      />
     </main>
   );
 }
