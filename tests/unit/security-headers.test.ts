@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
+import {
+  contentSecurityPolicy,
+  contentSecurityPolicyFor,
+  securityHeaders,
+} from "@/lib/security-headers";
 
 const directives = contentSecurityPolicy.split("; ");
 
@@ -12,6 +16,18 @@ describe("contentSecurityPolicy", () => {
   it("loads scripts from no origin but ours", () => {
     const scriptSource = directive("script-src") ?? "";
     expect(scriptSource).not.toMatch(/https?:|\*/);
+  });
+
+  it("allows eval only in development", () => {
+    expect(contentSecurityPolicyFor("development")).toContain(
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    );
+    expect(contentSecurityPolicyFor("production")).toContain(
+      "script-src 'self' 'unsafe-inline'",
+    );
+    expect(contentSecurityPolicyFor("production")).not.toContain(
+      "'unsafe-eval'",
+    );
   });
 
   it("refuses to be framed", () => {
