@@ -10,6 +10,7 @@ import { CreateRestaurantForm } from "@/app/admin/(panel)/restaurantes/create-re
 import { EditRestaurantForm } from "@/app/admin/(panel)/restaurantes/edit-restaurant-form";
 import { PendingRestaurantForm } from "@/app/admin/(panel)/restaurantes/pending-restaurant-form";
 import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { formatLongDate } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
@@ -156,7 +157,7 @@ export default async function RestaurantsPage({
               <h2 className="text-lg font-semibold tracking-tight">
                 Propuestos por visitantes
               </h2>
-              <p className="text-muted mt-2 text-sm">
+              <p className="text-muted mt-2 text-sm tabular-nums">
                 {pending.length === 1
                   ? "Un restaurante esperando revisión."
                   : `${pending.length} restaurantes esperando revisión.`}{" "}
@@ -174,7 +175,7 @@ export default async function RestaurantsPage({
                             {metaOf(restaurant)}
                           </p>
                         </div>
-                        <p className="text-muted shrink-0 text-xs">
+                        <p className="text-muted shrink-0 text-xs tabular-nums">
                           Recibido el {formatLongDate(restaurant.createdAt)}
                         </p>
                       </div>
@@ -202,12 +203,12 @@ export default async function RestaurantsPage({
                           type="hidden"
                           value={restaurant.id}
                         />
-                        <button
+                        <PendingButton
                           className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          type="submit"
+                          pendingLabel="Rechazando…"
                         >
                           Rechazar
-                        </button>
+                        </PendingButton>
                         <p className="text-muted mt-2 text-xs">
                           No se publica. Puedes devolverlo a la cola desde
                           «Rechazados».
@@ -258,7 +259,7 @@ export default async function RestaurantsPage({
                             {metaOf(restaurant)}
                           </p>
                         </div>
-                        <p className="text-muted shrink-0 text-xs">
+                        <p className="text-muted shrink-0 text-xs tabular-nums">
                           {restaurant.activeOffers}{" "}
                           {restaurant.activeOffers === 1 ? "oferta" : "ofertas"}
                         </p>
@@ -285,12 +286,12 @@ export default async function RestaurantsPage({
                           type="hidden"
                           value={restaurant.id}
                         />
-                        <button
+                        <PendingButton
                           className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          type="submit"
+                          pendingLabel="Archivando…"
                         >
                           Archivar
-                        </button>
+                        </PendingButton>
                         <p className="text-muted mt-2 text-xs">
                           Deja de aparecer en el sitio, con todas sus ofertas.
                           Nada se borra: puedes desarchivarlo cuando quieras.
@@ -322,7 +323,7 @@ export default async function RestaurantsPage({
               <h2 className="text-lg font-semibold tracking-tight">
                 Rechazados
               </h2>
-              <p className="text-muted mt-2 text-sm">
+              <p className="text-muted mt-2 text-sm tabular-nums">
                 Propuestas que rechazaste. No se ven en el sitio; devolverlas a
                 la cola las deja listas para revisar de nuevo.
               </p>
@@ -345,12 +346,12 @@ export default async function RestaurantsPage({
                             type="hidden"
                             value={restaurant.id}
                           />
-                          <button
+                          <PendingButton
                             className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                            type="submit"
+                            pendingLabel="Devolviendo…"
                           >
                             Devolver a la cola
-                          </button>
+                          </PendingButton>
                         </form>
                       </div>
                     </article>
@@ -398,12 +399,12 @@ export default async function RestaurantsPage({
 
                     <form action={unarchiveRestaurantAction}>
                       <input name="id" type="hidden" value={restaurant.id} />
-                      <button
+                      <PendingButton
                         className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                        type="submit"
+                        pendingLabel="Desarchivando…"
                       >
                         Desarchivar
-                      </button>
+                      </PendingButton>
                     </form>
                   </div>
                 </article>

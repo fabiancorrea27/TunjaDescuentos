@@ -6,6 +6,7 @@ import {
 } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
 import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { formatDay } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
@@ -89,7 +90,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
       <h1 className="text-2xl font-semibold tracking-tight">
         Ofertas publicadas
       </h1>
-      <p className="text-muted mt-2 text-sm">
+      <p className="text-muted mt-2 text-sm tabular-nums">
         {allOffers.length === 0
           ? "No hay ofertas publicadas."
           : selected === undefined
@@ -164,7 +165,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
               <p className="text-muted mt-1 line-clamp-2 max-w-[70ch] text-sm">
                 {offer.description}
               </p>
-              <p className="text-muted mt-3 text-xs">
+              <p className="text-muted mt-3 text-xs tabular-nums">
                 Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)} ·{" "}
                 {offer.value}
               </p>
@@ -197,12 +198,12 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
                 className="border-line mt-auto border-t pt-3"
               >
                 <input name="id" type="hidden" value={offer.id} />
-                <button
+                <PendingButton
                   className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                  type="submit"
+                  pendingLabel="Retirando…"
                 >
                   Retirar del catálogo
-                </button>
+                </PendingButton>
               </form>
             </li>
           ))}
@@ -247,18 +248,18 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
                   {offer.restaurantName}
                 </p>
                 <h3 className="mt-1 font-semibold">{offer.title}</h3>
-                <p className="text-muted mt-1 text-xs">
+                <p className="text-muted mt-1 text-xs tabular-nums">
                   Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)}
                 </p>
 
                 <form action={restorePublishedOffer} className="mt-4">
                   <input name="id" type="hidden" value={offer.id} />
-                  <button
+                  <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                    type="submit"
+                    pendingLabel="Restaurando…"
                   >
                     Restaurar
-                  </button>
+                  </PendingButton>
                 </form>
               </li>
             ))}
