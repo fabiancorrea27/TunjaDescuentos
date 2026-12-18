@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 import { moderateOffer } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
+import { RejectOfferDialog } from "@/app/admin/(panel)/reject-offer-dialog";
 import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getPendingOffers } from "@/lib/moderation/queue";
 import {
@@ -49,7 +51,7 @@ export default async function ModerationQueue({
       <h1 className="text-2xl font-semibold tracking-tight">
         Cola de moderación
       </h1>
-      <p className="text-muted mt-2 text-sm">
+      <p className="text-muted mt-2 text-sm tabular-nums">
         {offers.length === 0
           ? "No hay ofertas pendientes."
           : `${offers.length} ${
@@ -77,7 +79,7 @@ export default async function ModerationQueue({
               <p className="text-muted mt-2 max-w-[70ch] line-clamp-2 text-sm">
                 {offer.description}
               </p>
-              <p className="text-muted mt-2 text-xs">
+              <p className="text-muted mt-2 text-xs tabular-nums">
                 {offer.value} · Publicada el {offer.publishedAt} · Vigencia del{" "}
                 {offer.validFrom} al {offer.validTo} · Origen {offer.source} ·
                 Confianza {(offer.confidence * 100).toFixed(0)}%
@@ -106,28 +108,19 @@ export default async function ModerationQueue({
                 <EditOfferForm offer={offer} />
               </details>
 
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-4">
                 <form action={moderateOffer}>
                   <input name="id" type="hidden" value={offer.id} />
                   <input name="decision" type="hidden" value="approved" />
-                  <button
+                  <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                    type="submit"
+                    pendingLabel="Aprobando…"
                   >
                     Aprobar
-                  </button>
+                  </PendingButton>
                 </form>
 
-                <form action={moderateOffer}>
-                  <input name="id" type="hidden" value={offer.id} />
-                  <input name="decision" type="hidden" value="rejected" />
-                  <button
-                    className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                    type="submit"
-                  >
-                    Rechazar
-                  </button>
-                </form>
+                <RejectOfferDialog offerId={offer.id} offerTitle={offer.title} />
               </div>
             </li>
           ))}
