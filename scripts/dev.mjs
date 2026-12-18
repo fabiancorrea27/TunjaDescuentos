@@ -23,10 +23,11 @@ function isPortBusy(port, host) {
   });
 }
 
-function run(command, args) {
+function run(command, args, env = {}) {
   const result = spawnSync(command, args, {
     stdio: "inherit",
     shell: process.platform === "win32",
+    env: { ...process.env, ...env },
   });
 
   if (result.status !== 0) {
@@ -64,4 +65,7 @@ run("docker", ["compose", "up", "-d", "--wait", "db"]);
 run("npx", ["prisma", "migrate", "deploy"]);
 run("npx", ["tsx", "prisma/seed.ts"]);
 run("npx", ["tsx", "prisma/seed-admin.ts"]);
-run("npm", ["run", "dev"]);
+// Some shells export NODE_ENV=production. Next dev then evaluates next.config as
+// production while still serving React's development build, which trips over the
+// missing 'unsafe-eval' in the CSP. Pin the dev server to development.
+run("npm", ["run", "dev"], { NODE_ENV: "development" });
