@@ -6,12 +6,19 @@ import { ErrorScreen } from "@/components/error-screen";
 import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
+import { Pagination } from "@/components/pagination";
 import { formatLongDate, formatLongDay } from "@/lib/dates";
 import { getFilterOptions } from "@/lib/offers/query";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { parseOfferFilters } from "@/lib/offers/validation";
+import {
+  OFFERS_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
@@ -45,10 +52,15 @@ export default async function WeekPage({
   if (offers === null) {
     return <ErrorScreen />;
   }
+  const offersPage = paginate(
+    offers,
+    parsePage(params.pagina),
+    OFFERS_PER_PAGE,
+  );
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const days = new Map<string, OfferWithRestaurant[]>();
-  for (const offer of offers) {
+  for (const offer of offersPage.items) {
     const group = days.get(offer.validFrom);
     if (group === undefined) {
       days.set(offer.validFrom, [offer]);
@@ -73,10 +85,10 @@ export default async function WeekPage({
         ) : null}
       </header>
 
-      {offers.length > 0 ? (
+      {offersPage.items.length > 0 ? (
         <JsonLd
           data={buildItemListJsonLd(
-            offers.map((offer) => ({
+            offersPage.items.map((offer) => ({
               name: offer.title,
               path: `/oferta/${offer.id}`,
             })),
@@ -132,6 +144,19 @@ export default async function WeekPage({
               </section>
             ))
           )}
+          <Pagination
+            buildHref={(page) =>
+              pageHref(
+                "/semana",
+                { categoria: filters.category, zona: filters.zone },
+                "pagina",
+                page,
+              )
+            }
+            label="Paginación de ofertas de la semana"
+            page={offersPage.page}
+            totalPages={offersPage.totalPages}
+          />
         </div>
       </div>
     </main>

@@ -36,6 +36,36 @@ test("signs the admin in, approves an offer and publishes it", async ({ page }) 
   ).toContainText(pendingTitle);
 });
 
+test("asks before rejecting a pending offer", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await ready(page);
+
+  await page.getByLabel("Email").fill(E2E_ENV.ADMIN_EMAIL);
+  await page.getByLabel("Contraseña").fill(E2E_ENV.ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  const pending = page.getByRole("listitem").filter({ hasText: pendingTitle });
+  await expect(pending).toBeVisible();
+
+  await pending.getByRole("button", { name: "Rechazar" }).click();
+  const dialog = page.getByRole("dialog", { name: "¿Rechazar esta oferta?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(pendingTitle);
+
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(pending).toBeVisible();
+
+  await pending.getByRole("button", { name: "Rechazar" }).click();
+  await dialog.getByRole("button", { name: "Rechazar oferta" }).click();
+
+  await expect(page.getByText("No hay ofertas pendientes.")).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: pendingTitle }),
+  ).toHaveCount(0);
+});
+
 test("refuses the panel without a session", async ({ page }) => {
   await page.goto("/admin/ofertas");
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkPending } from "@/components/link-pending";
 import { offerHighlight } from "@/lib/offers/highlight";
 import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
@@ -63,6 +64,7 @@ export function OfferCard({
           href={`/oferta/${offer.id}`}
         >
           {offer.title}
+          <LinkPending label="Cargando oferta" />
         </Link>
       </Heading>
 

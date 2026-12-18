@@ -5,12 +5,20 @@ import {
   withdrawPublishedOffer,
 } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
+import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { formatDay } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
   getPublishedOffers,
   getWithdrawnOffers,
 } from "@/lib/moderation/published";
+import {
+  ADMIN_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 
 export const instant = false;
 
@@ -66,12 +74,23 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
 
   const selectedName = restaurants.find((r) => r.id === selected)?.name;
 
+  const publishedPage = paginate(
+    offers,
+    parsePage(params.pagina),
+    ADMIN_PER_PAGE,
+  );
+  const withdrawnPage = paginate(
+    withdrawn,
+    parsePage(params["pagina-retiradas"]),
+    ADMIN_PER_PAGE,
+  );
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">
         Ofertas publicadas
       </h1>
-      <p className="text-muted mt-2 text-sm">
+      <p className="text-muted mt-2 text-sm tabular-nums">
         {allOffers.length === 0
           ? "No hay ofertas publicadas."
           : selected === undefined
@@ -134,7 +153,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
 
       {offers.length > 0 ? (
         <ul className="mt-8 grid gap-0 md:grid-cols-2 md:gap-x-12">
-          {offers.map((offer) => (
+          {publishedPage.items.map((offer) => (
             <li
               className="border-line flex flex-col border-b py-5 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
               key={offer.id}
@@ -146,7 +165,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
               <p className="text-muted mt-1 line-clamp-2 max-w-[70ch] text-sm">
                 {offer.description}
               </p>
-              <p className="text-muted mt-3 text-xs">
+              <p className="text-muted mt-3 text-xs tabular-nums">
                 Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)} ·{" "}
                 {offer.value}
               </p>
@@ -179,17 +198,35 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
                 className="border-line mt-auto border-t pt-3"
               >
                 <input name="id" type="hidden" value={offer.id} />
-                <button
+                <PendingButton
                   className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                  type="submit"
+                  pendingLabel="Retirando…"
                 >
                   Retirar del catálogo
-                </button>
+                </PendingButton>
               </form>
             </li>
           ))}
         </ul>
       ) : null}
+
+      <Pagination
+        buildHref={(page) =>
+          pageHref(
+            "/admin/ofertas",
+            {
+              restaurante: selected,
+              "pagina-retiradas":
+                withdrawnPage.page > 1 ? String(withdrawnPage.page) : undefined,
+            },
+            "pagina",
+            page,
+          )
+        }
+        label="Paginación de ofertas publicadas"
+        page={publishedPage.page}
+        totalPages={publishedPage.totalPages}
+      />
 
       {withdrawn.length > 0 ? (
         <section className="mt-14">
@@ -202,7 +239,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
           </p>
 
           <ul className="mt-6 grid gap-0 md:grid-cols-2 md:gap-x-12">
-            {withdrawn.map((offer) => (
+            {withdrawnPage.items.map((offer) => (
               <li
                 className="border-line border-b py-4 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
                 key={offer.id}
@@ -211,22 +248,42 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
                   {offer.restaurantName}
                 </p>
                 <h3 className="mt-1 font-semibold">{offer.title}</h3>
-                <p className="text-muted mt-1 text-xs">
+                <p className="text-muted mt-1 text-xs tabular-nums">
                   Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)}
                 </p>
 
                 <form action={restorePublishedOffer} className="mt-4">
                   <input name="id" type="hidden" value={offer.id} />
-                  <button
+                  <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                    type="submit"
+                    pendingLabel="Restaurando…"
                   >
                     Restaurar
-                  </button>
+                  </PendingButton>
                 </form>
               </li>
             ))}
           </ul>
+
+          <Pagination
+            buildHref={(page) =>
+              pageHref(
+                "/admin/ofertas",
+                {
+                  restaurante: selected,
+                  pagina:
+                    publishedPage.page > 1
+                      ? String(publishedPage.page)
+                      : undefined,
+                },
+                "pagina-retiradas",
+                page,
+              )
+            }
+            label="Paginación de ofertas retiradas"
+            page={withdrawnPage.page}
+            totalPages={withdrawnPage.totalPages}
+          />
         </section>
       ) : null}
     </main>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { signOut } from "@/app/admin/actions";
+import { PendingButton } from "@/components/pending-button";
 import { ADMIN_LOGIN_PATH } from "@/lib/auth/admin-access";
 import { getAdminSession } from "@/lib/auth/session";
 
@@ -57,12 +58,12 @@ export default async function AdminLayout({
           </div>
 
           <form action={signOut}>
-            <button
+            <PendingButton
               className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-3 text-sm"
-              type="submit"
+              pendingLabel="Saliendo…"
             >
               Salir
-            </button>
+            </PendingButton>
           </form>
         </div>
       </header>

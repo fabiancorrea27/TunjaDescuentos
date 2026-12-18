@@ -2,8 +2,17 @@ import type { Metadata } from "next";
 
 import { moderateOffer } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
+import { RejectOfferDialog } from "@/app/admin/(panel)/reject-offer-dialog";
+import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getPendingOffers } from "@/lib/moderation/queue";
+import {
+  ADMIN_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 
 export const instant = false;
 
@@ -12,7 +21,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ModerationQueue() {
+export default async function ModerationQueue({
+  searchParams,
+}: PageProps<"/admin">) {
+  const params = await searchParams;
   const offers = await readOrUnavailable(getPendingOffers);
 
   if (offers === null) {
@@ -28,12 +40,18 @@ export default async function ModerationQueue() {
     );
   }
 
+  const queue = paginate(
+    offers,
+    parsePage(params.pagina),
+    ADMIN_PER_PAGE,
+  );
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">
         Cola de moderación
       </h1>
-      <p className="text-muted mt-2 text-sm">
+      <p className="text-muted mt-2 text-sm tabular-nums">
         {offers.length === 0
           ? "No hay ofertas pendientes."
           : `${offers.length} ${
@@ -43,7 +61,7 @@ export default async function ModerationQueue() {
 
       {offers.length > 0 ? (
         <ul className="mt-8 grid gap-0">
-          {offers.map((offer) => (
+          {queue.items.map((offer) => (
             <li
               className="border-line border-b py-5 first:border-t"
               key={offer.id}
@@ -61,7 +79,7 @@ export default async function ModerationQueue() {
               <p className="text-muted mt-2 max-w-[70ch] line-clamp-2 text-sm">
                 {offer.description}
               </p>
-              <p className="text-muted mt-2 text-xs">
+              <p className="text-muted mt-2 text-xs tabular-nums">
                 {offer.value} · Publicada el {offer.publishedAt} · Vigencia del{" "}
                 {offer.validFrom} al {offer.validTo} · Origen {offer.source} ·
                 Confianza {(offer.confidence * 100).toFixed(0)}%
@@ -90,33 +108,31 @@ export default async function ModerationQueue() {
                 <EditOfferForm offer={offer} />
               </details>
 
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-4">
                 <form action={moderateOffer}>
                   <input name="id" type="hidden" value={offer.id} />
                   <input name="decision" type="hidden" value="approved" />
-                  <button
+                  <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                    type="submit"
+                    pendingLabel="Aprobando…"
                   >
                     Aprobar
-                  </button>
+                  </PendingButton>
                 </form>
 
-                <form action={moderateOffer}>
-                  <input name="id" type="hidden" value={offer.id} />
-                  <input name="decision" type="hidden" value="rejected" />
-                  <button
-                    className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                    type="submit"
-                  >
-                    Rechazar
-                  </button>
-                </form>
+                <RejectOfferDialog offerId={offer.id} offerTitle={offer.title} />
               </div>
             </li>
           ))}
         </ul>
       ) : null}
+
+      <Pagination
+        buildHref={(page) => pageHref("/admin", {}, "pagina", page)}
+        label="Paginación de la cola de moderación"
+        page={queue.page}
+        totalPages={queue.totalPages}
+      />
     </main>
   );
 }

@@ -9,8 +9,16 @@ import {
 import { CreateRestaurantForm } from "@/app/admin/(panel)/restaurantes/create-restaurant-form";
 import { EditRestaurantForm } from "@/app/admin/(panel)/restaurantes/edit-restaurant-form";
 import { PendingRestaurantForm } from "@/app/admin/(panel)/restaurantes/pending-restaurant-form";
+import { Pagination } from "@/components/pagination";
+import { PendingButton } from "@/components/pending-button";
 import { formatLongDate } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
+import {
+  ADMIN_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { getCatalogRestaurants } from "@/lib/restaurants/repository";
 
@@ -61,7 +69,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function RestaurantsPage() {
+export default async function RestaurantsPage({
+  searchParams,
+}: PageProps<"/admin/restaurantes">) {
+  const params = await searchParams;
   const restaurants = await readOrUnavailable(getCatalogRestaurants);
 
   const pending =
@@ -77,6 +88,37 @@ export default async function RestaurantsPage() {
   const live = approved.filter((restaurant) => !restaurant.archived);
   const archived = approved.filter((restaurant) => restaurant.archived);
   const canDownload = live.some((restaurant) => restaurant.account !== null);
+
+  const pendingPage = paginate(
+    pending,
+    parsePage(params["pagina-pendientes"]),
+    ADMIN_PER_PAGE,
+  );
+  const livePage = paginate(
+    live,
+    parsePage(params["pagina-directorio"]),
+    ADMIN_PER_PAGE,
+  );
+  const rejectedPage = paginate(
+    rejected,
+    parsePage(params["pagina-rechazados"]),
+    ADMIN_PER_PAGE,
+  );
+  const archivedPage = paginate(
+    archived,
+    parsePage(params["pagina-archivados"]),
+    ADMIN_PER_PAGE,
+  );
+  const sectionPages = {
+    "pagina-pendientes":
+      pendingPage.page > 1 ? String(pendingPage.page) : undefined,
+    "pagina-directorio":
+      livePage.page > 1 ? String(livePage.page) : undefined,
+    "pagina-rechazados":
+      rejectedPage.page > 1 ? String(rejectedPage.page) : undefined,
+    "pagina-archivados":
+      archivedPage.page > 1 ? String(archivedPage.page) : undefined,
+  };
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -115,7 +157,7 @@ export default async function RestaurantsPage() {
               <h2 className="text-lg font-semibold tracking-tight">
                 Propuestos por visitantes
               </h2>
-              <p className="text-muted mt-2 text-sm">
+              <p className="text-muted mt-2 text-sm tabular-nums">
                 {pending.length === 1
                   ? "Un restaurante esperando revisión."
                   : `${pending.length} restaurantes esperando revisión.`}{" "}
@@ -123,7 +165,7 @@ export default async function RestaurantsPage() {
               </p>
 
               <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {pending.map((restaurant) => (
+                {pendingPage.items.map((restaurant) => (
                   <li key={restaurant.id}>
                     <article className="border-line bg-surface flex flex-col rounded-lg border p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -133,7 +175,7 @@ export default async function RestaurantsPage() {
                             {metaOf(restaurant)}
                           </p>
                         </div>
-                        <p className="text-muted shrink-0 text-xs">
+                        <p className="text-muted shrink-0 text-xs tabular-nums">
                           Recibido el {formatLongDate(restaurant.createdAt)}
                         </p>
                       </div>
@@ -161,12 +203,12 @@ export default async function RestaurantsPage() {
                           type="hidden"
                           value={restaurant.id}
                         />
-                        <button
+                        <PendingButton
                           className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          type="submit"
+                          pendingLabel="Rechazando…"
                         >
                           Rechazar
-                        </button>
+                        </PendingButton>
                         <p className="text-muted mt-2 text-xs">
                           No se publica. Puedes devolverlo a la cola desde
                           «Rechazados».
@@ -176,6 +218,20 @@ export default async function RestaurantsPage() {
                   </li>
                 ))}
               </ul>
+
+              <Pagination
+                buildHref={(page) =>
+                  pageHref(
+                    "/admin/restaurantes",
+                    sectionPages,
+                    "pagina-pendientes",
+                    page,
+                  )
+                }
+                label="Paginación de restaurantes propuestos"
+                page={pendingPage.page}
+                totalPages={pendingPage.totalPages}
+              />
             </section>
           ) : null}
 
@@ -193,7 +249,7 @@ export default async function RestaurantsPage() {
 
             {live.length > 0 ? (
               <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {live.map((restaurant) => (
+                {livePage.items.map((restaurant) => (
                   <li key={restaurant.id}>
                     <article className="border-line bg-surface flex flex-col rounded-lg border p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -203,7 +259,7 @@ export default async function RestaurantsPage() {
                             {metaOf(restaurant)}
                           </p>
                         </div>
-                        <p className="text-muted shrink-0 text-xs">
+                        <p className="text-muted shrink-0 text-xs tabular-nums">
                           {restaurant.activeOffers}{" "}
                           {restaurant.activeOffers === 1 ? "oferta" : "ofertas"}
                         </p>
@@ -230,12 +286,12 @@ export default async function RestaurantsPage() {
                           type="hidden"
                           value={restaurant.id}
                         />
-                        <button
+                        <PendingButton
                           className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          type="submit"
+                          pendingLabel="Archivando…"
                         >
                           Archivar
-                        </button>
+                        </PendingButton>
                         <p className="text-muted mt-2 text-xs">
                           Deja de aparecer en el sitio, con todas sus ofertas.
                           Nada se borra: puedes desarchivarlo cuando quieras.
@@ -246,6 +302,20 @@ export default async function RestaurantsPage() {
                 ))}
               </ul>
             ) : null}
+
+            <Pagination
+              buildHref={(page) =>
+                pageHref(
+                  "/admin/restaurantes",
+                  sectionPages,
+                  "pagina-directorio",
+                  page,
+                )
+              }
+              label="Paginación del directorio"
+              page={livePage.page}
+              totalPages={livePage.totalPages}
+            />
           </section>
 
           {rejected.length > 0 ? (
@@ -253,13 +323,13 @@ export default async function RestaurantsPage() {
               <h2 className="text-lg font-semibold tracking-tight">
                 Rechazados
               </h2>
-              <p className="text-muted mt-2 text-sm">
+              <p className="text-muted mt-2 text-sm tabular-nums">
                 Propuestas que rechazaste. No se ven en el sitio; devolverlas a
                 la cola las deja listas para revisar de nuevo.
               </p>
 
               <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {rejected.map((restaurant) => (
+                {rejectedPage.items.map((restaurant) => (
                   <li key={restaurant.id}>
                     <article className="border-line bg-surface flex flex-col gap-4 rounded-lg border p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -276,18 +346,32 @@ export default async function RestaurantsPage() {
                             type="hidden"
                             value={restaurant.id}
                           />
-                          <button
+                          <PendingButton
                             className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                            type="submit"
+                            pendingLabel="Devolviendo…"
                           >
                             Devolver a la cola
-                          </button>
+                          </PendingButton>
                         </form>
                       </div>
                     </article>
                   </li>
                 ))}
               </ul>
+
+              <Pagination
+                buildHref={(page) =>
+                  pageHref(
+                    "/admin/restaurantes",
+                    sectionPages,
+                    "pagina-rechazados",
+                    page,
+                  )
+                }
+                label="Paginación de restaurantes rechazados"
+                page={rejectedPage.page}
+                totalPages={rejectedPage.totalPages}
+              />
             </section>
           ) : null}
         </>
@@ -302,7 +386,7 @@ export default async function RestaurantsPage() {
           </p>
 
           <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-            {archived.map((restaurant) => (
+            {archivedPage.items.map((restaurant) => (
               <li key={restaurant.id}>
                 <article className="border-line bg-surface flex flex-col gap-4 rounded-lg border p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -315,18 +399,32 @@ export default async function RestaurantsPage() {
 
                     <form action={unarchiveRestaurantAction}>
                       <input name="id" type="hidden" value={restaurant.id} />
-                      <button
+                      <PendingButton
                         className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                        type="submit"
+                        pendingLabel="Desarchivando…"
                       >
                         Desarchivar
-                      </button>
+                      </PendingButton>
                     </form>
                   </div>
                 </article>
               </li>
             ))}
           </ul>
+
+          <Pagination
+            buildHref={(page) =>
+              pageHref(
+                "/admin/restaurantes",
+                sectionPages,
+                "pagina-archivados",
+                page,
+              )
+            }
+            label="Paginación de restaurantes archivados"
+            page={archivedPage.page}
+            totalPages={archivedPage.totalPages}
+          />
         </section>
       ) : null}
     </main>

@@ -8,6 +8,36 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.9.0] — 2026-12-17
+
+The release that makes the catalogue readable a page at a time and gives every click an answer: public and panel lists paginate without losing filters, server actions report their progress, rejecting a pending offer asks first, and the development CSP finally allows React's debugging `eval()` without widening production.
+
+### Added
+
+- **Pagination on every public list and in the panel.** `/`, `/semana` and `/restaurantes/[slug]` show 12 offers per page; the moderation queue, published and withdrawn offers, each restaurant section and the audit history page too (10 rows per admin list, 50 history entries). Page links preserve the active filters and the other sections' page, omit the parameter on page 1, fall back to 1 for invalid values and clamp an out-of-range page to the last one. Filter changes drop the page parameter, so narrowing a list starts on page 1. The `ItemList` JSON-LD describes only the offers on the current page.
+- **The audit history pages at the database.** `auditHistory(page, pageSize)` runs `count()` plus `skip`/`take` ordered by `createdAt desc, id desc`, so entries past the old 100-row cap are reachable and the summary reports the real total. The rest of the lists still load and slice in memory, matching the catalogue repository.
+- **One shared pager** (`Anterior` / `Página X de Y` / `Siguiente`) with a Spanish `aria-label`, `aria-disabled` endpoints and one rule per list boundary; the pager sits under the last item's rule instead of drawing a second line.
+- **Pending feedback on links and actions.** `PendingButton` disables a server-action button and swaps its label (`Aprobando…`, `Retirando…`, `Restaurando…`, `Archivando…`, `Desarchivando…`, `Devolviendo…`, `Saliendo…`) for Aprobar, Retirar, Restaurar, Rechazar proposals, Archivar, Desarchivar, Devolver a la cola and Salir. `LinkPending` adds a `<progress>` spinner inside pagination links, offer card titles and restaurant card titles while the next page loads; navigation and filter links keep their own.
+- **A confirmation dialog before rejecting an offer.** `Rechazar` in the moderation queue now opens a native `<dialog>` with the offer title, a warning that it cannot be restored from the panel, and Cancelar / Rechazar oferta buttons. Cancel leaves the row untouched; confirm runs the existing `moderateOffer` action. The backdrop is warmed ink at 45%.
+
+### Changed
+
+- **Buttons answer a press.** Every `<button>` shrinks to `scale(0.95)` and receives a 16% ink inset fill on `:active`, transitioning with `--ease-out-strong` (`cubic-bezier(0.23, 1, 0.32, 1)`); the inset fill stays under `prefers-reduced-motion`, which drops the transform. Disclosure chevrons use the same ease-out, and `animate-pulse` skeletons stop under reduced motion. The loading spinner stays linear because a constant rotation should not ease.
+- **Headings balance and figures line up.** `h1`, `h2` and `h3` use `text-wrap: balance` globally; `tabular-nums` reaches the pagination count, admin queue metadata, admin offer validity lines, admin counts and dates, history timestamps and RestaurantCard's active-offer count (the offer value already had it).
+- **Offer card and restaurant card title links show their pending spinner** while the next page loads; the stretched offer link remains a single link so the whole card stays clickable.
+
+### Fixed
+
+- **The development console no longer reports `eval() is not supported`.** `contentSecurityPolicyFor(nodeEnv)` adds `'unsafe-eval'` to `script-src` only for development, following Next's CSP guidance for React's debugging stacks; production still serves `script-src 'self' 'unsafe-inline'`. `scripts/dev.mjs` pins `NODE_ENV=development` for the dev server so a shell exporting `production` cannot make `next dev` evaluate the config as production while serving React's development build.
+- **Rejecting a pending offer asks first** because it has no restore view in the panel; the dialog replaces the one-click action instead of relying on hold-to-confirm, which is poor for keyboard and motor accessibility.
+
+### Note
+
+- No `loading.tsx` boundaries were added: the no-JavaScript test documents that a route loading boundary leaves public pages stuck on the skeleton without JS, so pending indicators cover navigation instead.
+- All lists except the audit history still fetch the full result set and slice in memory; if the catalogue grows much larger, those reads are the next to move into SQL.
+- Rejected pending offers have no restore section yet; the confirmation dialog is the guard until one exists.
+- `'unsafe-eval'` is limited to development; the unit test guards the production policy against it.
+
 ## [0.8.0] — 2026-12-14
 
 The release that closes the legal gap around the public forms and takes the scraper's account list out of the developer's machine: privacy and terms pages, recorded consent on every public submission, and an export you can trigger from the admin panel.
