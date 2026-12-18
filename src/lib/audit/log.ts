@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { pageWindow } from "@/lib/pagination";
 
 export type AuditAction =
   | "approve"
@@ -44,10 +45,24 @@ export async function auditTrail(
   });
 }
 
-export async function recentAudit(limit = 100): Promise<AuditEntry[]> {
-  return prisma.auditLog.findMany({
-    orderBy: { createdAt: "desc" },
-    take: limit,
+export type AuditHistory = {
+  entries: AuditEntry[];
+  total: number;
+  page: number;
+  totalPages: number;
+};
+
+export async function auditHistory(
+  requestedPage: number,
+  pageSize: number,
+): Promise<AuditHistory> {
+  const total = await prisma.auditLog.count();
+  const window = pageWindow(requestedPage, total, pageSize);
+
+  const entries = await prisma.auditLog.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: window.offset,
+    take: window.limit,
     select: {
       id: true,
       userEmail: true,
@@ -59,6 +74,8 @@ export async function recentAudit(limit = 100): Promise<AuditEntry[]> {
       after: true,
     },
   });
+
+  return { entries, total, page: window.page, totalPages: window.totalPages };
 }
 
 // The log stores the offer's id, but a moderator recognises the offer by its

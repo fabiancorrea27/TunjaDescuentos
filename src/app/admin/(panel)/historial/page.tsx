@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 
+import { Pagination } from "@/components/pagination";
 import { changedFields } from "@/lib/audit/changes";
 import {
+  auditHistory,
   offerTitles,
-  recentAudit,
   restaurantNames,
   type AuditAction,
 } from "@/lib/audit/log";
 import { readOrUnavailable } from "@/lib/offers/read";
+import {
+  HISTORY_PER_PAGE,
+  pageHref,
+  parsePage,
+} from "@/lib/pagination";
 
 export const instant = false;
 
@@ -78,23 +84,28 @@ const dateFormatter = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
-export default async function AuditPage() {
+export default async function AuditPage({
+  searchParams,
+}: PageProps<"/admin/historial">) {
+  const params = await searchParams;
+  const requestedPage = parsePage(params.pagina);
+
   const data = await readOrUnavailable(async () => {
-    const entries = await recentAudit();
+    const history = await auditHistory(requestedPage, HISTORY_PER_PAGE);
     const [titles, restaurantLabels] = await Promise.all([
       offerTitles(
-        entries
+        history.entries
           .filter((entry) => entry.entity === "offer")
           .map((entry) => entry.entityId),
       ),
       restaurantNames(
-        entries
+        history.entries
           .filter((entry) => entry.entity === "restaurant")
           .map((entry) => entry.entityId),
       ),
     ]);
 
-    return { entries, titles, restaurantLabels };
+    return { ...history, titles, restaurantLabels };
   });
 
   if (data === null) {
@@ -108,7 +119,14 @@ export default async function AuditPage() {
     );
   }
 
-  const { entries, titles, restaurantLabels } = data;
+  const {
+    entries,
+    total,
+    page: currentPage,
+    totalPages,
+    titles,
+    restaurantLabels,
+  } = data;
 
   // The trail names its entity by kind; the sentence reads in Spanish, and a
   // restaurant is masculine where an offer is feminine.
@@ -135,9 +153,11 @@ export default async function AuditPage() {
         Historial de cambios
       </h1>
       <p className="text-muted mt-2 text-sm">
-        {entries.length === 0
+        {total === 0
           ? "Todavía no hay cambios registrados."
-          : `Los últimos ${entries.length} cambios, del más reciente al más antiguo.`}
+          : `${total} ${
+              total === 1 ? "cambio registrado" : "cambios registrados"
+            }, del más reciente al más antiguo.`}
       </p>
 
       {entries.length > 0 ? (
@@ -188,6 +208,13 @@ export default async function AuditPage() {
           })}
         </ul>
       ) : null}
+
+      <Pagination
+        buildHref={(page) => pageHref("/admin/historial", {}, "pagina", page)}
+        label="Paginación del historial de cambios"
+        page={currentPage}
+        totalPages={totalPages}
+      />
     </main>
   );
 }

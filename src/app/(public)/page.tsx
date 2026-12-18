@@ -6,11 +6,18 @@ import { ErrorScreen } from "@/components/error-screen";
 import { FilterBar } from "@/components/filter-bar";
 import { JsonLd } from "@/components/json-ld";
 import { OfferCard } from "@/components/offer-card";
+import { Pagination } from "@/components/pagination";
 import { formatLongDate } from "@/lib/dates";
 import { getFilterOptions } from "@/lib/offers/query";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
 import { parseOfferFilters } from "@/lib/offers/validation";
+import {
+  OFFERS_PER_PAGE,
+  pageHref,
+  paginate,
+  parsePage,
+} from "@/lib/pagination";
 import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
@@ -39,6 +46,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   if (offers === null) {
     return <ErrorScreen />;
   }
+  const offersPage = paginate(
+    offers,
+    parsePage(params.pagina),
+    OFFERS_PER_PAGE,
+  );
   const filtered = filters.category !== undefined || filters.zone !== undefined;
 
   const summary = `${offers.length} ${
@@ -57,10 +69,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         ) : null}
       </header>
 
-      {offers.length > 0 ? (
+      {offersPage.items.length > 0 ? (
         <JsonLd
           data={buildItemListJsonLd(
-            offers.map((offer) => ({
+            offersPage.items.map((offer) => ({
               name: offer.title,
               path: `/oferta/${offer.id}`,
             })),
@@ -73,31 +85,48 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <FilterBar basePath="/" filters={filters} options={options} />
         </div>
 
-        <section
-          aria-label="Ofertas vigentes"
-          className="border-line grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2 lg:[background-image:linear-gradient(to_bottom,transparent_0,var(--color-line)_18%,var(--color-line)_82%,transparent_100%)] lg:[background-position:50%_0] lg:[background-repeat:no-repeat] lg:[background-size:1px_100%]"
-        >
-          {offers.length === 0 ? (
-            filtered ? (
-              <p className="text-muted text-sm sm:col-span-full">
-                No hay ofertas vigentes con estos filtros.{" "}
-                <Link
-                  className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
-                  href="/"
-                >
-                  Ver todas las ofertas
-                </Link>
-              </p>
+        <div>
+          <section
+            aria-label="Ofertas vigentes"
+            className="border-line grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2 lg:[background-image:linear-gradient(to_bottom,transparent_0,var(--color-line)_18%,var(--color-line)_82%,transparent_100%)] lg:[background-position:50%_0] lg:[background-repeat:no-repeat] lg:[background-size:1px_100%]"
+          >
+            {offers.length === 0 ? (
+              filtered ? (
+                <p className="text-muted text-sm sm:col-span-full">
+                  No hay ofertas vigentes con estos filtros.{" "}
+                  <Link
+                    className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
+                    href="/"
+                  >
+                    Ver todas las ofertas
+                  </Link>
+                </p>
+              ) : (
+                <p className="text-muted text-sm sm:col-span-full">
+                  Vuelve mañana: las cuentas de Instagram se revisan todos los
+                  días.
+                </p>
+              )
             ) : (
-              <p className="text-muted text-sm sm:col-span-full">
-                Vuelve mañana: las cuentas de Instagram se revisan todos los
-                días.
-              </p>
-            )
-          ) : (
-            offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)
-          )}
-        </section>
+              offersPage.items.map((offer) => (
+                <OfferCard key={offer.id} offer={offer} />
+              ))
+            )}
+          </section>
+          <Pagination
+            buildHref={(page) =>
+              pageHref(
+                "/",
+                { categoria: filters.category, zona: filters.zone },
+                "pagina",
+                page,
+              )
+            }
+            label="Paginación de ofertas vigentes"
+            page={offersPage.page}
+            totalPages={offersPage.totalPages}
+          />
+        </div>
       </div>
     </main>
   );
