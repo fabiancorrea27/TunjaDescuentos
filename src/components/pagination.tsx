@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LinkPending } from "@/components/link-pending";
+
 type PaginationProps = {
   label: string;
   page: number;
@@ -26,7 +28,7 @@ export function Pagination({
       <PaginationLink href={page > 1 ? buildHref(page - 1) : null} rel="prev">
         Anterior
       </PaginationLink>
-      <p className="text-muted">
+      <p className="text-muted tabular-nums">
         Página {page} de {totalPages}
       </p>
       <PaginationLink
@@ -66,6 +68,7 @@ function PaginationLink({
       rel={rel}
     >
       {children}
+      <LinkPending label="Cargando página" />
     </Link>
   );
 }

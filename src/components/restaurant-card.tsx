@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkPending } from "@/components/link-pending";
 import type { RestaurantSummary } from "@/lib/offers/types";
 import { neighbourhoodLabel } from "@/lib/restaurants/options";
 
@@ -31,9 +32,10 @@ export function RestaurantCard({
           href={`/restaurantes/${restaurant.id}`}
         >
           {restaurant.name}
+          <LinkPending label="Cargando restaurante" />
         </Link>
       </h2>
-      <p className="mt-2 text-sm">{offersText}</p>
+      <p className="mt-2 text-sm tabular-nums">{offersText}</p>
       {restaurant.account === null ? null : (
         <a
           className="text-muted mt-auto inline-flex min-h-11 items-center text-sm underline underline-offset-4"

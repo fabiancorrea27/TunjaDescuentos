@@ -152,7 +152,7 @@ export default async function AuditPage({
       <h1 className="text-2xl font-semibold tracking-tight">
         Historial de cambios
       </h1>
-      <p className="text-muted mt-2 text-sm">
+      <p className="text-muted mt-2 text-sm tabular-nums">
         {total === 0
           ? "Todavía no hay cambios registrados."
           : `${total} ${
@@ -180,7 +180,7 @@ export default async function AuditPage({
                     <span className="text-ink">{phrase.name}</span>
                   </span>
                 </p>
-                <p className="text-muted mt-1 text-xs">
+                <p className="text-muted mt-1 text-xs tabular-nums">
                   {dateFormatter.format(entry.createdAt)}
                 </p>
 
