@@ -89,6 +89,8 @@ test("paginates the moderation queue and the published offers", async ({
     name: "Paginación de la cola de moderación",
   });
   await expect(queue.getByText("Página 1 de 2")).toBeVisible();
+  await expect(queue.getByText("Mostrando 1–10 de 11")).toBeVisible();
+  await expect(queue.getByRole("link", { name: "Página 2" })).toBeVisible();
 
   await queue.getByRole("link", { name: "Siguiente" }).click();
   await expect(page).toHaveURL(/\/admin\?pagina=2$/);
