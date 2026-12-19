@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { moderateOffer } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
 import { RejectOfferDialog } from "@/app/admin/(panel)/reject-offer-dialog";
+import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { StatusPill } from "@/components/status-pill";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getPendingOffers } from "@/lib/moderation/queue";
 import {
@@ -13,6 +15,7 @@ import {
   paginate,
   parsePage,
 } from "@/lib/pagination";
+import { firstParam, matchesSearch } from "@/lib/search";
 
 export const instant = false;
 
@@ -25,9 +28,10 @@ export default async function ModerationQueue({
   searchParams,
 }: PageProps<"/admin">) {
   const params = await searchParams;
-  const offers = await readOrUnavailable(getPendingOffers);
+  const query = firstParam(params.buscar)?.trim() ?? "";
+  const allOffers = await readOrUnavailable(getPendingOffers);
 
-  if (offers === null) {
+  if (allOffers === null) {
     return (
       <main className="mx-auto w-full max-w-6xl px-5 py-12">
         <h1 className="text-2xl font-semibold tracking-tight">
@@ -40,11 +44,16 @@ export default async function ModerationQueue({
     );
   }
 
-  const queue = paginate(
-    offers,
-    parsePage(params.pagina),
-    ADMIN_PER_PAGE,
+  const offers = allOffers.filter((offer) =>
+    matchesSearch(
+      query,
+      offer.title,
+      offer.restaurantName,
+      offer.description,
+      offer.value,
+    ),
   );
+  const queue = paginate(offers, parsePage(params.pagina), ADMIN_PER_PAGE);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
@@ -52,31 +61,105 @@ export default async function ModerationQueue({
         Cola de moderación
       </h1>
       <p className="text-muted mt-2 text-sm tabular-nums">
-        {offers.length === 0
+        {allOffers.length === 0
           ? "No hay ofertas pendientes."
-          : `${offers.length} ${
-              offers.length === 1 ? "oferta pendiente" : "ofertas pendientes"
-            }, de la más antigua a la más reciente.`}
+          : offers.length === 0
+            ? `Ninguna oferta pendiente coincide con «${query}».`
+            : query
+              ? `${offers.length} ${
+                  offers.length === 1
+                    ? "oferta pendiente"
+                    : "ofertas pendientes"
+                } con esa búsqueda.`
+              : `${offers.length} ${
+                  offers.length === 1
+                    ? "oferta pendiente"
+                    : "ofertas pendientes"
+                }, de la más antigua a la más reciente.`}
       </p>
 
-      {offers.length > 0 ? (
-        <ul className="mt-8 grid gap-0">
-          {queue.items.map((offer) => (
-            <li
-              className="border-line border-b py-5 first:border-t"
-              key={offer.id}
+      {allOffers.length > 0 ? (
+        <form
+          aria-label="Filtrar cola de moderación"
+          className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5"
+          method="get"
+        >
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="text-muted text-xs tracking-[0.12em] uppercase"
+              htmlFor="cola-buscar"
             >
-              <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
-                {offer.restaurantName}
-              </p>
+              Buscar
+            </label>
+            <input
+              className="border-line bg-surface text-ink h-11 w-64 max-w-full rounded-lg border px-3 text-sm"
+              defaultValue={query}
+              id="cola-buscar"
+              name="buscar"
+              placeholder="Título, restaurante o valor"
+              type="search"
+            />
+          </div>
+          <button
+            className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+            type="submit"
+          >
+            Filtrar
+          </button>
+          {query !== "" ? (
+            <a
+              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              href="/admin"
+            >
+              Quitar filtro
+            </a>
+          ) : null}
+        </form>
+      ) : null}
+
+      {offers.length > 0 ? (
+        <ul className="mt-6">
+          {queue.items.map((offer) => (
+            <AdminRow key={offer.id}>
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
+                    {offer.restaurantName}
+                  </p>
+                  <StatusPill tone="warning">Pendiente</StatusPill>
+                  {offer.needsReview ? (
+                    <StatusPill tone="danger">Borrador</StatusPill>
+                  ) : null}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <form action={moderateOffer}>
+                    <input name="id" type="hidden" value={offer.id} />
+                    <input name="decision" type="hidden" value="approved" />
+                    <PendingButton
+                      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                      pendingLabel="Aprobando…"
+                    >
+                      Aprobar
+                    </PendingButton>
+                  </form>
+
+                  <RejectOfferDialog
+                    offerId={offer.id}
+                    offerTitle={offer.title}
+                  />
+                </div>
+              </div>
               {offer.needsReview ? (
                 <p className="text-danger mt-1 text-xs font-medium">
-                  Borrador: la extracción no alcanzó a completarla. Revísala
-                  antes de aprobar.
+                  La extracción no alcanzó a completarla. Revísala antes de
+                  aprobar.
                 </p>
               ) : null}
-              <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
-              <p className="text-muted mt-2 max-w-[70ch] line-clamp-2 text-sm">
+              <h2 className="mt-1 text-base font-semibold sm:text-lg">
+                {offer.title}
+              </h2>
+              <p className="text-muted mt-1 max-w-[70ch] line-clamp-2 text-sm">
                 {offer.description}
               </p>
               <p className="text-muted mt-2 text-xs tabular-nums">
@@ -85,9 +168,11 @@ export default async function ModerationQueue({
                 Confianza {(offer.confidence * 100).toFixed(0)}%
               </p>
 
-              <details className="group border-line mt-4 border-t pt-3">
-                <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">Editar antes de decidir</span>
+              <details className="group mt-2">
+                <summary className="text-muted hover:text-ink inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">
+                    Editar antes de decidir
+                  </span>
                   <span className="hidden group-open:inline">Cerrar</span>
                   <svg
                     aria-hidden="true"
@@ -107,30 +192,19 @@ export default async function ModerationQueue({
 
                 <EditOfferForm offer={offer} />
               </details>
-
-              <div className="mt-4 flex flex-wrap gap-4">
-                <form action={moderateOffer}>
-                  <input name="id" type="hidden" value={offer.id} />
-                  <input name="decision" type="hidden" value="approved" />
-                  <PendingButton
-                    className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                    pendingLabel="Aprobando…"
-                  >
-                    Aprobar
-                  </PendingButton>
-                </form>
-
-                <RejectOfferDialog offerId={offer.id} offerTitle={offer.title} />
-              </div>
-            </li>
+            </AdminRow>
           ))}
         </ul>
       ) : null}
 
       <Pagination
-        buildHref={(page) => pageHref("/admin", {}, "pagina", page)}
+        buildHref={(page) =>
+          pageHref("/admin", { buscar: query || undefined }, "pagina", page)
+        }
         label="Paginación de la cola de moderación"
         page={queue.page}
+        pageSize={ADMIN_PER_PAGE}
+        total={queue.total}
         totalPages={queue.totalPages}
       />
     </main>

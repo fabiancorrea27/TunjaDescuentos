@@ -18,7 +18,7 @@ export function RejectOfferDialog({
   return (
     <>
       <button
-        className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+        className="text-muted hover:text-danger inline-flex min-h-11 items-center text-sm underline underline-offset-4"
         onClick={() => dialogRef.current?.showModal()}
         type="button"
       >

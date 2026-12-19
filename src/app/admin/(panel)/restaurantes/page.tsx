@@ -9,8 +9,10 @@ import {
 import { CreateRestaurantForm } from "@/app/admin/(panel)/restaurantes/create-restaurant-form";
 import { EditRestaurantForm } from "@/app/admin/(panel)/restaurantes/edit-restaurant-form";
 import { PendingRestaurantForm } from "@/app/admin/(panel)/restaurantes/pending-restaurant-form";
+import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { StatusPill } from "@/components/status-pill";
 import { formatLongDate } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
@@ -19,10 +21,25 @@ import {
   paginate,
   parsePage,
 } from "@/lib/pagination";
-import { neighbourhoodLabel } from "@/lib/restaurants/options";
-import { getCatalogRestaurants } from "@/lib/restaurants/repository";
+import {
+  neighbourhoodLabel,
+  RESTAURANT_CATEGORIES,
+} from "@/lib/restaurants/options";
+import {
+  getCatalogRestaurants,
+  type CatalogRestaurant,
+} from "@/lib/restaurants/repository";
+import { firstParam, matchesSearch } from "@/lib/search";
 
 export const instant = false;
+
+const estadoOptions = [
+  { value: "", label: "Todos" },
+  { value: "pendientes", label: "Pendientes" },
+  { value: "directorio", label: "En el directorio" },
+  { value: "rechazados", label: "Rechazados" },
+  { value: "archivados", label: "Archivados" },
+] as const;
 
 // The panel reads the same label the public cards show: the neighbourhood, with
 // the filter zone only standing in for rows saved before the list existed.
@@ -43,6 +60,39 @@ function metaOf(restaurant: {
   return `${restaurant.category}${spot === null ? "" : ` · ${spot}`} · ${
     restaurant.account === null ? "sin cuenta" : `@${restaurant.account}`
   }`;
+}
+
+function matchesEstado(restaurant: CatalogRestaurant, estado: string): boolean {
+  switch (estado) {
+    case "pendientes":
+      return restaurant.moderation === "pending";
+    case "directorio":
+      return restaurant.moderation === "approved" && !restaurant.archived;
+    case "rechazados":
+      return restaurant.moderation === "rejected";
+    case "archivados":
+      return restaurant.moderation === "approved" && restaurant.archived;
+    default:
+      return true;
+  }
+}
+
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0]?.charAt(0) ?? "";
+  const second = words[1]?.charAt(0) ?? "";
+  return `${first}${second}`.toLocaleUpperCase("es") || "?";
+}
+
+function RestaurantAvatar({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-ink/5 text-ink flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+    >
+      {initialsOf(name)}
+    </span>
+  );
 }
 
 function Chevron() {
@@ -74,20 +124,53 @@ export default async function RestaurantsPage({
 }: PageProps<"/admin/restaurantes">) {
   const params = await searchParams;
   const restaurants = await readOrUnavailable(getCatalogRestaurants);
+  const query = firstParam(params.buscar)?.trim() ?? "";
+  const rawCategory = firstParam(params.categoria);
+  const selectedCategory =
+    rawCategory !== undefined &&
+    RESTAURANT_CATEGORIES.some((option) => option.value === rawCategory)
+      ? rawCategory
+      : undefined;
+  const rawEstado = firstParam(params.estado);
+  const selectedEstado = estadoOptions.some(
+    (option) => option.value === rawEstado,
+  )
+    ? (rawEstado ?? "")
+    : "";
+  const hasFilters =
+    query !== "" || selectedCategory !== undefined || selectedEstado !== "";
 
-  const pending =
-    restaurants
-      ?.filter((restaurant) => restaurant.moderation === "pending")
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()) ?? [];
-  const rejected =
-    restaurants?.filter((restaurant) => restaurant.moderation === "rejected") ??
-    [];
-  const approved =
-    restaurants?.filter((restaurant) => restaurant.moderation === "approved") ??
-    [];
+  const matchesFilters = (restaurant: CatalogRestaurant): boolean =>
+    matchesSearch(
+      query,
+      restaurant.name,
+      restaurant.account,
+      restaurant.category,
+      restaurant.neighbourhood,
+      restaurant.zone,
+    ) &&
+    (selectedCategory === undefined ||
+      restaurant.category === selectedCategory) &&
+    (selectedEstado === "" || matchesEstado(restaurant, selectedEstado));
+
+  const canDownload = (restaurants ?? []).some(
+    (restaurant) =>
+      restaurant.moderation === "approved" &&
+      !restaurant.archived &&
+      restaurant.account !== null,
+  );
+  const filtered = (restaurants ?? []).filter(matchesFilters);
+  const pending = filtered
+    .filter((restaurant) => restaurant.moderation === "pending")
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const rejected = filtered.filter(
+    (restaurant) => restaurant.moderation === "rejected",
+  );
+  const approved = filtered.filter(
+    (restaurant) => restaurant.moderation === "approved",
+  );
   const live = approved.filter((restaurant) => !restaurant.archived);
   const archived = approved.filter((restaurant) => restaurant.archived);
-  const canDownload = live.some((restaurant) => restaurant.account !== null);
 
   const pendingPage = paginate(
     pending,
@@ -110,6 +193,9 @@ export default async function RestaurantsPage({
     ADMIN_PER_PAGE,
   );
   const sectionPages = {
+    buscar: query || undefined,
+    categoria: selectedCategory,
+    estado: selectedEstado || undefined,
     "pagina-pendientes":
       pendingPage.page > 1 ? String(pendingPage.page) : undefined,
     "pagina-directorio":
@@ -120,13 +206,20 @@ export default async function RestaurantsPage({
       archivedPage.page > 1 ? String(archivedPage.page) : undefined,
   };
 
+  const showPending = selectedEstado === "" || selectedEstado === "pendientes";
+  const showLive = selectedEstado === "" || selectedEstado === "directorio";
+  const showRejected =
+    selectedEstado === "" || selectedEstado === "rechazados";
+  const showArchived = selectedEstado === "" || selectedEstado === "archivados";
+  const hasMatches = filtered.length > 0;
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
         {canDownload ? (
           <a
-            className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
+            className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
             download
             href="/admin/restaurantes/cuentas"
           >
@@ -140,11 +233,16 @@ export default async function RestaurantsPage({
         entregar el archivo: no hace falta capturar de nuevo.
       </p>
 
-      {/* The page is wide for the card grid, but a form is read line by line: a
-          full width input would stretch to 72rem. */}
-      <div className="max-w-2xl">
-        <CreateRestaurantForm />
-      </div>
+      <details className="group mt-8 max-w-2xl">
+        <summary className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color] [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Agregar restaurante</span>
+          <span className="hidden group-open:inline">Cerrar formulario</span>
+          <Chevron />
+        </summary>
+        <div className="mt-5">
+          <CreateRestaurantForm />
+        </div>
+      </details>
 
       {restaurants === null ? (
         <p className="text-muted mt-10 text-sm" role="alert">
@@ -152,281 +250,436 @@ export default async function RestaurantsPage({
         </p>
       ) : (
         <>
-          {pending.length > 0 ? (
-            <section className="border-line mt-12 border-t pt-6">
-              <h2 className="text-lg font-semibold tracking-tight">
-                Propuestos por visitantes
-              </h2>
-              <p className="text-muted mt-2 text-sm tabular-nums">
-                {pending.length === 1
-                  ? "Un restaurante esperando revisión."
-                  : `${pending.length} restaurantes esperando revisión.`}{" "}
-                No aparece en el sitio hasta que lo apruebes.
-              </p>
-
-              <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {pendingPage.items.map((restaurant) => (
-                  <li key={restaurant.id}>
-                    <article className="border-line bg-surface flex flex-col rounded-lg border p-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <div className="min-w-0">
-                          <p className="font-medium">{restaurant.name}</p>
-                          <p className="text-muted text-xs">
-                            {metaOf(restaurant)}
-                          </p>
-                        </div>
-                        <p className="text-muted shrink-0 text-xs tabular-nums">
-                          Recibido el {formatLongDate(restaurant.createdAt)}
-                        </p>
-                      </div>
-
-                      <details className="group border-line mt-4 border-t pt-3">
-                        <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                          <span className="group-open:hidden">
-                            Revisar y aprobar
-                          </span>
-                          <span className="hidden group-open:inline">
-                            Cerrar
-                          </span>
-                          <Chevron />
-                        </summary>
-
-                        <PendingRestaurantForm restaurant={restaurant} />
-                      </details>
-
-                      <form
-                        action={rejectRestaurantAction}
-                        className="border-line mt-4 border-t pt-3"
-                      >
-                        <input
-                          name="id"
-                          type="hidden"
-                          value={restaurant.id}
-                        />
-                        <PendingButton
-                          className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          pendingLabel="Rechazando…"
-                        >
-                          Rechazar
-                        </PendingButton>
-                        <p className="text-muted mt-2 text-xs">
-                          No se publica. Puedes devolverlo a la cola desde
-                          «Rechazados».
-                        </p>
-                      </form>
-                    </article>
-                  </li>
-                ))}
-              </ul>
-
-              <Pagination
-                buildHref={(page) =>
-                  pageHref(
-                    "/admin/restaurantes",
-                    sectionPages,
-                    "pagina-pendientes",
-                    page,
-                  )
-                }
-                label="Paginación de restaurantes propuestos"
-                page={pendingPage.page}
-                totalPages={pendingPage.totalPages}
+          <form
+            aria-label="Filtrar restaurantes"
+            className="border-line mt-8 flex flex-wrap items-end gap-3 border-t pt-5"
+            method="get"
+          >
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-muted text-xs tracking-[0.12em] uppercase"
+                htmlFor="restaurantes-buscar"
+              >
+                Buscar
+              </label>
+              <input
+                className="border-line bg-surface text-ink h-11 w-64 max-w-full rounded-lg border px-3 text-sm"
+                defaultValue={query}
+                id="restaurantes-buscar"
+                name="buscar"
+                placeholder="Nombre, cuenta o categoría"
+                type="search"
               />
-            </section>
-          ) : null}
-
-          <section className="border-line mt-12 border-t pt-6">
-            <h2 className="text-lg font-semibold tracking-tight">
-              En el directorio
-            </h2>
-            <p className="text-muted mt-2 text-sm">
-              {live.length === 0
-                ? "Todavía no hay restaurantes."
-                : `${live.length} ${
-                    live.length === 1 ? "restaurante" : "restaurantes"
-                  }. Sin cuenta de Instagram, el scraper no puede asignarle ofertas.`}
-            </p>
-
-            {live.length > 0 ? (
-              <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {livePage.items.map((restaurant) => (
-                  <li key={restaurant.id}>
-                    <article className="border-line bg-surface flex flex-col rounded-lg border p-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <div className="min-w-0">
-                          <p className="font-medium">{restaurant.name}</p>
-                          <p className="text-muted text-xs">
-                            {metaOf(restaurant)}
-                          </p>
-                        </div>
-                        <p className="text-muted shrink-0 text-xs tabular-nums">
-                          {restaurant.activeOffers}{" "}
-                          {restaurant.activeOffers === 1 ? "oferta" : "ofertas"}
-                        </p>
-                      </div>
-
-                      <details className="group border-line mt-4 border-t pt-3">
-                        <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                          <span className="group-open:hidden">Editar</span>
-                          <span className="hidden group-open:inline">
-                            Cerrar
-                          </span>
-                          <Chevron />
-                        </summary>
-
-                        <EditRestaurantForm restaurant={restaurant} />
-                      </details>
-
-                      <form
-                        action={archiveRestaurantAction}
-                        className="border-line mt-4 border-t pt-3"
-                      >
-                        <input
-                          name="id"
-                          type="hidden"
-                          value={restaurant.id}
-                        />
-                        <PendingButton
-                          className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                          pendingLabel="Archivando…"
-                        >
-                          Archivar
-                        </PendingButton>
-                        <p className="text-muted mt-2 text-xs">
-                          Deja de aparecer en el sitio, con todas sus ofertas.
-                          Nada se borra: puedes desarchivarlo cuando quieras.
-                        </p>
-                      </form>
-                    </article>
-                  </li>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-muted text-xs tracking-[0.12em] uppercase"
+                htmlFor="restaurantes-categoria"
+              >
+                Categoría
+              </label>
+              <select
+                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                defaultValue={selectedCategory ?? ""}
+                id="restaurantes-categoria"
+                name="categoria"
+              >
+                <option value="">Todas</option>
+                {RESTAURANT_CATEGORIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
                 ))}
-              </ul>
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-muted text-xs tracking-[0.12em] uppercase"
+                htmlFor="restaurantes-estado"
+              >
+                Estado
+              </label>
+              <select
+                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                defaultValue={selectedEstado}
+                id="restaurantes-estado"
+                name="estado"
+              >
+                {estadoOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+              type="submit"
+            >
+              Filtrar
+            </button>
+            {hasFilters ? (
+              <a
+                className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+                href="/admin/restaurantes"
+              >
+                Quitar filtros
+              </a>
             ) : null}
+          </form>
 
-            <Pagination
-              buildHref={(page) =>
-                pageHref(
-                  "/admin/restaurantes",
-                  sectionPages,
-                  "pagina-directorio",
-                  page,
-                )
-              }
-              label="Paginación del directorio"
-              page={livePage.page}
-              totalPages={livePage.totalPages}
-            />
-          </section>
+          {hasFilters && !hasMatches ? (
+            <p className="text-muted mt-8 text-sm">
+              No hay restaurantes con esos filtros.{" "}
+              <a
+                className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
+                href="/admin/restaurantes"
+              >
+                Ver todos
+              </a>
+            </p>
+          ) : (
+            <>
+              {showPending && pending.length > 0 ? (
+                <section className="border-line mt-10 border-t pt-6">
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    Propuestos por visitantes
+                  </h2>
+                  <p className="text-muted mt-2 text-sm tabular-nums">
+                    {pending.length === 1
+                      ? "Un restaurante esperando revisión."
+                      : `${pending.length} restaurantes esperando revisión.`}{" "}
+                    No aparece en el sitio hasta que lo apruebes. Rechazarlo no
+                    lo publica y se puede devolver desde «Rechazados».
+                  </p>
 
-          {rejected.length > 0 ? (
-            <section className="mt-14">
-              <h2 className="text-lg font-semibold tracking-tight">
-                Rechazados
-              </h2>
-              <p className="text-muted mt-2 text-sm tabular-nums">
-                Propuestas que rechazaste. No se ven en el sitio; devolverlas a
-                la cola las deja listas para revisar de nuevo.
-              </p>
+                  <div
+                    aria-hidden="true"
+                    className="text-muted mt-6 hidden px-3 pb-1 text-[0.625rem] tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
+                  >
+                    <span>Restaurante</span>
+                    <span>Recibido</span>
+                  </div>
 
-              <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-                {rejectedPage.items.map((restaurant) => (
-                  <li key={restaurant.id}>
-                    <article className="border-line bg-surface flex flex-col gap-4 rounded-lg border p-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <div className="min-w-0">
-                          <p className="font-medium">{restaurant.name}</p>
-                          <p className="text-muted text-xs">
-                            {metaOf(restaurant)}
-                          </p>
+                  <ul>
+                    {pendingPage.items.map((restaurant) => (
+                      <AdminRow key={restaurant.id}>
+                        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                          <div className="flex min-w-0 gap-3">
+                            <RestaurantAvatar name={restaurant.name} />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="font-medium">
+                                  {restaurant.name}
+                                </p>
+                                <StatusPill tone="warning">
+                                  Pendiente
+                                </StatusPill>
+                              </div>
+                              <p className="text-muted mt-0.5 text-xs">
+                                {metaOf(restaurant)}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:justify-end">
+                            <p className="text-muted text-xs tabular-nums">
+                              Recibido el {formatLongDate(restaurant.createdAt)}
+                            </p>
+                            <form action={rejectRestaurantAction} className="shrink-0">
+                              <input
+                                name="id"
+                                type="hidden"
+                                value={restaurant.id}
+                              />
+                              <PendingButton
+                                className="text-muted hover:text-danger inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+                                pendingLabel="Rechazando…"
+                              >
+                                Rechazar
+                              </PendingButton>
+                            </form>
+                          </div>
                         </div>
 
-                        <form action={restoreRestaurantAction}>
-                          <input
-                            name="id"
-                            type="hidden"
-                            value={restaurant.id}
-                          />
-                          <PendingButton
-                            className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                            pendingLabel="Devolviendo…"
-                          >
-                            Devolver a la cola
-                          </PendingButton>
-                        </form>
-                      </div>
-                    </article>
-                  </li>
-                ))}
-              </ul>
+                        <details className="group mt-1 sm:pl-12">
+                          <summary className="text-muted hover:text-ink inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+                            <span className="group-open:hidden">
+                              Revisar y aprobar
+                            </span>
+                            <span className="hidden group-open:inline">
+                              Cerrar
+                            </span>
+                            <Chevron />
+                          </summary>
 
-              <Pagination
-                buildHref={(page) =>
-                  pageHref(
-                    "/admin/restaurantes",
-                    sectionPages,
-                    "pagina-rechazados",
-                    page,
-                  )
-                }
-                label="Paginación de restaurantes rechazados"
-                page={rejectedPage.page}
-                totalPages={rejectedPage.totalPages}
-              />
-            </section>
-          ) : null}
+                          <PendingRestaurantForm restaurant={restaurant} />
+                        </details>
+                      </AdminRow>
+                    ))}
+                  </ul>
+
+                  <Pagination
+                    buildHref={(page) =>
+                      pageHref(
+                        "/admin/restaurantes",
+                        sectionPages,
+                        "pagina-pendientes",
+                        page,
+                      )
+                    }
+                    label="Paginación de restaurantes propuestos"
+                    page={pendingPage.page}
+                    pageSize={ADMIN_PER_PAGE}
+                    total={pendingPage.total}
+                    totalPages={pendingPage.totalPages}
+                  />
+                </section>
+              ) : null}
+
+              {showLive && (live.length > 0 || !hasFilters) ? (
+                <section className="border-line mt-10 border-t pt-6">
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    En el directorio
+                  </h2>
+                  <p className="text-muted mt-2 text-sm">
+                    {live.length === 0
+                      ? "Todavía no hay restaurantes."
+                      : `${live.length} ${
+                          live.length === 1
+                            ? "restaurante"
+                            : "restaurantes"
+                        }. Sin cuenta de Instagram, el scraper no puede asignarle ofertas. Archivar lo oculta del sitio con sus ofertas; nada se borra y se puede desarchivar.`}
+                  </p>
+
+                  {live.length > 0 ? (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="text-muted mt-6 hidden px-3 pb-1 text-[0.625rem] tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
+                      >
+                        <span>Restaurante</span>
+                        <span>Ofertas</span>
+                      </div>
+                      <ul>
+                        {livePage.items.map((restaurant) => (
+                          <AdminRow key={restaurant.id}>
+                            <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                              <div className="flex min-w-0 gap-3">
+                                <RestaurantAvatar name={restaurant.name} />
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <p className="font-medium">
+                                      {restaurant.name}
+                                    </p>
+                                    <StatusPill tone="success">
+                                      Publicado
+                                    </StatusPill>
+                                  </div>
+                                  <p className="text-muted mt-0.5 text-xs">
+                                    {metaOf(restaurant)}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:justify-end">
+                                <p className="text-muted text-xs tabular-nums">
+                                  {restaurant.activeOffers}{" "}
+                                  {restaurant.activeOffers === 1
+                                    ? "oferta"
+                                    : "ofertas"}
+                                </p>
+                                <form
+                                  action={archiveRestaurantAction}
+                                  className="shrink-0"
+                                >
+                                  <input
+                                    name="id"
+                                    type="hidden"
+                                    value={restaurant.id}
+                                  />
+                                  <PendingButton
+                                    className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+                                    pendingLabel="Archivando…"
+                                  >
+                                    Archivar
+                                  </PendingButton>
+                                </form>
+                              </div>
+                            </div>
+
+                            <details className="group mt-1 sm:pl-12">
+                              <summary className="text-muted hover:text-ink inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+                                <span className="group-open:hidden">
+                                  Editar
+                                </span>
+                                <span className="hidden group-open:inline">
+                                  Cerrar
+                                </span>
+                                <Chevron />
+                              </summary>
+
+                              <EditRestaurantForm restaurant={restaurant} />
+                            </details>
+                          </AdminRow>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+
+                  <Pagination
+                    buildHref={(page) =>
+                      pageHref(
+                        "/admin/restaurantes",
+                        sectionPages,
+                        "pagina-directorio",
+                        page,
+                      )
+                    }
+                    label="Paginación del directorio"
+                    page={livePage.page}
+                    pageSize={ADMIN_PER_PAGE}
+                    total={livePage.total}
+                    totalPages={livePage.totalPages}
+                  />
+                </section>
+              ) : null}
+
+              {showRejected && rejected.length > 0 ? (
+                <section className="mt-12">
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    Rechazados
+                  </h2>
+                  <p className="text-muted mt-2 text-sm tabular-nums">
+                    Propuestas que rechazaste. No se ven en el sitio; devolverlas
+                    a la cola las deja listas para revisar de nuevo.
+                  </p>
+
+                  <ul className="mt-6">
+                    {rejectedPage.items.map((restaurant) => (
+                      <AdminRow key={restaurant.id}>
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div className="flex min-w-0 gap-3">
+                            <RestaurantAvatar name={restaurant.name} />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="font-medium">
+                                  {restaurant.name}
+                                </p>
+                                <StatusPill tone="danger">
+                                  Rechazado
+                                </StatusPill>
+                              </div>
+                              <p className="text-muted mt-0.5 text-xs">
+                                {metaOf(restaurant)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <form action={restoreRestaurantAction}>
+                            <input
+                              name="id"
+                              type="hidden"
+                              value={restaurant.id}
+                            />
+                            <PendingButton
+                              className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                              pendingLabel="Devolviendo…"
+                            >
+                              Devolver a la cola
+                            </PendingButton>
+                          </form>
+                        </div>
+                      </AdminRow>
+                    ))}
+                  </ul>
+
+                  <Pagination
+                    buildHref={(page) =>
+                      pageHref(
+                        "/admin/restaurantes",
+                        sectionPages,
+                        "pagina-rechazados",
+                        page,
+                      )
+                    }
+                    label="Paginación de restaurantes rechazados"
+                    page={rejectedPage.page}
+                    pageSize={ADMIN_PER_PAGE}
+                    total={rejectedPage.total}
+                    totalPages={rejectedPage.totalPages}
+                  />
+                </section>
+              ) : null}
+
+              {showArchived && archived.length > 0 ? (
+                <section className="mt-12">
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    Archivados
+                  </h2>
+                  <p className="text-muted mt-2 text-sm">
+                    No se ven en el sitio: ni el restaurante ni sus ofertas.
+                    Desarchivar los devuelve con sus datos intactos.
+                  </p>
+
+                  <ul className="mt-6">
+                    {archivedPage.items.map((restaurant) => (
+                      <AdminRow key={restaurant.id}>
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div className="flex min-w-0 gap-3">
+                            <RestaurantAvatar name={restaurant.name} />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="font-medium">
+                                  {restaurant.name}
+                                </p>
+                                <StatusPill tone="neutral">
+                                  Archivado
+                                </StatusPill>
+                              </div>
+                              <p className="text-muted mt-0.5 text-xs">
+                                {metaOf(restaurant)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <form action={unarchiveRestaurantAction}>
+                            <input
+                              name="id"
+                              type="hidden"
+                              value={restaurant.id}
+                            />
+                            <PendingButton
+                              className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+                              pendingLabel="Desarchivando…"
+                            >
+                              Desarchivar
+                            </PendingButton>
+                          </form>
+                        </div>
+                      </AdminRow>
+                    ))}
+                  </ul>
+
+                  <Pagination
+                    buildHref={(page) =>
+                      pageHref(
+                        "/admin/restaurantes",
+                        sectionPages,
+                        "pagina-archivados",
+                        page,
+                      )
+                    }
+                    label="Paginación de restaurantes archivados"
+                    page={archivedPage.page}
+                    pageSize={ADMIN_PER_PAGE}
+                    total={archivedPage.total}
+                    totalPages={archivedPage.totalPages}
+                  />
+                </section>
+              ) : null}
+            </>
+          )}
         </>
       )}
-
-      {archived.length > 0 ? (
-        <section className="mt-14">
-          <h2 className="text-lg font-semibold tracking-tight">Archivados</h2>
-          <p className="text-muted mt-2 text-sm">
-            No se ven en el sitio: ni el restaurante ni sus ofertas. Desarchivar
-            los devuelve con sus datos intactos.
-          </p>
-
-          <ul className="mt-6 grid items-start gap-5 md:grid-cols-2">
-            {archivedPage.items.map((restaurant) => (
-              <li key={restaurant.id}>
-                <article className="border-line bg-surface flex flex-col gap-4 rounded-lg border p-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <div className="min-w-0">
-                      <p className="font-medium">{restaurant.name}</p>
-                      <p className="text-muted text-xs">
-                        {metaOf(restaurant)}
-                      </p>
-                    </div>
-
-                    <form action={unarchiveRestaurantAction}>
-                      <input name="id" type="hidden" value={restaurant.id} />
-                      <PendingButton
-                        className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
-                        pendingLabel="Desarchivando…"
-                      >
-                        Desarchivar
-                      </PendingButton>
-                    </form>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
-
-          <Pagination
-            buildHref={(page) =>
-              pageHref(
-                "/admin/restaurantes",
-                sectionPages,
-                "pagina-archivados",
-                page,
-              )
-            }
-            label="Paginación de restaurantes archivados"
-            page={archivedPage.page}
-            totalPages={archivedPage.totalPages}
-          />
-        </section>
-      ) : null}
     </main>
   );
 }

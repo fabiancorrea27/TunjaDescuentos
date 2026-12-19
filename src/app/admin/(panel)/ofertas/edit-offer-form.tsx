@@ -14,7 +14,7 @@ function SaveButton() {
 
   return (
     <button
-      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
+      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center self-start rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
       disabled={pending}
       type="submit"
     >
@@ -61,7 +61,7 @@ function TextField({
         <input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
-          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+          className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
           defaultValue={defaultValue}
           id={id}
           name={name}
@@ -71,7 +71,7 @@ function TextField({
         <textarea
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
-          className="border-line bg-surface text-ink min-h-24 rounded-lg border px-3 py-2 text-base"
+          className="border-line bg-surface text-ink min-h-24 w-full rounded-lg border px-3 py-2 text-base"
           defaultValue={defaultValue}
           id={id}
           name={name}
@@ -95,7 +95,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
   const errors = state.status === "invalid" ? state.errors : {};
 
   return (
-    <form action={action} className="mt-4 flex flex-col gap-6" noValidate>
+    <form action={action} className="mt-4 flex w-full max-w-5xl flex-col gap-6" noValidate>
       <input name="id" type="hidden" value={offer.id} />
 
       {state.status === "ok" ? (
@@ -117,35 +117,39 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
           Lo que se publica
         </legend>
 
-        <TextField
-          defaultValue={offer.title}
-          error={errors.title}
-          id={`${offer.id}-title`}
-          label="Título"
-          name="title"
-        />
-        <TextField
-          defaultValue={offer.description}
-          error={errors.description}
-          id={`${offer.id}-description`}
-          label="Descripción"
-          name="description"
-          rows={3}
-        />
-        <TextField
-          defaultValue={offer.conditions}
-          error={errors.conditions}
-          id={`${offer.id}-conditions`}
-          label="Condiciones"
-          name="conditions"
-        />
-        <TextField
-          defaultValue={offer.value}
-          error={errors.value}
-          id={`${offer.id}-value`}
-          label="Valor"
-          name="value"
-        />
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:items-start">
+          <TextField
+            defaultValue={offer.title}
+            error={errors.title}
+            id={`${offer.id}-title`}
+            label="Título"
+            name="title"
+          />
+          <TextField
+            defaultValue={offer.value}
+            error={errors.value}
+            id={`${offer.id}-value`}
+            label="Valor"
+            name="value"
+          />
+          <div className="grid gap-4 sm:col-span-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:items-start">
+            <TextField
+              defaultValue={offer.description}
+              error={errors.description}
+              id={`${offer.id}-description`}
+              label="Descripción"
+              name="description"
+              rows={3}
+            />
+            <TextField
+              defaultValue={offer.conditions}
+              error={errors.conditions}
+              id={`${offer.id}-conditions`}
+              label="Condiciones"
+              name="conditions"
+            />
+          </div>
+        </div>
       </fieldset>
 
       <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
@@ -153,7 +157,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
           Vigencia
         </legend>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-[repeat(2,minmax(0,16rem))]">
           <TextField
             defaultValue={offer.validFrom}
             error={errors.validFrom}

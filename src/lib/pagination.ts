@@ -65,6 +65,34 @@ export function paginate<T>(
   };
 }
 
+export type PageNumber = number | "ellipsis";
+
+// Up to seven pages fit without compression; beyond that, keep the first, last
+// and the pages around the current one.
+export function pageNumbers(page: number, totalPages: number): PageNumber[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const visible = new Set(
+    [1, totalPages, page - 1, page, page + 1].filter(
+      (value) => value >= 1 && value <= totalPages,
+    ),
+  );
+  const sorted = [...visible].sort((a, b) => a - b);
+  const result: PageNumber[] = [];
+
+  sorted.forEach((value, index) => {
+    const previous = sorted[index - 1];
+    if (previous !== undefined && value - previous > 1) {
+      result.push("ellipsis");
+    }
+    result.push(value);
+  });
+
+  return result;
+}
+
 export function pageHref(
   basePath: string,
   params: Record<string, string | undefined>,

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
+import { StatusPill, type StatusTone } from "@/components/status-pill";
 import { changedFields } from "@/lib/audit/changes";
 import {
   auditHistory,
@@ -31,6 +33,17 @@ const actionLabel: Record<AuditAction, string> = {
   create: "Creó",
   archive: "Archivó",
   unarchive: "Desarchivó",
+};
+
+const actionTone: Record<AuditAction, StatusTone> = {
+  approve: "success",
+  reject: "danger",
+  edit: "neutral",
+  withdraw: "warning",
+  restore: "success",
+  create: "success",
+  archive: "neutral",
+  unarchive: "success",
 };
 
 // The snapshots carry who reviewed the offer and when, but the entry header
@@ -111,7 +124,9 @@ export default async function AuditPage({
   if (data === null) {
     return (
       <main className="mx-auto w-full max-w-6xl px-5 py-12">
-        <h1 className="text-2xl font-semibold tracking-tight">Historial de cambios</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Historial de cambios
+        </h1>
         <p className="text-muted mt-2 text-sm" role="alert">
           No se pudo leer el historial ahora mismo. Inténtalo de nuevo.
         </p>
@@ -161,7 +176,7 @@ export default async function AuditPage({
       </p>
 
       {entries.length > 0 ? (
-        <ul className="mt-8 grid gap-0">
+        <ul className="mt-8">
           {entries.map((entry) => {
             const changes = changedFields(entry.before, entry.after).filter(
               (change) => !redundantInHistory.has(change.field),
@@ -169,14 +184,14 @@ export default async function AuditPage({
             const phrase = entityPhrase(entry);
 
             return (
-              <li
-                className="border-line border-b py-4 first:border-t"
-                key={entry.id}
-              >
+              <AdminRow key={entry.id}>
                 <p className="text-sm">
                   <span className="font-medium">{entry.userEmail}</span>{" "}
+                  <StatusPill tone={actionTone[entry.action]}>
+                    {actionLabel[entry.action]}
+                  </StatusPill>{" "}
                   <span className="text-muted">
-                    {actionLabel[entry.action]} {phrase.noun}{" "}
+                    {phrase.noun}{" "}
                     <span className="text-ink">{phrase.name}</span>
                   </span>
                 </p>
@@ -185,7 +200,7 @@ export default async function AuditPage({
                 </p>
 
                 {changes.length > 0 ? (
-                  <dl className="border-line mt-3 grid gap-1 border-t pt-3 text-sm">
+                  <dl className="mt-2 grid gap-1 text-sm">
                     {changes.map((change) => (
                       <div className="flex flex-wrap gap-x-2" key={change.field}>
                         <dt className="text-muted">
@@ -203,7 +218,7 @@ export default async function AuditPage({
                     ))}
                   </dl>
                 ) : null}
-              </li>
+              </AdminRow>
             );
           })}
         </ul>
@@ -213,6 +228,8 @@ export default async function AuditPage({
         buildHref={(page) => pageHref("/admin/historial", {}, "pagina", page)}
         label="Paginación del historial de cambios"
         page={currentPage}
+        pageSize={HISTORY_PER_PAGE}
+        total={total}
         totalPages={totalPages}
       />
     </main>

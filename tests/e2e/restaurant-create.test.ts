@@ -20,9 +20,15 @@ async function signIn(page: Page): Promise<void> {
 }
 
 // Each restaurant in the directory now carries its own edit form, so the create
-// form is addressed by its accessible name instead of by a bare label.
+// form is addressed by its accessible name instead of by a bare label. It now
+// opens from the “Agregar restaurante” disclosure like the primary action.
 function createForm(page: Page) {
   return page.getByRole("form", { name: "Crear restaurante" });
+}
+
+async function openCreateForm(page: Page) {
+  await page.getByText("Agregar restaurante", { exact: true }).click();
+  return createForm(page);
 }
 
 test("creates a restaurant from the panel and it appears in the directory", async ({
@@ -36,7 +42,7 @@ test("creates a restaurant from the panel and it appears in the directory", asyn
     page.getByRole("heading", { level: 1, name: "Restaurantes" }),
   ).toBeVisible();
 
-  const form = createForm(page);
+  const form = await openCreateForm(page);
   await form.getByLabel("Nombre").fill("Sabor Local");
   await form.getByLabel("Categoría").selectOption("parrilla");
   await form.getByLabel("Barrio").selectOption("maldonado");
@@ -55,7 +61,7 @@ test("rejects an account that is not a handle, without writing", async ({
   await page.goto("/admin/restaurantes");
   await ready(page);
 
-  const form = createForm(page);
+  const form = await openCreateForm(page);
   await form.getByLabel("Nombre").fill("Malo");
   await form.getByLabel("Categoría").selectOption("parrilla");
   await form.getByLabel("Cuenta de Instagram").fill("cuenta con espacios");
