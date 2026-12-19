@@ -20,7 +20,9 @@ export function contentSecurityPolicyFor(
     "img-src 'self' blob: data:",
     "font-src 'self'",
     // Sentry reports browser errors to its ingest host from the page itself.
-    "connect-src 'self' https://*.ingest.sentry.io",
+    // The US-region DSN lives under ingest.us.sentry.io, which the plain
+    // ingest.sentry.io wildcard does not match.
+    "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
