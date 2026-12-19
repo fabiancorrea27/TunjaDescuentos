@@ -35,7 +35,9 @@ describe("contentSecurityPolicy", () => {
   });
 
   it("lets Sentry report from the browser", () => {
-    expect(directive("connect-src")).toContain("https://*.ingest.sentry.io");
+    const connectSource = directive("connect-src") ?? "";
+    expect(connectSource).toContain("https://*.ingest.sentry.io");
+    expect(connectSource).toContain("https://*.ingest.us.sentry.io");
   });
 });
 
