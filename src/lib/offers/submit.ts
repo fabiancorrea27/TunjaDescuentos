@@ -1,6 +1,15 @@
 import { prisma } from "@/lib/db";
 import type { OfferSubmission } from "@/lib/offers/submission";
 
+export async function findSubmittableRestaurant(
+  id: string,
+): Promise<{ id: string } | null> {
+  return prisma.restaurant.findUnique({
+    where: { id, moderation: "approved", archivedAt: null },
+    select: { id: true },
+  });
+}
+
 function toDate(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }

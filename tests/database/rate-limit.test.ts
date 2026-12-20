@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
@@ -6,8 +8,10 @@ import {
   consumeSignInAttempt,
 } from "@/lib/auth/login-rate-limit";
 import {
+  consumeIngestRequest,
   consumeRestaurantSubmission,
   consumeSubmission,
+  pruneIngestWindows,
   pruneRestaurantSubmissionWindows,
   pruneSubmissionWindows,
 } from "@/lib/offers/rate-limit";
@@ -210,5 +214,88 @@ describe("pruneRestaurantSubmissionWindows", () => {
       `submit-offer:${ip}:${current}`,
       `submit-restaurant:${ip}:${current}`,
     ]);
+  });
+});
+
+describe("consumeIngestRequest", () => {
+  const token = "ingest-token-long-enough-to-be-a-secret";
+  const otherToken = "another-ingest-token-long-enough-to-pass";
+
+  it("allows sixty requests in a window and refuses the sixty-first", async () => {
+    for (let attempt = 1; attempt <= 60; attempt += 1) {
+      expect(await consumeIngestRequest(token)).toBe(true);
+    }
+
+    expect(await consumeIngestRequest(token)).toBe(false);
+  });
+
+  it("counts tokens separately, so one caller cannot lock out another", async () => {
+    for (let attempt = 1; attempt <= 61; attempt += 1) {
+      await consumeIngestRequest(token);
+    }
+
+    expect(await consumeIngestRequest(otherToken)).toBe(true);
+  });
+
+  it("does not store the raw token in the key", async () => {
+    await consumeIngestRequest(token);
+
+    const rows = await prisma.rateLimit.findMany({ select: { key: true } });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].key).not.toContain(token);
+    expect(rows[0].key).toMatch(/^ingest:[0-9a-f]{32}:\d+$/);
+  });
+});
+
+describe("pruneIngestWindows", () => {
+  const hour = 60 * 60 * 1000;
+  const token = "ingest-token-long-enough-to-be-a-secret";
+  const otherToken = "another-ingest-token-long-enough-to-pass";
+
+  function keyFor(value: string, window: number): string {
+    const digest = createHash("sha256").update(value).digest("hex").slice(0, 32);
+    return `ingest:${digest}:${window}`;
+  }
+
+  it("removes only this token's own expired windows", async () => {
+    const now = Date.now();
+    const current = Math.floor(now / hour);
+
+    await prisma.rateLimit.createMany({
+      data: [
+        {
+          id: "ingest-old",
+          key: keyFor(token, current - 1),
+          count: 2,
+          lastRequest: now,
+        },
+        {
+          id: "ingest-current",
+          key: keyFor(token, current),
+          count: 1,
+          lastRequest: now,
+        },
+        {
+          id: "other-old",
+          key: keyFor(otherToken, current - 1),
+          count: 3,
+          lastRequest: now,
+        },
+      ],
+    });
+
+    await pruneIngestWindows(token, now);
+
+    const left = (
+      await prisma.rateLimit.findMany({ select: { key: true } })
+    )
+      .map((row) => row.key)
+      .sort();
+
+    expect(left).toEqual([
+      keyFor(otherToken, current - 1),
+      keyFor(token, current),
+    ].sort());
   });
 });

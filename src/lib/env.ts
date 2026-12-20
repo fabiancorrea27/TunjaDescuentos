@@ -32,6 +32,15 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     );
   }
 
+  if (
+    source.VERCEL_ENV === "production" &&
+    new URL(parsed.data.NEXT_PUBLIC_SITE_URL).protocol !== "https:"
+  ) {
+    throw new Error(
+      "Invalid environment, check .env.example:\nNEXT_PUBLIC_SITE_URL: must use https in production",
+    );
+  }
+
   return parsed.data;
 }
 

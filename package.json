@@ -20,6 +20,7 @@
     "db:test:up": "docker compose up -d db-test",
     "db:migrate": "prisma migrate deploy",
     "db:admin": "tsx prisma/seed-admin.ts",
+    "db:admin:password": "tsx prisma/seed-admin.ts --update-password",
     "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "accounts:export": "tsx scripts/export-accounts.mts"
   },
@@ -48,5 +49,8 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

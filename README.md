@@ -33,7 +33,7 @@ npm run stack                        # database, migrations, seed, dev server
 
 `npm run stack` brings up Postgres from `compose.yml`, applies the migrations, seeds the sample catalogue and the single admin account, and starts `next dev` on port 3000. If port 3000 is already taken it says so and stops rather than serving the wrong app.
 
-The app refuses to start without four of them: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `INGEST_TOKEN`. Each is documented in `.env.example`, and the two secrets have a generator command in the comment above them — `src/lib/env.ts` validates the whole set at startup and names the missing one instead of failing later. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read by `npm run db:admin`, which creates the single admin account and leaves the password untouched if the account already exists. `NEXT_PUBLIC_SENTRY_DSN` is optional: with no value the SDK stays silent, which is what a local checkout wants.
+The app refuses to start without four of them: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `INGEST_TOKEN`. Each is documented in `.env.example`, and the two secrets have a generator command in the comment above them — `src/lib/env.ts` validates the whole set at startup and names the missing one instead of failing later. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read by `npm run db:admin`, which creates the single admin account and leaves the password untouched if the account already exists. `npm run db:admin:password` rotates that existing admin password instead, which is the recovery path when it is forgotten. `NEXT_PUBLIC_SENTRY_DSN` is optional: with no value the SDK stays silent, which is what a local checkout wants.
 
 To write data from the scraper instead of the seed, see the
 [`InstagramScraper`](https://github.com/fabiancorrea27/InstagramScraper)
@@ -138,7 +138,7 @@ A Prisma message is sanitized before it is logged. Prisma prefixes the cause wit
 
 ## Search and indexing
 
-`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production.
+`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production. `VERCEL_ENV=production` makes `src/lib/env.ts` reject an `http://` origin.
 
 Every public page sets a Spanish title and description with the city (`Ofertas de restaurantes en Tunja` in the home title and H1), and the public layout emits a `WebSite` JSON-LD entity in addition to each page's `ItemList`, `Restaurant` or `Offer` block. Restaurant and offer pages never invent phone numbers, street addresses, opening hours or photos: the database does not hold those fields.
 
