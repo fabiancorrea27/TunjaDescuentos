@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { JsonLd } from "@/components/json-ld";
 import { NavLinks } from "@/components/nav-links";
+import { buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -28,6 +30,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <div className="flex-1" id="contenido" tabIndex={-1}>
         {children}
       </div>
+
+      <JsonLd data={buildWebSiteJsonLd()} />
 
       <footer className="border-line mt-12 border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-5 py-6 text-sm text-muted">

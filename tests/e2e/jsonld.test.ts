@@ -16,6 +16,23 @@ async function jsonLd(page: import("@playwright/test").Page): Promise<Node[]> {
   return blocks.map((block) => JSON.parse(block) as Node);
 }
 
+test("the public layout exposes the WebSite entity", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+
+  const blocks = await jsonLd(page);
+  const site = blocks.find((block) => block["@type"] === "WebSite");
+
+  expect(site).toMatchObject({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Ofertas Tunja",
+    alternateName: "Ofertas de restaurantes en Tunja",
+    url: "http://localhost:3100/",
+    inLanguage: "es-CO",
+  });
+});
+
 test("the home page describes its list with an ItemList in order", async ({
   page,
 }) => {

@@ -1,6 +1,6 @@
 import type { OfferWithRestaurant, Restaurant } from "@/lib/offers/types";
 import { neighbourhoodLabel } from "@/lib/restaurants/options";
-import { siteUrl } from "@/lib/site";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 export type JsonLd = Record<string, unknown>;
 
@@ -25,6 +25,19 @@ function restaurantNode(restaurant: Restaurant): JsonLd {
       addressCountry: "CO",
     },
     ...(area === null ? {} : { areaServed: area }),
+  };
+}
+
+export function buildWebSiteJsonLd(): JsonLd {
+  return {
+    "@context": CONTEXT,
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: siteName,
+    alternateName: "Ofertas de restaurantes en Tunja",
+    url: `${siteUrl}/`,
+    description: siteDescription,
+    inLanguage: "es-CO",
   };
 }
 
