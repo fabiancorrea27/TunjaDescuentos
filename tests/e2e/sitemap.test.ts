@@ -16,6 +16,10 @@ test("lists the public pages, the restaurants and the offers that are still runn
   expect(xml).toContain("<loc>http://localhost:3100/</loc>");
   expect(xml).toContain("<loc>http://localhost:3100/semana</loc>");
   expect(xml).toContain("<loc>http://localhost:3100/restaurantes</loc>");
+  expect(xml).toContain("<loc>http://localhost:3100/enviar</loc>");
+  expect(xml).toContain(
+    "<loc>http://localhost:3100/agregar-restaurante</loc>",
+  );
   expect(xml).toContain(
     "<loc>http://localhost:3100/restaurantes/e2e-cafe</loc>",
   );

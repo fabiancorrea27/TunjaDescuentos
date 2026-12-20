@@ -5,4 +5,4 @@ export const siteUrl = env.NEXT_PUBLIC_SITE_URL;
 export const siteName = "Ofertas Tunja";
 
 export const siteDescription =
-  "Ofertas de restaurantes de Tunja, actualizadas desde Instagram.";
+  "Ofertas y descuentos de restaurantes en Tunja, actualizadas desde Instagram.";

@@ -62,7 +62,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <header className="border-line border-b pb-6">
         <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Ofertas Tunja
+          Ofertas de restaurantes en Tunja
         </h1>
         {offers.length > 0 ? (
           <p className="text-muted mt-2 text-sm">{summary}</p>

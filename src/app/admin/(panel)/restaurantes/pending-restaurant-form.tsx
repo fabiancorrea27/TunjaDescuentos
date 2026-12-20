@@ -18,7 +18,7 @@ function SubmitButton() {
 
   return (
     <button
-      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
+      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center self-start rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
       disabled={pending}
       type="submit"
     >
@@ -55,7 +55,7 @@ function Field({
       <input
         aria-describedby={error ? errorId : hint ? hintId : undefined}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue}
         id={id}
         name={name}
@@ -111,7 +111,7 @@ function SelectField({
       <select
         aria-describedby={error ? errorId : hint ? hintId : undefined}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue ?? ""}
         id={id}
         name={name}
@@ -173,7 +173,7 @@ export function PendingRestaurantForm({
   return (
     <form
       action={action}
-      className="mt-4 flex flex-col gap-4"
+      className="mt-4 flex w-full max-w-5xl flex-col gap-4"
       key={attempt}
       noValidate
     >
@@ -186,53 +186,55 @@ export function PendingRestaurantForm({
         </p>
       ) : null}
 
-      <Field
-        defaultValue={initial("name", restaurant.name)}
-        error={errors.name}
-        hint="El nombre que verá quien visite el sitio."
-        id={`${prefix}-name`}
-        label="Nombre"
-        name="name"
-      />
-      <SelectField
-        defaultValue={initial("category", restaurant.category)}
-        error={errors.category}
-        hint="De la lista, para que el filtro público no se parta en dos."
-        id={`${prefix}-category`}
-        label="Categoría"
-        name="category"
-        options={RESTAURANT_CATEGORIES}
-        placeholder="Elige la categoría"
-      />
-      <SelectField
-        defaultValue={initial("neighbourhood", restaurant.neighbourhood ?? "")}
-        error={errors.neighbourhood}
-        groups={neighbourhoodsByZone().map((group) => ({
-          label: group.zone.label,
-          options: group.options,
-        }))}
-        hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-        id={`${prefix}-neighbourhood`}
-        label="Barrio"
-        name="neighbourhood"
-        placeholder="Elige el barrio"
-      />
-      <Field
-        defaultValue={initial("account", restaurant.account ?? "")}
-        error={errors.account}
-        hint="La cuenta de Instagram sin el @."
-        id={`${prefix}-account`}
-        label="Cuenta de Instagram"
-        name="account"
-      />
-      <Field
-        defaultValue={initial("id", restaurant.id)}
-        error={errors.id}
-        hint="Sale en la URL: /restaurantes/tu-identificador"
-        id={`${prefix}-id`}
-        label="Identificador"
-        name="id"
-      />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Field
+          defaultValue={initial("name", restaurant.name)}
+          error={errors.name}
+          hint="El nombre que verá quien visite el sitio."
+          id={`${prefix}-name`}
+          label="Nombre"
+          name="name"
+        />
+        <SelectField
+          defaultValue={initial("category", restaurant.category)}
+          error={errors.category}
+          hint="De la lista, para que el filtro público no se parta en dos."
+          id={`${prefix}-category`}
+          label="Categoría"
+          name="category"
+          options={RESTAURANT_CATEGORIES}
+          placeholder="Elige la categoría"
+        />
+        <SelectField
+          defaultValue={initial("neighbourhood", restaurant.neighbourhood ?? "")}
+          error={errors.neighbourhood}
+          groups={neighbourhoodsByZone().map((group) => ({
+            label: group.zone.label,
+            options: group.options,
+          }))}
+          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
+          id={`${prefix}-neighbourhood`}
+          label="Barrio"
+          name="neighbourhood"
+          placeholder="Elige el barrio"
+        />
+        <Field
+          defaultValue={initial("account", restaurant.account ?? "")}
+          error={errors.account}
+          hint="La cuenta de Instagram sin el @."
+          id={`${prefix}-account`}
+          label="Cuenta de Instagram"
+          name="account"
+        />
+        <Field
+          defaultValue={initial("id", restaurant.id)}
+          error={errors.id}
+          hint="Sale en la URL: /restaurantes/tu-identificador"
+          id={`${prefix}-id`}
+          label="Identificador"
+          name="id"
+        />
+      </div>
 
       <SubmitButton />
     </form>

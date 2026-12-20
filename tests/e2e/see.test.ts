@@ -10,7 +10,10 @@ test("lists the offers that are valid today and leaves out the pending and the u
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Ofertas Tunja" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Ofertas de restaurantes en Tunja",
+    }),
   ).toBeVisible();
 
   const grid = page.getByRole("region", { name: "Ofertas vigentes" });

@@ -18,7 +18,7 @@ function SaveButton() {
 
   return (
     <button
-      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
+      className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center justify-center self-start rounded-lg px-4 text-sm font-medium transition-[background-color] disabled:opacity-70"
       disabled={pending}
       type="submit"
     >
@@ -49,7 +49,7 @@ function TextField({ id, name, label, hint, defaultValue, error }: FieldProps) {
       <input
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue}
         id={id}
         name={name}
@@ -117,7 +117,7 @@ function SelectField({
       <select
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue}
         id={id}
         name={name}
@@ -169,7 +169,7 @@ export function EditRestaurantForm({
   const errors = state.status === "invalid" ? state.errors : {};
 
   return (
-    <form action={action} className="mt-4 flex flex-col gap-6" noValidate>
+    <form action={action} className="mt-4 flex w-full max-w-5xl flex-col gap-6" noValidate>
       <input name="id" type="hidden" value={restaurant.id} />
 
       {state.status === "ok" ? (
@@ -191,37 +191,39 @@ export function EditRestaurantForm({
           Lo que se publica
         </legend>
 
-        <TextField
-          defaultValue={restaurant.name}
-          error={errors.name}
-          hint="El nombre que verá quien visite el sitio."
-          id={`${restaurant.id}-name`}
-          label="Nombre"
-          name="name"
-        />
-        <SelectField
-          defaultValue={restaurant.category}
-          error={errors.category}
-          hint="De la lista, para que el filtro público no se parta en dos."
-          id={`${restaurant.id}-category`}
-          label="Categoría"
-          name="category"
-          options={RESTAURANT_CATEGORIES}
-          placeholder="Elige la categoría"
-        />
-        <SelectField
-          defaultValue={restaurant.neighbourhood ?? ""}
-          error={errors.neighbourhood}
-          groups={neighbourhoodsByZone().map((group) => ({
-            label: group.zone.label,
-            options: group.options,
-          }))}
-          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-          id={`${restaurant.id}-neighbourhood`}
-          label="Barrio"
-          name="neighbourhood"
-          placeholder="Elige el barrio"
-        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <TextField
+            defaultValue={restaurant.name}
+            error={errors.name}
+            hint="El nombre que verá quien visite el sitio."
+            id={`${restaurant.id}-name`}
+            label="Nombre"
+            name="name"
+          />
+          <SelectField
+            defaultValue={restaurant.category}
+            error={errors.category}
+            hint="De la lista, para que el filtro público no se parta en dos."
+            id={`${restaurant.id}-category`}
+            label="Categoría"
+            name="category"
+            options={RESTAURANT_CATEGORIES}
+            placeholder="Elige la categoría"
+          />
+          <SelectField
+            defaultValue={restaurant.neighbourhood ?? ""}
+            error={errors.neighbourhood}
+            groups={neighbourhoodsByZone().map((group) => ({
+              label: group.zone.label,
+              options: group.options,
+            }))}
+            hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
+            id={`${restaurant.id}-neighbourhood`}
+            label="Barrio"
+            name="neighbourhood"
+            placeholder="Elige el barrio"
+          />
+        </div>
       </fieldset>
 
       <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
@@ -229,18 +231,23 @@ export function EditRestaurantForm({
           Cómo se vincula con el scraper
         </legend>
 
-        <TextField
-          defaultValue={restaurant.account ?? ""}
-          error={errors.account}
-          hint="La cuenta de Instagram sin el @. Es la que el ingest busca para asignarle las ofertas."
-          id={`${restaurant.id}-account`}
-          label="Cuenta de Instagram"
-          name="account"
-        />
-        <p className="text-muted text-xs">
-          El identificador no se puede cambiar: es la dirección pública del
-          restaurante (<span className="text-ink">/restaurantes/{restaurant.id}</span>).
-        </p>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:items-start">
+          <TextField
+            defaultValue={restaurant.account ?? ""}
+            error={errors.account}
+            hint="La cuenta de Instagram sin el @. Es la que el ingest busca para asignarle las ofertas."
+            id={`${restaurant.id}-account`}
+            label="Cuenta de Instagram"
+            name="account"
+          />
+          <div className="flex flex-col gap-1.5">
+            <span className="text-ink text-sm font-medium">Identificador</span>
+            <p className="text-muted text-xs text-pretty">
+              No se puede cambiar: es la dirección pública del restaurante (
+              <span className="text-ink">/restaurantes/{restaurant.id}</span>).
+            </p>
+          </div>
+        </div>
       </fieldset>
 
       <SaveButton />

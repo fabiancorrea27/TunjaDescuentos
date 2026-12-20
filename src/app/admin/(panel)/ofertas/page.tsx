@@ -5,13 +5,16 @@ import {
   withdrawPublishedOffer,
 } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
+import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { StatusPill } from "@/components/status-pill";
 import { formatDay } from "@/lib/dates";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
   getPublishedOffers,
   getWithdrawnOffers,
+  type PublishedOffer,
 } from "@/lib/moderation/published";
 import {
   ADMIN_PER_PAGE,
@@ -19,6 +22,7 @@ import {
   paginate,
   parsePage,
 } from "@/lib/pagination";
+import { firstParam, matchesSearch } from "@/lib/search";
 
 export const instant = false;
 
@@ -27,8 +31,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PublishedOffers({ searchParams }: PageProps<"/admin/ofertas">) {
+export default async function PublishedOffers({
+  searchParams,
+}: PageProps<"/admin/ofertas">) {
   const params = await searchParams;
+  const query = firstParam(params.buscar)?.trim() ?? "";
   const data = await readOrUnavailable(() =>
     Promise.all([getPublishedOffers(), getWithdrawnOffers()]),
   );
@@ -59,19 +66,29 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
     ).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-  const requested = Array.isArray(params.restaurante)
-    ? params.restaurante[0]
-    : params.restaurante;
+  const requested = firstParam(params.restaurante);
   const selected =
     requested !== undefined && restaurants.some((r) => r.id === requested)
       ? requested
       : undefined;
 
-  const offers =
-    selected === undefined
-      ? allOffers
-      : allOffers.filter((offer) => offer.restaurantId === selected);
+  const matchesQuery = (offer: PublishedOffer): boolean =>
+    matchesSearch(
+      query,
+      offer.title,
+      offer.restaurantName,
+      offer.description,
+      offer.value,
+    );
+  const matchesRestaurant = (offer: PublishedOffer): boolean =>
+    selected === undefined || offer.restaurantId === selected;
 
+  const offers = allOffers.filter(
+    (offer) => matchesQuery(offer) && matchesRestaurant(offer),
+  );
+  const withdrawnOffers = withdrawn.filter(
+    (offer) => matchesQuery(offer) && matchesRestaurant(offer),
+  );
   const selectedName = restaurants.find((r) => r.id === selected)?.name;
 
   const publishedPage = paginate(
@@ -80,32 +97,72 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
     ADMIN_PER_PAGE,
   );
   const withdrawnPage = paginate(
-    withdrawn,
+    withdrawnOffers,
     parsePage(params["pagina-retiradas"]),
     ADMIN_PER_PAGE,
   );
+
+  const description =
+    allOffers.length === 0
+      ? "No hay ofertas publicadas."
+      : offers.length === 0
+        ? selected === undefined
+          ? query !== ""
+            ? "No hay ofertas publicadas con esa búsqueda."
+            : "No hay ofertas publicadas."
+          : query !== ""
+            ? `No hay ofertas publicadas de ${selectedName} con esa búsqueda.`
+            : `No hay ofertas publicadas de ${selectedName}.`
+        : selected === undefined
+          ? query !== ""
+            ? `${offers.length} ${
+                offers.length === 1
+                  ? "oferta publicada"
+                  : "ofertas publicadas"
+              } con esa búsqueda.`
+            : `${allOffers.length} ${
+                allOffers.length === 1
+                  ? "oferta publicada"
+                  : "ofertas publicadas"
+              }. Puedes corregir sus datos o retirarla del catálogo.`
+          : query !== ""
+            ? `${offers.length} ${offers.length === 1 ? "oferta" : "ofertas"} de ${selectedName} con esa búsqueda.`
+            : `${offers.length} ${offers.length === 1 ? "oferta" : "ofertas"} de ${selectedName}.`;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">
         Ofertas publicadas
       </h1>
-      <p className="text-muted mt-2 text-sm tabular-nums">
-        {allOffers.length === 0
-          ? "No hay ofertas publicadas."
-          : selected === undefined
-            ? `${allOffers.length} ${
-                allOffers.length === 1 ? "oferta publicada" : "ofertas publicadas"
-              }. Puedes corregir sus datos o retirarla del catálogo.`
-            : `${offers.length} ${
-                offers.length === 1 ? "oferta" : "ofertas"
-              } de ${selectedName}.`}
-      </p>
+      <p className="text-muted mt-2 text-sm tabular-nums">{description}</p>
 
-      {restaurants.length > 1 ? (
-        <form className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5" method="get">
+      <form
+        aria-label="Filtrar ofertas publicadas"
+        className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5"
+        method="get"
+      >
+        <div className="flex flex-col gap-1.5">
+          <label
+            className="text-muted text-xs tracking-[0.12em] uppercase"
+            htmlFor="ofertas-buscar"
+          >
+            Buscar
+          </label>
+          <input
+            className="border-line bg-surface text-ink h-11 w-64 max-w-full rounded-lg border px-3 text-sm"
+            defaultValue={query}
+            id="ofertas-buscar"
+            name="buscar"
+            placeholder="Título, restaurante o valor"
+            type="search"
+          />
+        </div>
+        {restaurants.length > 1 ? (
           <div className="flex flex-col gap-1.5">
-            <label className="text-muted text-xs tracking-[0.12em] uppercase" htmlFor="restaurante">
+            <label
+              className="text-muted text-xs tracking-[0.12em] uppercase"
+              htmlFor="restaurante"
+            >
               Restaurante
             </label>
             <select
@@ -122,26 +179,30 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
               ))}
             </select>
           </div>
-          <button
-            className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-            type="submit"
+        ) : null}
+        <button
+          className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+          type="submit"
+        >
+          Filtrar
+        </button>
+        {selected !== undefined || query !== "" ? (
+          <a
+            className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            href="/admin/ofertas"
           >
-            Filtrar
-          </button>
-          {selected !== undefined ? (
-            <a
-              className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-              href="/admin/ofertas"
-            >
-              Quitar filtro
-            </a>
-          ) : null}
-        </form>
-      ) : null}
+            Quitar filtro
+          </a>
+        ) : null}
+      </form>
 
       {allOffers.length > 0 && offers.length === 0 ? (
         <p className="text-muted mt-8 text-sm">
-          No hay ofertas publicadas de {selectedName}.{" "}
+          {selectedName === undefined
+            ? "No hay ofertas publicadas con esa búsqueda."
+            : query !== ""
+              ? `No hay ofertas publicadas de ${selectedName} con esa búsqueda.`
+              : `No hay ofertas publicadas de ${selectedName}.`}{" "}
           <a
             className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
             href="/admin/ofertas"
@@ -152,26 +213,39 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
       ) : null}
 
       {offers.length > 0 ? (
-        <ul className="mt-8 grid gap-0 md:grid-cols-2 md:gap-x-12">
+        <ul className="mt-6">
           {publishedPage.items.map((offer) => (
-            <li
-              className="border-line flex flex-col border-b py-5 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
-              key={offer.id}
-            >
-              <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
-                {offer.restaurantName}
-              </p>
-              <h2 className="mt-1 text-lg font-semibold">{offer.title}</h2>
+            <AdminRow key={offer.id}>
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
+                    {offer.restaurantName}
+                  </p>
+                  <StatusPill tone="success">Publicada</StatusPill>
+                </div>
+                <form action={withdrawPublishedOffer} className="shrink-0">
+                  <input name="id" type="hidden" value={offer.id} />
+                  <PendingButton
+                    className="text-muted hover:text-danger inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+                    pendingLabel="Retirando…"
+                  >
+                    Retirar del catálogo
+                  </PendingButton>
+                </form>
+              </div>
+              <h2 className="mt-1 text-base font-semibold sm:text-lg">
+                {offer.title}
+              </h2>
               <p className="text-muted mt-1 line-clamp-2 max-w-[70ch] text-sm">
                 {offer.description}
               </p>
-              <p className="text-muted mt-3 text-xs tabular-nums">
+              <p className="text-muted mt-2 text-xs tabular-nums">
                 Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)} ·{" "}
                 {offer.value}
               </p>
 
-              <details className="group border-line mt-4 border-t pt-3">
-                <summary className="text-ink hover:bg-canvas inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <details className="group mt-1">
+                <summary className="text-muted hover:text-ink inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
                   <span className="group-open:hidden">Editar</span>
                   <span className="hidden group-open:inline">Cerrar</span>
                   <svg
@@ -192,20 +266,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
 
                 <EditOfferForm offer={offer} />
               </details>
-
-              <form
-                action={withdrawPublishedOffer}
-                className="border-line mt-auto border-t pt-3"
-              >
-                <input name="id" type="hidden" value={offer.id} />
-                <PendingButton
-                  className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-4 text-sm"
-                  pendingLabel="Retirando…"
-                >
-                  Retirar del catálogo
-                </PendingButton>
-              </form>
-            </li>
+            </AdminRow>
           ))}
         </ul>
       ) : null}
@@ -215,6 +276,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
           pageHref(
             "/admin/ofertas",
             {
+              buscar: query || undefined,
               restaurante: selected,
               "pagina-retiradas":
                 withdrawnPage.page > 1 ? String(withdrawnPage.page) : undefined,
@@ -225,10 +287,12 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
         }
         label="Paginación de ofertas publicadas"
         page={publishedPage.page}
+        pageSize={ADMIN_PER_PAGE}
+        total={publishedPage.total}
         totalPages={publishedPage.totalPages}
       />
 
-      {withdrawn.length > 0 ? (
+      {withdrawnOffers.length > 0 ? (
         <section className="mt-14">
           <h2 className="text-lg font-semibold tracking-tight">
             Retiradas del catálogo
@@ -238,21 +302,22 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
             intactos.
           </p>
 
-          <ul className="mt-6 grid gap-0 md:grid-cols-2 md:gap-x-12">
+          <ul className="mt-6">
             {withdrawnPage.items.map((offer) => (
-              <li
-                className="border-line border-b py-4 md:[&:nth-child(2)]:border-t md:[&:first-child]:border-t"
-                key={offer.id}
-              >
-                <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
-                  {offer.restaurantName}
-                </p>
+              <AdminRow key={offer.id}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
+                    {offer.restaurantName}
+                  </p>
+                  <StatusPill tone="neutral">Retirada</StatusPill>
+                </div>
                 <h3 className="mt-1 font-semibold">{offer.title}</h3>
                 <p className="text-muted mt-1 text-xs tabular-nums">
-                  Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)}
+                  Del {formatDay(offer.validFrom)} al {formatDay(offer.validTo)} ·{" "}
+                  {offer.value}
                 </p>
 
-                <form action={restorePublishedOffer} className="mt-4">
+                <form action={restorePublishedOffer} className="mt-3">
                   <input name="id" type="hidden" value={offer.id} />
                   <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
@@ -261,7 +326,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
                     Restaurar
                   </PendingButton>
                 </form>
-              </li>
+              </AdminRow>
             ))}
           </ul>
 
@@ -270,6 +335,7 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
               pageHref(
                 "/admin/ofertas",
                 {
+                  buscar: query || undefined,
                   restaurante: selected,
                   pagina:
                     publishedPage.page > 1
@@ -282,6 +348,8 @@ export default async function PublishedOffers({ searchParams }: PageProps<"/admi
             }
             label="Paginación de ofertas retiradas"
             page={withdrawnPage.page}
+            pageSize={ADMIN_PER_PAGE}
+            total={withdrawnPage.total}
             totalPages={withdrawnPage.totalPages}
           />
         </section>

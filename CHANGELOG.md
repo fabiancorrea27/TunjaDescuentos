@@ -8,6 +8,36 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.10.0] — 2026-12-19
+
+The release that makes the moderation panel table-like and the public catalogue easier for Google to read: search, filters, status pills and numbered pagination in the admin; readable Sentry stack traces with release tags; and clearer Tunja titles, WebSite structured data and Search Console verification support.
+
+### Added
+
+- **Search, filters and numbered pagination in the admin.** An accent-insensitive, multi-word search helper (`src/lib/search.ts`) powers the moderation queue, published offers and restaurant directory; restaurants add category and state filters, offers keep the restaurant selector, and every filter lives in the URL, survives reload and is preserved by pagination links. `Pagination` now shows numbered pages with an ellipsis window and `Mostrando X–Y de Z` when given a total and page size, while `Página X de Y`, `Anterior` and `Siguiente` stay intact.
+- **Admin row and status primitives.** `AdminRow` renders borderless zebra rows; an open edit disclosure switches the row to `surface` and draws a 1px interior `outline-line` so it cannot merge with the next row. `StatusPill` pairs semantic tones with a dot and text label for pending, published, rejected, archived, withdrawn and audit actions.
+- **Restaurant directory rows.** The bordered two-column card grid becomes zebra rows with initials avatars, status pills, right-aligned metrics and compact row actions; `Agregar restaurante` opens from a primary-action disclosure. Pending, directory, rejected and archived sections keep their separate page parameters.
+- **Sentry source maps and release tags.** `withSentryConfig` uploads source maps after Turbopack production builds when `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` are set, and a failed upload warns instead of blocking the deployment. The release name resolves as `SENTRY_RELEASE` → `VERCEL_GIT_COMMIT_SHA` → `local` and is injected into client, server and edge `Sentry.init` calls.
+- **Search-facing metadata and structured data.** Titles, descriptions and H1s name the service and city (`Ofertas de restaurantes en Tunja`, `Restaurantes en Tunja`, `Ofertas de la próxima semana en Tunja`); offer descriptions lead with restaurant and Tunja; restaurant detail titles say `ofertas vigentes`; the public layout emits a `WebSite` JSON-LD entity; the sitemap includes `/enviar` and `/agregar-restaurante`; `GOOGLE_SITE_VERIFICATION` adds the Search Console meta tag.
+- **Tests and docs.** New unit tests cover normalized search, page-number windows, Sentry build settings and the `WebSite` JSON-LD; e2e covers admin search/filter, numbered pagination and the public `WebSite` block. `.env.example` and the README document Sentry build variables and Search Console / indexing guidance.
+
+### Changed
+
+- **Moderation queues and offer lists use zebra rows.** Queue, published, withdrawn and history views drop card borders in favour of `AdminRow`, status pills and compact header actions; search and filter controls sit above the lists. Archive and reject explanations moved from every row to the section description, and row actions (`Aprobar`/`Rechazar`, `Archivar`, `Retirar del catálogo`, `Rechazar` proposal) live in the header instead of stacking beneath an open form.
+- **Inline edit forms use responsive grids.** Edit offer, edit restaurant and pending-restaurant approval forms use 2–3 column field grids on desktop and one column on mobile, with a compact left-aligned save button (`self-start`) and `w-full` controls.
+- **Public descriptions include the city.** The root description reads `Ofertas y descuentos de restaurantes en Tunja, actualizadas desde Instagram.` and the default title starts with `Ofertas de restaurantes en Tunja hoy`.
+
+### Fixed
+
+- **CSP allows Sentry's US-region ingest host.** `connect-src` now permits `https://*.ingest.us.sentry.io` in addition to `https://*.ingest.sentry.io`; the regional DSN could not be reached before (verified in Chromium: HTTP 200 and zero console violations).
+- **320px form controls no longer overflow.** Inputs and selects use `w-full`, removing the 23px intrinsic-width overflow inside inline edit forms.
+- **The admin table formulas no longer look like cards.** Removing per-cell borders, adding zebra rows and moving actions to the header keep the panel readable at a glance.
+
+### Note
+
+- Google Search Console verification requires `GOOGLE_SITE_VERIFICATION` in Vercel and a redeploy; ranking positions and Google AI citations cannot be guaranteed by code. No Google Business Profile is created because the project is a web directory without a physical address.
+- The production URL is currently `https://tunjadescuentos-pi.vercel.app/`; no custom domain is configured yet.
+
 ## [0.9.0] — 2026-12-17
 
 The release that makes the catalogue readable a page at a time and gives every click an answer: public and panel lists paginate without losing filters, server actions report their progress, rejecting a pending offer asks first, and the development CSP finally allows React's debugging `eval()` without widening production.

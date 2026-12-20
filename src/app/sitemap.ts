@@ -17,6 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/",
     "/semana",
     "/restaurantes",
+    "/enviar",
+    "/agregar-restaurante",
     "/privacidad",
     "/terminos",
     ...(await offerReader.getRestaurants(today)).map(

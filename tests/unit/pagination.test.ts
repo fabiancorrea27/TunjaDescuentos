@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   pageHref,
+  pageNumbers,
   pageWindow,
   paginate,
   parsePage,
@@ -89,6 +90,19 @@ describe("paginate", () => {
       totalPages: 1,
       total: 0,
     });
+  });
+});
+
+describe("pageNumbers", () => {
+  it("lists every page when there are seven or fewer", () => {
+    expect(pageNumbers(1, 1)).toEqual([1]);
+    expect(pageNumbers(2, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("keeps the ends and the neighbors of the current page", () => {
+    expect(pageNumbers(1, 8)).toEqual([1, 2, "ellipsis", 8]);
+    expect(pageNumbers(4, 8)).toEqual([1, "ellipsis", 3, 4, 5, "ellipsis", 8]);
+    expect(pageNumbers(8, 8)).toEqual([1, "ellipsis", 7, 8]);
   });
 });
 

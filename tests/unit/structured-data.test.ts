@@ -6,12 +6,29 @@ import {
   buildItemListJsonLd,
   buildOfferJsonLd,
   buildRestaurantJsonLd,
+  buildWebSiteJsonLd,
   serializeJsonLd,
 } from "@/lib/seo/structured-data";
 import { siteUrl } from "@/lib/site";
 
 const today = new Date("2026-11-06T12:00:00Z");
 const offerReader = new InMemoryOfferRepository(fixtureCatalog);
+
+describe("buildWebSiteJsonLd", () => {
+  it("describes the site in Spanish with the city in its alternate name", () => {
+    const jsonLd = buildWebSiteJsonLd();
+
+    expect(jsonLd).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "Ofertas Tunja",
+      alternateName: "Ofertas de restaurantes en Tunja",
+      url: `${siteUrl}/`,
+      inLanguage: "es-CO",
+    });
+  });
+});
 
 describe("buildOfferJsonLd", () => {
   it("describes the offer with its validity window and seller", async () => {
