@@ -45,7 +45,7 @@ export async function generateMetadata({
   const place = spot === null ? "Tunja" : `${spot}, Tunja`;
 
   return {
-    title: restaurant.name,
+    title: `${restaurant.name}: ofertas vigentes`,
     description: `Ofertas vigentes de ${restaurant.name}, ${restaurant.category} en ${place}.`,
     alternates: { canonical: `/restaurantes/${restaurant.id}` },
   };

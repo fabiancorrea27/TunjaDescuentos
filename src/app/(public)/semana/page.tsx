@@ -24,7 +24,7 @@ import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Próximos siete días",
+  title: "Ofertas de la próxima semana en Tunja",
   description:
     "Ofertas de restaurantes de Tunja que empiezan en los próximos siete días.",
   alternates: { canonical: "/semana" },
@@ -78,7 +78,7 @@ export default async function WeekPage({
       <header className="border-line border-b pb-6">
         <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Próximos siete días
+          Próximos siete días en Tunja
         </h1>
         {offers.length > 0 ? (
           <p className="text-muted mt-2 text-sm">{summary}</p>

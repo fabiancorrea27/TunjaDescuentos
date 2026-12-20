@@ -3,7 +3,8 @@ import "./globals.css";
 
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const defaultTitle = `${siteName} · ofertas de restaurantes en Tunja`;
+const defaultTitle = "Ofertas de restaurantes en Tunja hoy · Ofertas Tunja";
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
     template: `%s · ${siteName}`,
   },
   description: siteDescription,
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {}),
   openGraph: {
     type: "website",
     locale: "es_CO",

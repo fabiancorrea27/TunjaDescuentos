@@ -136,6 +136,16 @@ That helper exists because of how errors serialize: `message` and `stack` are no
 
 A Prisma message is sanitized before it is logged. Prisma prefixes the cause with a quote of the source file it failed in, and those quoted lines carry whatever the call site held — an email, a submitted offer. Only the last line survives, so a duplicate key logs `Unique constraint failed on the constraint: user_email_key` and never the value that caused it. The rest stays in Sentry's stack trace, where it can be read but not scraped out of a log line. Neither the ingest token nor the bearer header is ever logged.
 
+## Search and indexing
+
+`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production.
+
+Every public page sets a Spanish title and description with the city (`Ofertas de restaurantes en Tunja` in the home title and H1), and the public layout emits a `WebSite` JSON-LD entity in addition to each page's `ItemList`, `Restaurant` or `Offer` block. Restaurant and offer pages never invent phone numbers, street addresses, opening hours or photos: the database does not hold those fields.
+
+Google Search Console verification uses the HTML-tag method: create the URL-prefix property for the deployed origin, copy the token from the HTML-tag step, set `GOOGLE_SITE_VERIFICATION` in Vercel for Production and Preview (see `.env.example`), and redeploy so `src/app/layout.tsx` renders the meta tag. Then submit `https://<origin>/sitemap.xml` in Search Console and use URL inspection → Request indexing for the home page and the main restaurant/offer pages.
+
+A Google Business Profile is separate from Search Console. It only applies if Ofertas Tunja is an eligible real local business with a physical address or service area; do not create one with invented address, hours, phone or photos. The restaurants in the directory have their own profiles, completed by their owners. Google AI Overviews/AI Mode have no separate submission form or `llms.txt` switch: they cite pages from the same index, so clear titles, unique useful content, freshness and external links/mentions are what improve the chance of appearing.
+
 ## Attribution
 
 Every offer belongs to the restaurant that published it. The directory does not rewrite captions into new promotions and does not claim authorship of the content; it indexes, orders and links back to the original post. A restaurant that wants its offers removed from the directory can ask and they will be taken down.
