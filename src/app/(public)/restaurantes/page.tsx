@@ -16,7 +16,7 @@ import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Restaurantes",
+  title: "Restaurantes en Tunja",
   description:
     "Directorio de restaurantes de Tunja con ofertas vigentes, por categoría y zona.",
   alternates: { canonical: "/restaurantes" },
@@ -55,7 +55,7 @@ export default async function RestaurantsPage({
       <header className="border-line border-b pb-6">
         <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Restaurantes
+          Restaurantes en Tunja
         </h1>
         {restaurants.length > 0 ? (
           <p className="text-muted mt-2 text-sm">{summary}</p>

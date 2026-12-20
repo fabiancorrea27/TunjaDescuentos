@@ -11,7 +11,7 @@ test("lists every restaurant, including the one with nothing on offer", async ({
   await ready(page);
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Restaurantes" }),
+    page.getByRole("heading", { level: 1, name: "Restaurantes en Tunja" }),
   ).toBeVisible();
 
   const list = page.getByRole("region", { name: "Restaurantes" });
