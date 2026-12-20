@@ -70,4 +70,32 @@ describe("parseEnv", () => {
       /NEXT_PUBLIC_SENTRY_DSN/,
     );
   });
+
+  it("requires https for the deployed origin in Vercel production", () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NEXT_PUBLIC_SITE_URL: "http://ofertas-tunja.test",
+        VERCEL_ENV: "production",
+      }),
+    ).toThrow(/NEXT_PUBLIC_SITE_URL/);
+
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NEXT_PUBLIC_SITE_URL: "https://ofertas-tunja.test",
+        VERCEL_ENV: "production",
+      }),
+    ).not.toThrow();
+  });
+
+  it("still accepts http outside Vercel production", () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+        VERCEL_ENV: "preview",
+      }),
+    ).not.toThrow();
+  });
 });

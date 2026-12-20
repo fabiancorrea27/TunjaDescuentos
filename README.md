@@ -138,7 +138,7 @@ A Prisma message is sanitized before it is logged. Prisma prefixes the cause wit
 
 ## Search and indexing
 
-`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production.
+`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production. `VERCEL_ENV=production` makes `src/lib/env.ts` reject an `http://` origin.
 
 Every public page sets a Spanish title and description with the city (`Ofertas de restaurantes en Tunja` in the home title and H1), and the public layout emits a `WebSite` JSON-LD entity in addition to each page's `ItemList`, `Restaurant` or `Offer` block. Restaurant and offer pages never invent phone numbers, street addresses, opening hours or photos: the database does not hold those fields.
 
