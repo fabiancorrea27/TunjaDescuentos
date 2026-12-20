@@ -1,7 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
-import { saveSubmission } from "@/lib/offers/submit";
+import {
+  findSubmittableRestaurant,
+  saveSubmission,
+} from "@/lib/offers/submit";
 import type { OfferSubmission } from "@/lib/offers/submission";
 import { resetDatabase, seedCatalog } from "./helpers";
 
@@ -73,4 +76,35 @@ describe("saveSubmission", () => {
 
     expect(row.moderation).toBe("pending");
   });
+});
+
+describe("findSubmittableRestaurant", () => {
+  it("returns an approved, non-archived restaurant", async () => {
+    expect(await findSubmittableRestaurant(submission.restaurantId)).toEqual({
+      id: submission.restaurantId,
+    });
+  });
+
+  it("hides an archived restaurant", async () => {
+    await prisma.restaurant.update({
+      where: { id: submission.restaurantId },
+      data: { archivedAt: new Date() },
+    });
+
+    expect(await findSubmittableRestaurant(submission.restaurantId)).toBeNull();
+  });
+
+  it.each(["pending", "rejected"] as const)(
+    "hides a %s restaurant",
+    async (moderation) => {
+      await prisma.restaurant.update({
+        where: { id: submission.restaurantId },
+        data: { moderation },
+      });
+
+      expect(
+        await findSubmittableRestaurant(submission.restaurantId),
+      ).toBeNull();
+    },
+  );
 });

@@ -6,12 +6,11 @@ import { redirect } from "next/navigation";
 
 import { clientAddress } from "@/lib/client-address";
 import { errorFields, logEvent } from "@/lib/log";
-import { prisma } from "@/lib/db";
 import {
   consumeSubmission,
   pruneSubmissionWindows,
 } from "@/lib/offers/rate-limit";
-import { saveSubmission } from "@/lib/offers/submit";
+import { findSubmittableRestaurant, saveSubmission } from "@/lib/offers/submit";
 import {
   offerSubmission,
   fieldErrors,
@@ -50,10 +49,7 @@ export async function submitOffer(
     // The id comes from the client, so it is checked against the catalogue
     // before anything is written. Without this a request could guess an id and
     // write an offer for a restaurant that does not exist.
-    const restaurant = await prisma.restaurant.findUnique({
-      where: { id: parsed.data.restaurantId },
-      select: { id: true },
-    });
+    const restaurant = await findSubmittableRestaurant(parsed.data.restaurantId);
 
     if (restaurant === null) {
       return {
