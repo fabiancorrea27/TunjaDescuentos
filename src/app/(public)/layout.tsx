@@ -7,7 +7,7 @@ import { buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-svh flex-col">
       <a
         className="sr-only focus:not-sr-only focus:bg-canvas focus:text-ink focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:px-4 focus:py-2 focus:shadow-lg"
         href="#contenido"
