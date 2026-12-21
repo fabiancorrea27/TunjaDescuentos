@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDay, formatLongDay } from "@/lib/dates";
+import { dateKeyInBogota, formatDay, formatLongDate, formatLongDay } from "@/lib/dates";
 import {
   offerStatusLabel,
   offerStatusTone,
@@ -93,5 +93,24 @@ describe("formatDay", () => {
 describe("formatLongDay", () => {
   it("names the weekday too", () => {
     expect(formatLongDay("2026-11-06")).toBe("viernes, 6 de noviembre");
+  });
+});
+
+describe("dateKeyInBogota", () => {
+  it("uses the Bogotá calendar day during the local evening", () => {
+    expect(dateKeyInBogota(new Date("2026-11-07T01:00:00Z"))).toBe(
+      "2026-11-06",
+    );
+    expect(dateKeyInBogota(new Date("2026-11-07T05:00:00Z"))).toBe(
+      "2026-11-07",
+    );
+  });
+});
+
+describe("formatLongDate", () => {
+  it("writes an instant using the Bogotá calendar day", () => {
+    expect(formatLongDate(new Date("2026-11-07T01:00:00Z"))).toBe(
+      "viernes, 6 de noviembre",
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { dateKeyInBogota } from "@/lib/dates";
 import { offerTypes } from "@/lib/offers/vocabulary";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige una fecha.");
@@ -52,7 +53,7 @@ export const offerSubmission = z
     { message: "La fecha final no puede ser anterior a la inicial.", path: ["validTo"] },
   )
   .refine(
-    (data) => data.validTo >= new Date().toISOString().slice(0, 10),
+    (data) => data.validTo >= dateKeyInBogota(),
     { message: "La oferta no puede terminar en el pasado.", path: ["validTo"] },
   );
 

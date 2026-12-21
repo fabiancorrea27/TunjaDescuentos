@@ -11,8 +11,8 @@ describe("buildHref", () => {
 
   it("adds the zone and keeps the category already chosen", () => {
     expect(
-      buildHref("/semana", { zone: "Centro", category: "Pizza" }, "zona", "Norte"),
-    ).toBe("/semana?categoria=Pizza&zona=Norte");
+      buildHref("/proximas-ofertas", { zone: "Centro", category: "Pizza" }, "zona", "Norte"),
+    ).toBe("/proximas-ofertas?categoria=Pizza&zona=Norte");
   });
 
   it("drops the filter when the link points at every value", () => {

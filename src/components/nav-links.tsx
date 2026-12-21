@@ -6,7 +6,7 @@ import { Fragment } from "react";
 
 const links = [
   { href: "/", label: "Hoy" },
-  { href: "/semana", label: "Semana" },
+  { href: "/proximas-ofertas", label: "Próximas ofertas" },
   { href: "/restaurantes", label: "Restaurantes" },
   { href: "/agregar-restaurante", label: "Agrega tu restaurante" },
   { href: "/enviar", label: "Envía tu oferta" },

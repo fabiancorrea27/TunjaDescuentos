@@ -113,7 +113,7 @@ test("does not invent an Instagram link for a restaurant without one", async ({
 });
 
 test("writes an ItemList on the week view too", async ({ page }) => {
-  await page.goto("/semana");
+  await page.goto("/proximas-ofertas");
   await ready(page);
 
   const [data] = await jsonLd(page);

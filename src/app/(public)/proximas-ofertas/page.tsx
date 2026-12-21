@@ -24,15 +24,15 @@ import { buildItemListJsonLd } from "@/lib/seo/structured-data";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Ofertas de la próxima semana en Tunja",
+  title: "Próximas ofertas en Tunja",
   description:
     "Ofertas de restaurantes de Tunja que empiezan en los próximos siete días.",
-  alternates: { canonical: "/semana" },
+  alternates: { canonical: "/proximas-ofertas" },
 };
 
-export default async function WeekPage({
+export default async function UpcomingOffersPage({
   searchParams,
-}: PageProps<"/semana">) {
+}: PageProps<"/proximas-ofertas">) {
   await connection();
 
   const params = await searchParams;
@@ -78,7 +78,7 @@ export default async function WeekPage({
       <header className="border-line border-b pb-6">
         <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Próximos siete días en Tunja
+          Próximas ofertas en Tunja
         </h1>
         {offers.length > 0 ? (
           <p className="text-muted mt-2 text-sm">{summary}</p>
@@ -98,7 +98,7 @@ export default async function WeekPage({
 
       <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div className="min-w-0 lg:sticky lg:top-6">
-          <FilterBar basePath="/semana" filters={filters} options={options} />
+          <FilterBar basePath="/proximas-ofertas" filters={filters} options={options} />
         </div>
 
         <div className="mt-8 flex flex-col gap-10 lg:mt-0">
@@ -108,7 +108,7 @@ export default async function WeekPage({
                 No hay ofertas con estos filtros.{" "}
                 <Link
                   className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
-                  href="/semana"
+                  href="/proximas-ofertas"
                 >
                   Ver todas
                 </Link>
@@ -147,13 +147,13 @@ export default async function WeekPage({
           <Pagination
             buildHref={(page) =>
               pageHref(
-                "/semana",
+                "/proximas-ofertas",
                 { categoria: filters.category, zona: filters.zone },
                 "pagina",
                 page,
               )
             }
-            label="Paginación de ofertas de la semana"
+            label="Paginación de próximas ofertas"
             page={offersPage.page}
             totalPages={offersPage.totalPages}
           />

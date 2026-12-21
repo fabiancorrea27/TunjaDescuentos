@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
+import { dateKeyInBogota } from "@/lib/dates";
 import {
   findSubmittableRestaurant,
   saveSubmission,
@@ -8,8 +9,8 @@ import {
 import type { OfferSubmission } from "@/lib/offers/submission";
 import { resetDatabase, seedCatalog } from "./helpers";
 
-const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+const tomorrow = dateKeyInBogota(new Date(Date.now() + 86_400_000));
+const nextWeek = dateKeyInBogota(new Date(Date.now() + 7 * 86_400_000));
 
 const submission: OfferSubmission = {
   restaurantId: "wok-andino",
