@@ -33,7 +33,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
       <JsonLd data={buildWebSiteJsonLd()} />
 
-      <footer className="border-line mt-12 border-t">
+      <footer className="border-line border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-5 py-6 text-sm text-muted">
           <p>
             Ofertas tomadas de publicaciones públicas de restaurantes de Tunja en

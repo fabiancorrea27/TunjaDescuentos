@@ -61,3 +61,22 @@ test("redirects the old /semana URL to /proximas-ofertas", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Próximas ofertas en Tunja" }),
   ).toBeVisible();
 });
+
+test("keeps the footer at the bottom when the list is short", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.goto("/proximas-ofertas");
+  await ready(page);
+
+  const gap = await page.evaluate(() => {
+    const footer = document.querySelector("footer");
+    if (footer === null) {
+      return null;
+    }
+    return Math.round(window.innerHeight - footer.getBoundingClientRect().bottom);
+  });
+
+  expect(gap).not.toBeNull();
+  expect(gap ?? Infinity).toBeLessThanOrEqual(1);
+});
