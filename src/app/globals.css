@@ -13,6 +13,18 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+@property --filter-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --filter-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer base {
   body {
     background-color: var(--color-canvas);
@@ -71,6 +83,48 @@
   @media (prefers-reduced-motion: reduce) {
     progress.loading-spinner:indeterminate {
       animation-duration: 2.4s;
+    }
+  }
+
+  /* One scrollable row per filter group; the IntersectionObserver marks only
+     the edges that actually have hidden items, and the header arrows cover
+     browsers without horizontal wheel or touch input. */
+  .filter-scroll {
+    --filter-fade-size: 2.5rem;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scroll-padding-inline: var(--filter-fade-size);
+    scrollbar-width: none;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 /
+        var(--filter-fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 /
+        var(--filter-fade-end) 100% no-repeat no-clip;
+    transition:
+      --filter-fade-start 180ms ease-out,
+      --filter-fade-end 180ms ease-out;
+  }
+
+  .filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-scroll.more-start {
+    --filter-fade-start: var(--filter-fade-size);
+  }
+
+  .filter-scroll.more-end {
+    --filter-fade-end: var(--filter-fade-size);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-scroll {
+      transition: none;
     }
   }
 }

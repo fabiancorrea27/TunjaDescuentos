@@ -97,7 +97,7 @@ export default async function WeekPage({
       ) : null}
 
       <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-6">
+        <div className="min-w-0 lg:sticky lg:top-6">
           <FilterBar basePath="/semana" filters={filters} options={options} />
         </div>
 
