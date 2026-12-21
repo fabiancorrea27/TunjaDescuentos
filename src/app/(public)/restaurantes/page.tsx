@@ -51,15 +51,25 @@ export default async function RestaurantsPage({
   } en Tunja`;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <header className="border-line border-b pb-6">
-        <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Restaurantes en Tunja
-        </h1>
-        {restaurants.length > 0 ? (
-          <p className="text-muted mt-2 text-sm">{summary}</p>
-        ) : null}
+    <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12 sm:py-12">
+      <header className="border-line border-b pb-4 sm:pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Restaurantes en Tunja
+            </h1>
+            <p className="text-muted mt-2 text-sm first-letter:uppercase">
+              {formatLongDate(today)}
+              {restaurants.length > 0 ? ` · ${summary}` : null}
+            </p>
+          </div>
+          <Link
+            className="text-ink border-line hover:border-muted inline-flex min-h-11 items-center rounded-lg border px-3.5 text-sm"
+            href="/agregar-restaurante"
+          >
+            Agrega tu restaurante
+          </Link>
+        </div>
       </header>
 
       {restaurants.length > 0 ? (
@@ -73,8 +83,8 @@ export default async function RestaurantsPage({
         />
       ) : null}
 
-      <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-6">
+      <div className="grid gap-5 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="min-w-0 lg:sticky lg:top-6">
           <FilterBar
             basePath="/restaurantes"
             filters={filters}

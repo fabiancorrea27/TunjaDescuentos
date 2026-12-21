@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { dateKeyInBogota } from "@/lib/dates";
+
 import type { OfferStatus } from "./vocabulary";
 import { moderationStateSchema, offerSourceSchema, offerTypeSchema } from "./vocabulary";
 
@@ -47,17 +49,17 @@ const DAY_MS = 86_400_000;
 const EXPIRING_DAYS = 7;
 export const WEEK_WINDOW_DAYS = 7;
 
-function toUtcDay(value: string): number {
+function toDayNumber(value: string): number {
   const [year, month, day] = value.split("-").map(Number);
   return Date.UTC(year, month - 1, day);
 }
 
-function currentUtcDay(today: Date): number {
-  return Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+function currentDay(today: Date): number {
+  return toDayNumber(dateKeyInBogota(today));
 }
 
 export function daysLeft(validTo: string, today: Date): number {
-  return Math.floor((toUtcDay(validTo) - currentUtcDay(today)) / DAY_MS);
+  return Math.floor((toDayNumber(validTo) - currentDay(today)) / DAY_MS);
 }
 
 export function getOfferStatus(
@@ -65,13 +67,13 @@ export function getOfferStatus(
   validTo: string,
   today: Date,
 ): OfferStatus {
-  const current = currentUtcDay(today);
+  const current = currentDay(today);
 
-  if (current < toUtcDay(validFrom)) {
+  if (current < toDayNumber(validFrom)) {
     return "scheduled";
   }
 
-  if (current > toUtcDay(validTo)) {
+  if (current > toDayNumber(validTo)) {
     return "expired";
   }
 
@@ -83,8 +85,8 @@ export function startsWithinDays(
   today: Date,
   days: number,
 ): boolean {
-  const start = toUtcDay(validFrom);
-  const current = currentUtcDay(today);
+  const start = toDayNumber(validFrom);
+  const current = currentDay(today);
   return start >= current && start <= current + days * DAY_MS;
 }
 

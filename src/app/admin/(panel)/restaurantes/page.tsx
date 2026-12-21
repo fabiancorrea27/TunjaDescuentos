@@ -355,7 +355,7 @@ export default async function RestaurantsPage({
 
                   <div
                     aria-hidden="true"
-                    className="text-muted mt-6 hidden px-3 pb-1 text-[0.625rem] tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
+                    className="text-muted mt-6 hidden px-3 pb-1 text-[0.6875rem] font-medium tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
                   >
                     <span>Restaurante</span>
                     <span>Recibido</span>
@@ -455,7 +455,7 @@ export default async function RestaurantsPage({
                     <>
                       <div
                         aria-hidden="true"
-                        className="text-muted mt-6 hidden px-3 pb-1 text-[0.625rem] tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
+                        className="text-muted mt-6 hidden px-3 pb-1 text-[0.6875rem] font-medium tracking-[0.12em] uppercase sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:px-4"
                       >
                         <span>Restaurante</span>
                         <span>Ofertas</span>

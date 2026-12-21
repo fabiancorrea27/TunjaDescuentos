@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { dateKeyInBogota } from "@/lib/dates";
 import type { OfferSubmission } from "@/lib/offers/submission";
 
 export async function findSubmittableRestaurant(
@@ -21,8 +22,9 @@ export async function saveSubmission(
   restaurantId: string,
   data: OfferSubmission,
 ): Promise<void> {
-  // publishedAt is a date column: pin it to UTC midnight so the day cannot shift.
-  const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`);
+  // publishedAt is a date column: pin the Bogotá day to UTC midnight so the
+  // stored date cannot shift.
+  const today = new Date(`${dateKeyInBogota()}T00:00:00.000Z`);
 
   await prisma.offer.create({
     data: {

@@ -55,18 +55,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const summary = `${offers.length} ${
     offers.length === 1 ? "oferta vigente" : "ofertas vigentes"
-  } ${filtered ? "con estos filtros" : "hoy en Tunja"}`;
+  }${filtered ? " con estos filtros" : ""}`;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <header className="border-line border-b pb-6">
-        <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+    <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12 sm:py-12">
+      <header className="border-line border-b pb-4 sm:pb-6">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Ofertas de restaurantes en Tunja
         </h1>
-        {offers.length > 0 ? (
-          <p className="text-muted mt-2 text-sm">{summary}</p>
-        ) : null}
+        <p className="text-muted mt-2 text-sm first-letter:uppercase">
+          {formatLongDate(today)}
+          {offers.length > 0 ? ` · ${summary}` : null}
+        </p>
       </header>
 
       {offersPage.items.length > 0 ? (
@@ -80,15 +80,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         />
       ) : null}
 
-      <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-6">
+      <div className="grid gap-5 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="min-w-0 lg:sticky lg:top-6">
           <FilterBar basePath="/" filters={filters} options={options} />
         </div>
 
         <div>
           <section
             aria-label="Ofertas vigentes"
-            className="border-line grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2 lg:[background-image:linear-gradient(to_bottom,transparent_0,var(--color-line)_18%,var(--color-line)_82%,transparent_100%)] lg:[background-position:50%_0] lg:[background-repeat:no-repeat] lg:[background-size:1px_100%]"
+            className="border-line column-rule grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2"
           >
             {offers.length === 0 ? (
               filtered ? (

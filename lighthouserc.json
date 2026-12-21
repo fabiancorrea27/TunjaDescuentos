@@ -6,7 +6,7 @@
       "startServerReadyTimeout": 60000,
       "url": [
         "http://localhost:3100/",
-        "http://localhost:3100/semana",
+        "http://localhost:3100/proximas-ofertas",
         "http://localhost:3100/restaurantes",
         "http://localhost:3100/oferta/e2e-active",
         "http://localhost:3100/restaurantes/e2e-parrilla",

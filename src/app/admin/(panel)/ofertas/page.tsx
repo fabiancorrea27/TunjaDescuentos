@@ -218,7 +218,7 @@ export default async function PublishedOffers({
             <AdminRow key={offer.id}>
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
+                  <p className="text-muted text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
                     {offer.restaurantName}
                   </p>
                   <StatusPill tone="success">Publicada</StatusPill>
@@ -306,7 +306,7 @@ export default async function PublishedOffers({
             {withdrawnPage.items.map((offer) => (
               <AdminRow key={offer.id}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="text-muted text-[0.625rem] tracking-[0.08em] uppercase">
+                  <p className="text-muted text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
                     {offer.restaurantName}
                   </p>
                   <StatusPill tone="neutral">Retirada</StatusPill>

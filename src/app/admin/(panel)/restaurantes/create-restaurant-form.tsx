@@ -176,7 +176,7 @@ export function CreateRestaurantForm() {
       ) : null}
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+        <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Lo que se publica
         </legend>
 
@@ -212,7 +212,7 @@ export function CreateRestaurantForm() {
       </fieldset>
 
       <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
-        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+        <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Cómo se vincula con el scraper
         </legend>
 

@@ -21,7 +21,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-svh flex-col">
       <header className="border-line border-b">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0">

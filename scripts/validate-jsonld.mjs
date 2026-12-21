@@ -16,7 +16,7 @@ if (base === undefined) {
 
 // Offer and restaurant ids only the deployment knows, so they come as arguments.
 const paths = process.argv.slice(3);
-const targets = paths.length > 0 ? paths : ["/", "/semana", "/restaurantes"];
+const targets = paths.length > 0 ? paths : ["/", "/proximas-ofertas", "/restaurantes"];
 
 function blocksIn(html) {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

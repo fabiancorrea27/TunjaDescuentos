@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { E2E_ENV } from "../../playwright.config";
+import { dateKeyInBogota } from "../../src/lib/dates";
 import { ready, resetDatabase } from "./reset";
 
 // Clears the submission rate limit too, which runs out after three attempts
@@ -8,12 +9,7 @@ import { ready, resetDatabase } from "./reset";
 test.beforeEach(resetDatabase);
 
 function ymd(offset: number): string {
-  const now = new Date();
-  const day = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
-  day.setUTCDate(day.getUTCDate() + offset);
-  return day.toISOString().slice(0, 10);
+  return dateKeyInBogota(new Date(Date.now() + offset * 86_400_000));
 }
 
 async function fillOffer(

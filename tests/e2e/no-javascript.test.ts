@@ -13,7 +13,7 @@ test.describe("without JavaScript", () => {
   // JavaScript off the swap never ran and every page showed only "Cargando ofertas".
   const pages = [
     { path: "/", expected: "Ofertas vigentes" },
-    { path: "/semana", expected: "Próximos siete días" },
+    { path: "/proximas-ofertas", expected: "Próximas ofertas en Tunja" },
   ] as const;
 
   for (const { path, expected } of pages) {

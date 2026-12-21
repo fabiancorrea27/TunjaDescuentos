@@ -1,7 +1,7 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
   FilterOptions,
@@ -20,7 +20,7 @@ export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   }
 
   return (
-    <div className="border-line mt-6 flex flex-col gap-3 border-b pb-5 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
+    <div className="border-line mt-4 flex min-w-0 flex-col gap-4 border-b pb-4 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
       {options.categories.length > 0 ? (
         <FilterGroup
           basePath={basePath}
@@ -68,32 +68,160 @@ function FilterGroup({
   selected,
   values,
 }: FilterGroupProps) {
+  const scrollerRef = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const first = scroller?.firstElementChild;
+    const last = scroller?.lastElementChild;
+    if (
+      !scroller ||
+      !(first instanceof HTMLElement) ||
+      !(last instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setEdges((current) => {
+          const next = { ...current };
+          for (const entry of entries) {
+            const more = entry.intersectionRatio < 1;
+            if (entry.target === first) next.start = more;
+            if (entry.target === last) next.end = more;
+          }
+          return next.start === current.start && next.end === current.end
+            ? current
+            : next;
+        });
+      },
+      { root: scroller, threshold: 1, rootMargin: "1px" },
+    );
+
+    observer.observe(first);
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [values]);
+
+  useEffect(() => {
+    scrollerRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selected]);
+
+  function nudge(direction: -1 | 1) {
+    const scroller = scrollerRef.current;
+    if (scroller === null) {
+      return;
+    }
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    scroller.scrollBy({
+      left: direction * Math.max(160, scroller.clientWidth * 0.8),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }
+
+  const plural = `${label.toLowerCase()}s`;
+  const scrollerClass = [
+    "filter-scroll",
+    edges.start ? "more-start" : "",
+    edges.end ? "more-end" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <nav aria-label={`Filtrar por ${label.toLowerCase()}`}>
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:flex-col lg:items-start lg:gap-x-0">
-        <li className="text-muted text-xs tracking-[0.12em] uppercase">
+    <nav
+      aria-label={`Filtrar por ${label.toLowerCase()}`}
+      className="flex min-w-0 flex-col gap-1.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-ink text-xs font-semibold tracking-[0.12em] uppercase">
           {label}
-        </li>
-        <li>
-          <FilterLink
-            active={selected === undefined}
-            href={buildHref(basePath, filters, param, undefined)}
-          >
-            {selected === undefined ? "Todas" : "Ver todas"}
-          </FilterLink>
-        </li>
-        {values.map((value) => (
-          <li key={value}>
+        </p>
+        {edges.start || edges.end ? (
+          <div className="flex items-center gap-1">
+            {edges.start ? (
+              <ScrollButton
+                direction="left"
+                label={`Ver ${plural} anteriores`}
+                onClick={() => nudge(-1)}
+              />
+            ) : (
+              <span aria-hidden="true" className="size-8" />
+            )}
+            {edges.end ? (
+              <ScrollButton
+                direction="right"
+                label={`Ver más ${plural}`}
+                onClick={() => nudge(1)}
+              />
+            ) : (
+              <span aria-hidden="true" className="size-8" />
+            )}
+          </div>
+        ) : null}
+      </div>
+      <div className="relative min-w-0">
+        <ul ref={scrollerRef} className={scrollerClass}>
+          <li className="shrink-0">
             <FilterLink
-              active={selected === value}
-              href={buildHref(basePath, filters, param, value)}
+              active={selected === undefined}
+              href={buildHref(basePath, filters, param, undefined)}
             >
-              {capitalize(value)}
+              {selected === undefined ? "Todas" : "Ver todas"}
             </FilterLink>
           </li>
-        ))}
-      </ul>
+          {values.map((value) => (
+            <li className="shrink-0" key={value}>
+              <FilterLink
+                active={selected === value}
+                href={buildHref(basePath, filters, param, value)}
+              >
+                {capitalize(value)}
+              </FilterLink>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
+  );
+}
+
+function ScrollButton({
+  direction,
+  label,
+  onClick,
+}: {
+  direction: "left" | "right";
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="text-ink border-line hover:border-muted inline-flex size-8 shrink-0 items-center justify-center rounded-full border"
+      onClick={onClick}
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        className="size-4 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
+        <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+      </svg>
+    </button>
   );
 }
 
