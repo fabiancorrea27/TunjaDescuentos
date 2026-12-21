@@ -55,18 +55,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   const summary = `${offers.length} ${
     offers.length === 1 ? "oferta vigente" : "ofertas vigentes"
-  } ${filtered ? "con estos filtros" : "hoy en Tunja"}`;
+  }${filtered ? " con estos filtros" : ""}`;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <header className="border-line border-b pb-6">
-        <p className="text-muted text-sm first-letter:uppercase">{formatLongDate(today)}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+    <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12 sm:py-12">
+      <header className="border-line border-b pb-4 sm:pb-6">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Ofertas de restaurantes en Tunja
         </h1>
-        {offers.length > 0 ? (
-          <p className="text-muted mt-2 text-sm">{summary}</p>
-        ) : null}
+        <p className="text-muted mt-2 text-sm first-letter:uppercase">
+          {formatLongDate(today)}
+          {offers.length > 0 ? ` · ${summary}` : null}
+        </p>
       </header>
 
       {offersPage.items.length > 0 ? (
@@ -80,7 +80,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         />
       ) : null}
 
-      <div className="grid gap-8 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="grid gap-5 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div className="min-w-0 lg:sticky lg:top-6">
           <FilterBar basePath="/" filters={filters} options={options} />
         </div>

@@ -20,7 +20,7 @@ export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   }
 
   return (
-    <div className="border-line mt-6 flex min-w-0 flex-col gap-4 border-b pb-5 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
+    <div className="border-line mt-4 flex min-w-0 flex-col gap-4 border-b pb-4 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
       {options.categories.length > 0 ? (
         <FilterGroup
           basePath={basePath}

@@ -23,6 +23,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           >
             Ofertas Tunja
           </Link>
+          <Link
+            className="text-muted hover:text-ink active:text-ink inline-flex min-h-11 items-center whitespace-nowrap text-xs md:hidden"
+            href="/enviar"
+          >
+            Envía tu oferta
+          </Link>
           <NavLinks />
         </div>
       </header>

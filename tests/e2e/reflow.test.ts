@@ -33,3 +33,34 @@ test("keeps public pages inside a 320px viewport without horizontal scroll", asy
     expect(widths.body, path).toBeLessThanOrEqual(widths.client);
   }
 });
+
+test("compacts the mobile header while keeping primary navigation visible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await ready(page);
+
+  const siteHeader = await page.locator("header").first().boundingBox();
+  expect(siteHeader).not.toBeNull();
+  expect(siteHeader?.height ?? Infinity).toBeLessThan(120);
+
+  const firstOffer = await page.locator("main article").first().boundingBox();
+  expect(firstOffer).not.toBeNull();
+  expect(firstOffer?.y ?? Infinity).toBeLessThan(500);
+
+  const nav = page.getByRole("navigation", { name: "Secciones del sitio" });
+  await expect(nav.getByRole("link")).toHaveCount(3);
+  await expect(
+    page.getByRole("link", { name: "Envía tu oferta", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Agrega tu restaurante" }),
+  ).toHaveCount(0);
+
+  await page.goto("/restaurantes");
+  await ready(page);
+  await expect(
+    page.getByRole("link", { name: "Agrega tu restaurante" }),
+  ).toBeVisible();
+});
