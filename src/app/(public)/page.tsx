@@ -88,7 +88,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div>
           <section
             aria-label="Ofertas vigentes"
-            className="border-line grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2 lg:[background-image:linear-gradient(to_bottom,transparent_0,var(--color-line)_18%,var(--color-line)_82%,transparent_100%)] lg:[background-position:50%_0] lg:[background-repeat:no-repeat] lg:[background-size:1px_100%]"
+            className="border-line column-rule grid gap-x-12 gap-y-0 lg:mt-0 lg:border-t lg:grid-cols-2"
           >
             {offers.length === 0 ? (
               filtered ? (

@@ -113,7 +113,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
           reader sees, then the dates. No rule above the first group because the
           disclosure this form sits inside already draws one. */}
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+        <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Lo que se publica
         </legend>
 
@@ -153,7 +153,7 @@ export function EditOfferForm({ offer }: { offer: EditableFields }) {
       </fieldset>
 
       <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
-        <legend className="text-muted mb-1 text-[0.625rem] tracking-[0.1em] uppercase">
+        <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Vigencia
         </legend>
 

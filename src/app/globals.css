@@ -17,6 +17,7 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -72,6 +73,7 @@
    per-button `transition-[background-color]` utilities would otherwise replace
    the transform and fill transitions this rule adds. */
 button {
+  white-space: nowrap;
   transition-property: background-color, transform, box-shadow, opacity;
   transition-duration: 150ms, 120ms, 120ms, 150ms;
   transition-timing-function: var(--ease-out-strong);
@@ -93,6 +95,25 @@ summary svg {
 
 dialog::backdrop {
   background-color: oklch(0.24 0.014 70 / 45%);
+}
+
+@media (min-width: 64rem) {
+  .column-rule {
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in oklch, var(--color-line) 28%, transparent) 6%,
+      color-mix(in oklch, var(--color-line) 72%, transparent) 12%,
+      var(--color-line) 18%,
+      var(--color-line) 82%,
+      color-mix(in oklch, var(--color-line) 72%, transparent) 88%,
+      color-mix(in oklch, var(--color-line) 28%, transparent) 94%,
+      transparent 100%
+    );
+    background-position: 50% 0;
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
