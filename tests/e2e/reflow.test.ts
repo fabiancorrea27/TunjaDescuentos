@@ -9,16 +9,19 @@ test("keeps public pages inside a 320px viewport without horizontal scroll", asy
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
 
-  for (const path of [
-    "/",
-    "/enviar",
-    "/agregar-restaurante",
-    "/oferta/e2e-active",
-    "/restaurantes/e2e-cafe",
-    "/admin/login",
-  ]) {
+  for (const [path, hydratedField] of [
+    ["/", null],
+    ["/enviar", 'input[name="title"]'],
+    ["/agregar-restaurante", 'input[name="name"]'],
+    ["/oferta/e2e-active", null],
+    ["/restaurantes/e2e-cafe", null],
+    ["/admin/login", 'input[name="email"]'],
+  ] as const) {
     await page.goto(path);
     await ready(page);
+    if (hydratedField !== null) {
+      await page.waitForSelector(hydratedField, { timeout: 15_000 });
+    }
 
     const widths = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,

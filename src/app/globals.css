@@ -20,6 +20,12 @@
     overflow-wrap: break-word;
   }
 
+  /* Browsers default fieldsets to min-inline-size: min-content, so one long
+     select option can widen every field past a phone viewport. */
+  fieldset {
+    min-width: 0;
+  }
+
   h1,
   h2,
   h3 {
