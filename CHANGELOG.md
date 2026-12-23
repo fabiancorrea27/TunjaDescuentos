@@ -8,6 +8,18 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.11.1] — 2026-12-23
+
+Dependency-only patch release: refreshes the seven minor/patch dependency updates from Dependabot while preserving every application change from 0.11.0.
+
+### Changed
+
+- **Dependency refresh.** `better-auth` and `@better-auth/prisma-adapter` 1.7.30 → 1.7.31 (session/cookie handling fixes), `@sentry/nextjs` 11.27.0 → 11.28.0 (Next.js proxy tracing and runtime dependency security fixes), `next` and `eslint-config-next` 16.5.2 → 16.5.3 (backported bug fixes), `@lhci/cli` 0.17.0 → 0.18.0 (Lighthouse 13.9 and `ws` security fix), and `@playwright/test` 1.66.0 → 1.66.1 (browser rolls). The `effect@3.22.1` and `mysql2@3.27.0` overrides remain in place.
+
+### Note
+
+- No application code, Prisma schema, migration or environment changes. PR #108 passed the full CI matrix after rebasing onto 0.11.0, and the existing `/proximas-ofertas`, social previews, SEO crawl, e2e and Lighthouse checks remain green.
+
 ## [0.11.0] — 2026-12-23
 
 The release that hardens the pre-launch security baseline and polishes the public catalogue for mobile and social sharing: ingest rate limiting, stricter public submissions, production HTTPS enforcement and admin password rotation; generated social preview cards, single-row filter scrollers, compact mobile headers, Bogotá local dates and the `/proximas-ofertas` route rename; plus an automated SEO crawl and a patched `mysql2` dependency.
