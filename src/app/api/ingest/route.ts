@@ -9,6 +9,10 @@ import {
   duplicateShortcodes,
   ingestPayload,
 } from "@/lib/offers/ingest-payload";
+import {
+  consumeIngestRequest,
+  pruneIngestWindows,
+} from "@/lib/offers/rate-limit";
 
 export const instant = false;
 
@@ -97,9 +101,27 @@ async function readJson(request: Request): Promise<unknown> {
 export async function POST(request: Request): Promise<Response> {
   const startedAt = Date.now();
 
-  if (!tokenMatches(bearer(request))) {
+  const token = bearer(request);
+  if (token === null || !tokenMatches(token)) {
     logEvent("warn", "ingest.unauthorized", { status: 401 });
     return Response.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  try {
+    if (!(await consumeIngestRequest(token))) {
+      logEvent("warn", "ingest.throttled", { status: 429 });
+      return Response.json({ error: "Too many ingest requests." }, { status: 429 });
+    }
+  } catch (error) {
+    Sentry.captureException(error);
+    logEvent("error", "ingest.throttle_failed", {
+      status: 503,
+      error: errorFields(error),
+    });
+    return Response.json(
+      { error: "Could not process the request." },
+      { status: 503 },
+    );
   }
 
   let body: unknown;
@@ -153,6 +175,12 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const result = await ingestOffers(parsed.data.offers);
+    await pruneIngestWindows(token, Date.now()).catch((error: unknown) => {
+      Sentry.captureException(error);
+      logEvent("error", "ingest.prune_failed", {
+        error: errorFields(error),
+      });
+    });
     logEvent("info", "ingest.stored", {
       status: 202,
       sent: parsed.data.offers.length,

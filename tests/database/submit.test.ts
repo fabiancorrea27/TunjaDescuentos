@@ -1,12 +1,16 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
-import { saveSubmission } from "@/lib/offers/submit";
+import { dateKeyInBogota } from "@/lib/dates";
+import {
+  findSubmittableRestaurant,
+  saveSubmission,
+} from "@/lib/offers/submit";
 import type { OfferSubmission } from "@/lib/offers/submission";
 import { resetDatabase, seedCatalog } from "./helpers";
 
-const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+const tomorrow = dateKeyInBogota(new Date(Date.now() + 86_400_000));
+const nextWeek = dateKeyInBogota(new Date(Date.now() + 7 * 86_400_000));
 
 const submission: OfferSubmission = {
   restaurantId: "wok-andino",
@@ -73,4 +77,35 @@ describe("saveSubmission", () => {
 
     expect(row.moderation).toBe("pending");
   });
+});
+
+describe("findSubmittableRestaurant", () => {
+  it("returns an approved, non-archived restaurant", async () => {
+    expect(await findSubmittableRestaurant(submission.restaurantId)).toEqual({
+      id: submission.restaurantId,
+    });
+  });
+
+  it("hides an archived restaurant", async () => {
+    await prisma.restaurant.update({
+      where: { id: submission.restaurantId },
+      data: { archivedAt: new Date() },
+    });
+
+    expect(await findSubmittableRestaurant(submission.restaurantId)).toBeNull();
+  });
+
+  it.each(["pending", "rejected"] as const)(
+    "hides a %s restaurant",
+    async (moderation) => {
+      await prisma.restaurant.update({
+        where: { id: submission.restaurantId },
+        data: { moderation },
+      });
+
+      expect(
+        await findSubmittableRestaurant(submission.restaurantId),
+      ).toBeNull();
+    },
+  );
 });

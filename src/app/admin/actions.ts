@@ -355,7 +355,7 @@ async function changeArchive(
   revalidatePath(ADMIN_HISTORY_PATH);
   revalidatePath("/");
   revalidatePath("/restaurantes");
-  revalidatePath("/semana");
+  revalidatePath("/proximas-ofertas");
 }
 
 export async function archiveRestaurantAction(formData: FormData): Promise<void> {
@@ -470,7 +470,7 @@ export async function approveRestaurantAction(
   revalidatePath(ADMIN_HISTORY_PATH);
   revalidatePath("/");
   revalidatePath("/restaurantes");
-  revalidatePath("/semana");
+  revalidatePath("/proximas-ofertas");
 
   return { status: "ok" };
 }

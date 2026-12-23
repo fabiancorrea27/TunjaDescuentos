@@ -7,7 +7,7 @@ import { buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-svh flex-col">
       <a
         className="sr-only focus:not-sr-only focus:bg-canvas focus:text-ink focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:px-4 focus:py-2 focus:shadow-lg"
         href="#contenido"
@@ -23,6 +23,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           >
             Ofertas Tunja
           </Link>
+          <Link
+            className="text-muted hover:text-ink active:text-ink inline-flex min-h-11 items-center whitespace-nowrap text-xs md:hidden"
+            href="/enviar"
+          >
+            Envía tu oferta
+          </Link>
           <NavLinks />
         </div>
       </header>
@@ -33,7 +39,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
       <JsonLd data={buildWebSiteJsonLd()} />
 
-      <footer className="border-line mt-12 border-t">
+      <footer className="border-line border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-5 py-6 text-sm text-muted">
           <p>
             Ofertas tomadas de publicaciones públicas de restaurantes de Tunja en

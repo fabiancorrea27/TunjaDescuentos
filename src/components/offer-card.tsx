@@ -31,7 +31,7 @@ export function OfferCard({
 
   return (
     <article className="group border-line relative grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b pb-5 pt-4 has-[a.card-link:focus-visible]:outline has-[a.card-link:focus-visible]:outline-2 has-[a.card-link:focus-visible]:outline-offset-4">
-      <p className="text-muted col-start-2 row-start-1 m-0 mb-0.5 text-[0.625rem] tracking-[0.08em] uppercase">
+      <p className="text-muted col-start-2 row-start-1 m-0 mb-0.5 text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
         {offer.restaurant.name}
         {spot === null ? "" : ` · ${spot}`}
       </p>
@@ -50,7 +50,7 @@ export function OfferCard({
           {highlight.headline}
         </span>
         {highlight.detail === null ? null : (
-          <small className="text-muted mt-0.5 block text-[0.5625rem] font-semibold leading-tight tracking-[0.05em] uppercase">
+          <small className="text-muted mt-0.5 block text-[0.6875rem] font-semibold leading-tight tracking-[0.04em] uppercase">
             {highlight.detail}
           </small>
         )}
@@ -72,7 +72,7 @@ export function OfferCard({
         {offer.description}
       </p>
 
-      <div className="col-start-2 row-start-4 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.6875rem]">
+      <div className="col-start-2 row-start-4 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
         <span className={`font-medium ${offerStatusTone(offer.status)}`}>
           {offerStatusLabel(offer, days)}
         </span>

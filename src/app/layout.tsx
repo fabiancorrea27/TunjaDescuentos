@@ -20,6 +20,12 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_CO",
     siteName,
+    url: "/",
+    title: defaultTitle,
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
     title: defaultTitle,
     description: siteDescription,
   },

@@ -177,9 +177,13 @@ test("keeps the moderator's correction when approval comes back with an error", 
   await expect(card.getByLabel("Identificador")).toHaveValue("slug invalido!");
 });
 
-test("links the new form from the main menu", async ({ page }) => {
+test("links the new form from the restaurants page", async ({ page }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Agrega tu restaurante" }),
+  ).toHaveCount(0);
 
+  await page.goto("/restaurantes");
   await expect(
     page.getByRole("link", { name: "Agrega tu restaurante" }),
   ).toBeVisible();

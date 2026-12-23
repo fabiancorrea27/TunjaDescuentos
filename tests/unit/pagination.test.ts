@@ -115,8 +115,8 @@ describe("pageHref", () => {
 
   it("omits the page parameter on the first page", () => {
     expect(
-      pageHref("/semana", { categoria: "parrilla", zona: undefined }, "pagina", 1),
-    ).toBe("/semana?categoria=parrilla");
+      pageHref("/proximas-ofertas", { categoria: "parrilla", zona: undefined }, "pagina", 1),
+    ).toBe("/proximas-ofertas?categoria=parrilla");
     expect(pageHref("/admin", {}, "pagina", 1)).toBe("/admin");
   });
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { dateKeyInBogota } from "@/lib/dates";
 import {
   fieldErrors,
   offerSubmission,
 } from "@/lib/offers/submission";
 
-const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+const tomorrow = dateKeyInBogota(new Date(Date.now() + 86_400_000));
+const nextWeek = dateKeyInBogota(new Date(Date.now() + 7 * 86_400_000));
 
 const valid = {
   restaurantId: "wok-andino",

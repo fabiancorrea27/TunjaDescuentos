@@ -23,7 +23,11 @@ describe("sitemap", () => {
     const today = new Date();
     const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
 
-    expect(paths.slice(0, 3)).toEqual(["/", "/semana", "/restaurantes"]);
+    expect(paths.slice(0, 3)).toEqual([
+      "/",
+      "/proximas-ofertas",
+      "/restaurantes",
+    ]);
     expect(paths.filter((path) => path.startsWith("/restaurantes/"))).toEqual(
       (await offerReader.getRestaurants(today)).map(
         (restaurant) => `/restaurantes/${restaurant.id}`,

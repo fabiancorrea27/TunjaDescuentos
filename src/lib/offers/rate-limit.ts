@@ -1,24 +1,35 @@
+import { createHash } from "node:crypto";
+
 import { prisma } from "@/lib/db";
 
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_SUBMISSIONS = 3;
+const MAX_INGEST_REQUESTS = 60;
 
 // A bucket per public form: an offer and a restaurant submission are counted
 // separately, so filling one does not use up the other.
-function keyFor(bucket: string, ip: string, window: number): string {
-  return `${bucket}:${ip}:${window}`;
+function keyFor(bucket: string, identity: string, window: number): string {
+  return `${bucket}:${identity}:${window}`;
 }
 
-// Fixed-window counter in the rateLimit table: one row per IP per bucket per
-// hour, so a restart or a second Vercel instance cannot reset the count.
-async function consume(bucket: string, ip: string): Promise<boolean> {
+function ingestIdentity(token: string): string {
+  return createHash("sha256").update(token).digest("hex").slice(0, 32);
+}
+
+// Fixed-window counter in the rateLimit table: one row per identity per bucket
+// per hour, so a restart or a second Vercel instance cannot reset the count.
+async function consume(
+  bucket: string,
+  identity: string,
+  max: number,
+): Promise<boolean> {
   const windowStart = Math.floor(Date.now() / WINDOW_MS);
 
   const row = await prisma.rateLimit.upsert({
-    where: { key: keyFor(bucket, ip, windowStart) },
+    where: { key: keyFor(bucket, identity, windowStart) },
     create: {
       id: crypto.randomUUID(),
-      key: keyFor(bucket, ip, windowStart),
+      key: keyFor(bucket, identity, windowStart),
       count: 1,
       lastRequest: Date.now(),
     },
@@ -26,21 +37,25 @@ async function consume(bucket: string, ip: string): Promise<boolean> {
     select: { count: true },
   });
 
-  return row.count <= MAX_SUBMISSIONS;
+  return row.count <= max;
 }
 
-// Only this address's own expired windows are removed, enumerated rather than
+// Only this identity's own expired windows are removed, enumerated rather than
 // matched by prefix: the key joins its parts with ':', which an IPv6 address
 // contains, so a prefix also deleted other clients' counters.
-async function prune(bucket: string, ip: string, now: number): Promise<void> {
+async function prune(
+  bucket: string,
+  identity: string,
+  now: number,
+): Promise<void> {
   const current = Math.floor(now / WINDOW_MS);
 
   await prisma.rateLimit.deleteMany({
     where: {
       key: {
         in: [
-          keyFor(bucket, ip, current - 1),
-          keyFor(bucket, ip, current - 2),
+          keyFor(bucket, identity, current - 1),
+          keyFor(bucket, identity, current - 2),
         ],
       },
     },
@@ -48,7 +63,7 @@ async function prune(bucket: string, ip: string, now: number): Promise<void> {
 }
 
 export async function consumeSubmission(ip: string): Promise<boolean> {
-  return consume("submit-offer", ip);
+  return consume("submit-offer", ip, MAX_SUBMISSIONS);
 }
 
 export async function pruneSubmissionWindows(
@@ -61,7 +76,7 @@ export async function pruneSubmissionWindows(
 export async function consumeRestaurantSubmission(
   ip: string,
 ): Promise<boolean> {
-  return consume("submit-restaurant", ip);
+  return consume("submit-restaurant", ip, MAX_SUBMISSIONS);
 }
 
 export async function pruneRestaurantSubmissionWindows(
@@ -69,4 +84,15 @@ export async function pruneRestaurantSubmissionWindows(
   now: number,
 ): Promise<void> {
   return prune("submit-restaurant", ip, now);
+}
+
+export async function consumeIngestRequest(token: string): Promise<boolean> {
+  return consume("ingest", ingestIdentity(token), MAX_INGEST_REQUESTS);
+}
+
+export async function pruneIngestWindows(
+  token: string,
+  now: number,
+): Promise<void> {
+  return prune("ingest", ingestIdentity(token), now);
 }

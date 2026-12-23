@@ -28,16 +28,18 @@ describe("daysLeft", () => {
     expect(daysLeft("2027-01-01", today)).toBe(56);
   });
 
-  it("ignores the time of day, so the day turns at UTC midnight", () => {
-    const lateEvening = new Date("2026-11-06T23:59:59Z");
+  it("turns the day at Bogotá midnight, not UTC midnight", () => {
+    const before = new Date("2026-11-07T04:59:59Z");
+    const after = new Date("2026-11-07T05:00:00Z");
 
-    expect(daysLeft("2026-11-09", lateEvening)).toBe(3);
+    expect(daysLeft("2026-11-09", before)).toBe(3);
+    expect(daysLeft("2026-11-09", after)).toBe(2);
   });
 
-  it("counts from the UTC day, not the local one", () => {
+  it("counts from the Bogotá day, even during the local evening", () => {
     const bogotaEvening = new Date("2026-11-06T20:00:00-05:00");
 
-    expect(daysLeft("2026-11-08", bogotaEvening)).toBe(1);
+    expect(daysLeft("2026-11-08", bogotaEvening)).toBe(2);
   });
 });
 

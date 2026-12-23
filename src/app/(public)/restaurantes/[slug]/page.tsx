@@ -91,9 +91,21 @@ export default async function RestaurantPage({
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
       <Link
-        className="text-muted inline-flex min-h-11 items-center text-sm hover:text-ink"
+        className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm"
         href="/restaurantes"
       >
+        <svg
+          aria-hidden="true"
+          className="size-4 shrink-0 translate-y-0.5"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
         Volver a restaurantes
       </Link>
 

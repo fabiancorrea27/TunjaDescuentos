@@ -24,6 +24,7 @@ function required(name: string): string {
 
 const email = required("ADMIN_EMAIL").trim().toLowerCase();
 const password = required("ADMIN_PASSWORD");
+const updatePassword = process.argv.includes("--update-password");
 
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
   throw new Error("ADMIN_EMAIL is not an email address.");
@@ -60,13 +61,24 @@ async function main(): Promise<void> {
         password: await hashPassword(password),
       },
     });
+    console.log(
+      existing === null
+        ? `admin: created ${email}`
+        : `admin: credential added for ${email}`,
+    );
+    return;
   }
 
-  console.log(
-    existing === null
-      ? `admin: created ${email}`
-      : `admin: ${email} already exists, password left untouched`,
-  );
+  if (updatePassword) {
+    await prisma.account.update({
+      where: { id: credential.id },
+      data: { password: await hashPassword(password) },
+    });
+    console.log(`admin: password updated for ${email}`);
+    return;
+  }
+
+  console.log(`admin: ${email} already exists, password left untouched`);
 }
 
 main()

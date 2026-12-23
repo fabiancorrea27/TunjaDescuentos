@@ -8,6 +8,39 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [0.11.0] — 2026-12-23
+
+The release that hardens the pre-launch security baseline and polishes the public catalogue for mobile and social sharing: ingest rate limiting, stricter public submissions, production HTTPS enforcement and admin password rotation; generated social preview cards, single-row filter scrollers, compact mobile headers, Bogotá local dates and the `/proximas-ofertas` route rename; plus an automated SEO crawl and a patched `mysql2` dependency.
+
+### Added
+
+- **Ingest rate limiting and stricter submissions.** `POST /api/ingest` allows 60 requests per hour per hashed token using the `rateLimit` table and prunes expired windows for that identity. Public offer submissions only accept approved, non-archived restaurants.
+- **Production HTTPS guard and admin password rotation.** `NEXT_PUBLIC_SITE_URL` must use `https://` when `VERCEL_ENV=production`; `npm run db:admin:password` rotates the admin credential with `--update-password`, while normal seeding leaves an existing password untouched.
+- **Generated social previews.** A shared `renderOgImage` helper produces 1200×630 Open Graph cards for the home page and every offer through root and per-offer `opengraph-image` routes; pages expose `summary_large_image` Twitter metadata and an e2e test fetches the real PNGs.
+- **Upcoming offers route rename.** `/semana` moves to `/proximas-ofertas` with a `308` redirect that preserves query parameters; navigation, H1, metadata, canonical, sitemap, admin revalidation, Lighthouse URLs, JSON-LD tooling and tests are updated.
+- **Single-row scrollable filters.** Categoría and Zona render as one row each with bold headings, edge-only fades driven by `IntersectionObserver`, fixed scroll-arrow slots, active-filter `scrollIntoView` and reduced-motion handling.
+- **Bogotá business dates.** `dateKeyInBogota()` (`America/Bogota`) now drives offer status, days left, the upcoming window, submission validation and `publishedAt`; date-only storage stays pinned to UTC midnight.
+- **SEO crawl and dependency audit.** `tests/e2e/seo-crawl.test.ts` audits every sitemap URL for HTTP 200, one H1, unique titles, descriptions, canonical, noindex, broken internal links and noindex 404s. CI runs `npm audit --audit-level=high` and overrides `effect` and `mysql2` to patched versions.
+
+### Changed
+
+- **Mobile header and page headers are compact.** The mobile site header uses two rows (brand + muted “Envía tu oferta”, then primary navigation); home, upcoming offers and restaurants use smaller mobile H1s, a single date/summary meta line, tightened padding and reduced filter/list gaps.
+- **Restaurant signup entry point.** “Agrega tu restaurante” leaves the global header and footer and becomes a button on `/restaurantes` in both mobile and desktop views.
+- **Footer and full-screen shells.** The public footer stays pinned to the viewport bottom on short pages, and full-screen shells use `svh` so mobile browser chrome does not shift layout.
+- **Small labels and controls.** 9–10px labels are raised to 11px, card status rows to 12px, long button labels stay on one line, long strings wrap, and the desktop column divider uses an eased fade.
+- **Dependencies and docs.** The Dependabot minor/patch group is refreshed, the stale `/scraper` Dependabot entry is removed, and `.env.example`/README document the production HTTPS requirement.
+
+### Fixed
+
+- **Mobile form fields no longer overflow.** `fieldset { min-width: 0 }` removes the `/enviar` overflow at 320px, and the reflow e2e test now waits for the hydrated form before measuring.
+- **Restaurant back link affordance.** The “Volver a restaurantes” link gains a left chevron aligned to the text.
+- **High-severity dependency advisories.** The `effect` and `mysql2` overrides keep `npm audit --audit-level=high` at 0 vulnerabilities without upgrading Prisma.
+
+### Note
+
+- No Prisma schema or migration changes are included. `mysql2@3.27.0` is a temporary override for Prisma 7.10.1 until Prisma ships a fixed dependency; the release CI covers build, database, Playwright e2e and Lighthouse.
+- Status and upcoming windows now turn at Bogotá midnight instead of 7 p.m. local. Free SEO checks include the sitemap crawl, Lighthouse CI and schema.org validation; Search Console submission and keyword/backlink research remain manual.
+
 ## [0.10.0] — 2026-12-19
 
 The release that makes the moderation panel table-like and the public catalogue easier for Google to read: search, filters, status pills and numbered pagination in the admin; readable Sentry stack traces with release tags; and clearer Tunja titles, WebSite structured data and Search Console verification support.

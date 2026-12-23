@@ -46,6 +46,32 @@ async function signIn(page: Page): Promise<void> {
   ).toBeVisible();
 }
 
+test("refuses a missing ingest token", async ({ request }) => {
+  const response = await request.post("/api/ingest", { data: payload() });
+
+  expect(response.status()).toBe(401);
+});
+
+test("refuses requests after the ingest rate limit", async ({ request }) => {
+  const headers = { authorization: `Bearer ${ingestToken}` };
+
+  for (let attempt = 1; attempt <= 60; attempt += 1) {
+    const response = await request.post("/api/ingest", {
+      headers,
+      data: {},
+    });
+
+    expect(response.status()).toBe(400);
+  }
+
+  const throttled = await request.post("/api/ingest", {
+    headers,
+    data: {},
+  });
+
+  expect(throttled.status()).toBe(429);
+});
+
 test("refuses an ingest payload whose shortcode would break the sitemap", async ({
   request,
 }) => {

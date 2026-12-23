@@ -1,16 +1,15 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { dateKeyInBogota } from "../../src/lib/dates";
 
 export const pendingTitle = "Café de cortesía en la tarde";
 
 function day(offset: number): Date {
-  const now = new Date();
-  const utc = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
-  utc.setUTCDate(utc.getUTCDate() + offset);
-  return utc;
+  const [year, month, dayOfMonth] = dateKeyInBogota()
+    .split("-")
+    .map(Number);
+  return new Date(Date.UTC(year, month - 1, dayOfMonth + offset));
 }
 
 export function ymd(offset: number): string {

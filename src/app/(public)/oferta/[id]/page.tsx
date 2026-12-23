@@ -44,6 +44,12 @@ export async function generateMetadata({
     alternates: { canonical: `/oferta/${offer.id}` },
     openGraph: {
       type: "article",
+      url: `/oferta/${offer.id}`,
+      title: offer.title,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
       title: offer.title,
       description,
     },
