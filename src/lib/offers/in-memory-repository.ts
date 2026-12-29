@@ -6,7 +6,8 @@ export class InMemoryOfferRepository extends CatalogOfferRepository {
     super();
   }
 
-  protected async loadCatalog(): Promise<Catalog> {
+  protected async loadCatalog(cityId: string): Promise<Catalog> {
+    void cityId;
     return this.catalog;
   }
 }

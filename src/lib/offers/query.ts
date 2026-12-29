@@ -1,11 +1,5 @@
-import type {
-  Catalog,
-  Offer,
-  OfferWithRestaurant,
-  Restaurant,
-  RestaurantSummary,
-} from "./types";
-import type { FilterOptions, OfferFilters } from "./validation";
+import type { Catalog, OfferWithRestaurant, Restaurant, RestaurantSummary } from "./types";
+import type { FilterOption, FilterOptions, OfferFilters } from "./validation";
 import { WEEK_WINDOW_DAYS, getOfferStatus, startsWithinDays } from "./validation";
 
 export function matchesRestaurant(
@@ -52,7 +46,7 @@ function isUsable(offer: OfferWithRestaurant): boolean {
   return offer.status === "active" || offer.status === "expiring";
 }
 
-function byStartThenTitle(a: Offer, b: Offer): number {
+function byStartThenTitle(a: OfferWithRestaurant, b: OfferWithRestaurant): number {
   return (
     a.validFrom.localeCompare(b.validFrom) ||
     a.title.localeCompare(b.title, "es")
@@ -61,6 +55,21 @@ function byStartThenTitle(a: Offer, b: Offer): number {
 
 function sortedUnique(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function zoneOptions(restaurants: Restaurant[]): FilterOption[] {
+  const zones = new Map<string, string>();
+  for (const restaurant of restaurants) {
+    if (restaurant.zone !== null) {
+      zones.set(
+        restaurant.zone,
+        restaurant.zoneLabel ?? restaurant.zone,
+      );
+    }
+  }
+  return [...zones.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "es"));
 }
 
 export function selectActiveOffers(
@@ -141,11 +150,7 @@ export function getFilterOptions(
     categories: sortedUnique(
       offers.map((offer) => offer.restaurant.category),
     ),
-    zones: sortedUnique(
-      offers.flatMap((offer) =>
-        offer.restaurant.zone === null ? [] : [offer.restaurant.zone],
-      ),
-    ),
+    zones: zoneOptions(offers.map((offer) => offer.restaurant)),
   };
 }
 
@@ -154,10 +159,6 @@ export function getRestaurantFilterOptions(
 ): FilterOptions {
   return {
     categories: sortedUnique(restaurants.map((item) => item.category)),
-    zones: sortedUnique(
-      restaurants.flatMap((item) =>
-        item.zone === null ? [] : [item.zone],
-      ),
-    ),
+    zones: zoneOptions(restaurants),
   };
 }

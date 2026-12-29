@@ -1,8 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+function homeFor(pathname: string): string {
+  const first = pathname.split("/").filter(Boolean)[0];
+  return first !== undefined &&
+    !["not-found", "privacidad", "terminos"].includes(first)
+    ? `/${first}`
+    : "/";
+}
 
 export function ErrorScreen({ retry }: { retry?: () => void }) {
+  const pathname = usePathname();
+  const home = homeFor(pathname);
+
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-16">
       <p className="text-danger text-xs tracking-[0.16em] uppercase">Algo falló</p>
@@ -25,7 +37,7 @@ export function ErrorScreen({ retry }: { retry?: () => void }) {
         )}
         <Link
           className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
-          href="/"
+          href={home}
         >
           Ofertas de hoy
         </Link>

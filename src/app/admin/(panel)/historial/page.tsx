@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
@@ -6,16 +7,20 @@ import { StatusPill, type StatusTone } from "@/components/status-pill";
 import { changedFields } from "@/lib/audit/changes";
 import {
   auditHistory,
+  locationNames,
   offerTitles,
   restaurantNames,
   type AuditAction,
+  type AuditEntity,
 } from "@/lib/audit/log";
+import { getAllCities } from "@/lib/locations/repository";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
   HISTORY_PER_PAGE,
   pageHref,
   parsePage,
 } from "@/lib/pagination";
+import { firstParam } from "@/lib/search";
 
 export const instant = false;
 
@@ -64,7 +69,14 @@ const fieldLabel: Record<string, string> = {
   name: "Nombre",
   account: "Cuenta",
   category: "Categoría",
+  cityId: "Ciudad",
+  cityName: "Ciudad",
+  department: "Departamento",
   zone: "Zona",
+  neighbourhood: "Barrio",
+  slug: "Identificador",
+  label: "Nombre",
+  position: "Posición",
   archivedAt: "Archivado",
 };
 
@@ -104,8 +116,18 @@ export default async function AuditPage({
   const requestedPage = parsePage(params.pagina);
 
   const data = await readOrUnavailable(async () => {
-    const history = await auditHistory(requestedPage, HISTORY_PER_PAGE);
-    const [titles, restaurantLabels] = await Promise.all([
+    const cities = await getAllCities();
+    const rawCity = firstParam(params.ciudad);
+    const selectedCity =
+      rawCity !== undefined && cities.some((city) => city.id === rawCity)
+        ? rawCity
+        : undefined;
+    const history = await auditHistory(
+      requestedPage,
+      HISTORY_PER_PAGE,
+      selectedCity,
+    );
+    const [titles, restaurantLabels, placeLabels] = await Promise.all([
       offerTitles(
         history.entries
           .filter((entry) => entry.entity === "offer")
@@ -116,9 +138,17 @@ export default async function AuditPage({
           .filter((entry) => entry.entity === "restaurant")
           .map((entry) => entry.entityId),
       ),
+      locationNames(history.entries),
     ]);
 
-    return { ...history, titles, restaurantLabels };
+    return {
+      ...history,
+      titles,
+      restaurantLabels,
+      placeLabels,
+      cities,
+      selectedCity,
+    };
   });
 
   if (data === null) {
@@ -141,11 +171,18 @@ export default async function AuditPage({
     totalPages,
     titles,
     restaurantLabels,
+    placeLabels,
+    cities,
+    selectedCity,
   } = data;
+  const cityName = (cityId: string | null) =>
+    cityId === null
+      ? "Sin ciudad"
+      : (cities.find((city) => city.id === cityId)?.name ?? cityId);
 
   // The trail names its entity by kind; the sentence reads in Spanish, and a
   // restaurant is masculine where an offer is feminine.
-  function entityPhrase(entry: { entity: string; entityId: string }): {
+  function entityPhrase(entry: { entity: AuditEntity; entityId: string }): {
     noun: string;
     name: string;
   } {
@@ -153,6 +190,28 @@ export default async function AuditPage({
       return {
         noun: "el restaurante",
         name: restaurantLabels.get(entry.entityId) ?? entry.entityId,
+      };
+    }
+
+    if (entry.entity === "city") {
+      return {
+        noun: "la ciudad",
+        name: placeLabels.get(`city:${entry.entityId}`) ?? entry.entityId,
+      };
+    }
+
+    if (entry.entity === "zone") {
+      return {
+        noun: "la zona",
+        name: placeLabels.get(`zone:${entry.entityId}`) ?? entry.entityId,
+      };
+    }
+
+    if (entry.entity === "neighbourhood") {
+      return {
+        noun: "el barrio",
+        name:
+          placeLabels.get(`neighbourhood:${entry.entityId}`) ?? entry.entityId,
       };
     }
 
@@ -169,11 +228,55 @@ export default async function AuditPage({
       </h1>
       <p className="text-muted mt-2 text-sm tabular-nums">
         {total === 0
-          ? "Todavía no hay cambios registrados."
+          ? selectedCity === undefined
+            ? "Todavía no hay cambios registrados."
+            : "No hay cambios registrados para esa ciudad."
           : `${total} ${
               total === 1 ? "cambio registrado" : "cambios registrados"
-            }, del más reciente al más antiguo.`}
+            }${selectedCity === undefined ? "" : ` en ${cityName(selectedCity)}`}, del más reciente al más antiguo.`}
       </p>
+
+      <form
+        aria-label="Filtrar historial"
+        className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5"
+        method="get"
+      >
+        <div className="flex flex-col gap-1.5">
+          <label
+            className="text-muted text-xs tracking-[0.12em] uppercase"
+            htmlFor="historial-ciudad"
+          >
+            Ciudad
+          </label>
+          <select
+            className="border-line bg-surface text-ink h-11 min-w-48 rounded-lg border px-3 text-sm"
+            defaultValue={selectedCity ?? ""}
+            id="historial-ciudad"
+            name="ciudad"
+          >
+            <option value="">Todas</option>
+            {cities.map((city) => (
+              <option key={city.id} value={city.id}>
+                {city.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button
+          className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
+          type="submit"
+        >
+          Filtrar
+        </button>
+        {selectedCity !== undefined ? (
+          <Link
+            className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            href="/admin/historial"
+          >
+            Quitar filtro
+          </Link>
+        ) : null}
+      </form>
 
       {entries.length > 0 ? (
         <ul className="mt-8">
@@ -196,7 +299,8 @@ export default async function AuditPage({
                   </span>
                 </p>
                 <p className="text-muted mt-1 text-xs tabular-nums">
-                  {dateFormatter.format(entry.createdAt)}
+                  {dateFormatter.format(entry.createdAt)} ·{" "}
+                  {cityName(entry.cityId)}
                 </p>
 
                 {changes.length > 0 ? (
@@ -225,7 +329,14 @@ export default async function AuditPage({
       ) : null}
 
       <Pagination
-        buildHref={(page) => pageHref("/admin/historial", {}, "pagina", page)}
+        buildHref={(page) =>
+          pageHref(
+            "/admin/historial",
+            { ciudad: selectedCity },
+            "pagina",
+            page,
+          )
+        }
         label="Paginación del historial de cambios"
         page={currentPage}
         pageSize={HISTORY_PER_PAGE}

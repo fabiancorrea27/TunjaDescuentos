@@ -6,7 +6,16 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 ## [Unreleased]
 
-Nothing pending.
+### Added
+
+- **Multi-city platform under MordisCO.** Public routes move to `/tunja`, `/bogota` and `/medellin`; `/` becomes the city selector; legacy flat URLs redirect with `301` to `/tunja/...`. `OfferReader` now requires a city scope, and city/zone/neighbourhood labels drive cards, filters, JSON-LD and OpenGraph metadata.
+- **Curated location catalogue and admin CRUD.** New `City`, `Zone` and `Neighbourhood` tables are seeded by migration with Tunja (5 zones, 145 neighbourhoods), Bogotá and Medellín starter catalogues. `/admin/ubicaciones` creates, edits, archives and unarchives locations with typed validation, in-use guards, audit entries and no hard deletes.
+- **City-aware audit history.** `AuditLog.cityId` is persisted on every new audit row and backfilled for existing rows; `/admin/historial` filters by city and displays location changes.
+
+### Changed
+
+- **Brand and metadata.** Global metadata, legal pages, OpenGraph cards and `WebSite` JSON-LD use MordisCO; city pages emit city-scoped canonicals, URLs and `addressLocality`/`addressRegion`.
+- **Forms and admin.** Public submissions and the admin restaurant forms are city-scoped with an optional neighbourhood and explicit zone; admin queue, published offers and directory lists display/filter by city.
 
 ## [0.11.1] — 2026-12-23
 

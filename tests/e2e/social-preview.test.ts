@@ -28,7 +28,7 @@ test("exposes a generated preview image and Twitter card on the home page", asyn
   page,
   request,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   expect(
@@ -38,13 +38,13 @@ test("exposes a generated preview image and Twitter card on the home page", asyn
 });
 
 test("gives each offer its own preview image", async ({ page, request }) => {
-  await page.goto("/oferta/e2e-active");
+  await page.goto("/tunja/oferta/e2e-active");
   await ready(page);
 
   const imageUrl = await page
     .locator('meta[property="og:image"]')
     .getAttribute("content");
-  expect(imageUrl).toContain("/oferta/e2e-active/opengraph-image");
+  expect(imageUrl).toContain("/tunja/oferta/e2e-active/opengraph-image");
   expect(
     await page.locator('meta[name="twitter:card"]').getAttribute("content"),
   ).toBe("summary_large_image");

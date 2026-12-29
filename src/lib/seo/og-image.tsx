@@ -66,7 +66,7 @@ export function renderOgImage({
               color: palette.accent,
             }}
           >
-            OFERTAS TUNJA
+            MORDISCO
           </span>
         </div>
 
@@ -122,7 +122,7 @@ export function renderOgImage({
             color: palette.muted,
           }}
         >
-          <span>Ofertas de restaurantes en Tunja</span>
+          <span>Ofertas de restaurantes en Colombia</span>
           <span style={{ color: palette.accent, fontWeight: 600 }}>
             Actualizadas desde Instagram
           </span>

@@ -3,10 +3,17 @@ import { dateKeyInBogota } from "@/lib/dates";
 import type { OfferSubmission } from "@/lib/offers/submission";
 
 export async function findSubmittableRestaurant(
+  cityId: string,
   id: string,
 ): Promise<{ id: string } | null> {
   return prisma.restaurant.findUnique({
-    where: { id, moderation: "approved", archivedAt: null },
+    where: {
+      id,
+      cityId,
+      moderation: "approved",
+      archivedAt: null,
+      city: { archivedAt: null },
+    },
     select: { id: true },
   });
 }

@@ -8,13 +8,25 @@ const offerReader = new InMemoryOfferRepository(fixtureCatalog);
 
 describe("getOfferById", () => {
   it("returns the offer with its restaurant and status", async () => {
-    const offer = await offerReader.getOfferById("DbMD3a-Bh_J-0", today);
+    const offer = await offerReader.getOfferById(
+      "tunja",
+      "DbMD3a-Bh_J-0",
+      today,
+    );
 
     expect(offer?.restaurant.name).toBe("Parrilla de Prueba");
     expect(offer?.status).toBe("active");
   });
 
   it("returns undefined for an unknown id", async () => {
-    expect(await offerReader.getOfferById("no-existe", today)).toBeUndefined();
+    expect(
+      await offerReader.getOfferById("tunja", "no-existe", today),
+    ).toBeUndefined();
+  });
+
+  it("does not return an offer from another city", async () => {
+    expect(
+      await offerReader.getOfferById("bogota", "DbMD3a-Bh_J-0", today),
+    ).toBeUndefined();
   });
 });

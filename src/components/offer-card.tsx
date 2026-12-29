@@ -5,7 +5,6 @@ import { offerHighlight } from "@/lib/offers/highlight";
 import { offerStatusLabel, offerStatusTone } from "@/lib/offers/status";
 import type { OfferWithRestaurant } from "@/lib/offers/types";
 import { daysLeft } from "@/lib/offers/validation";
-import { neighbourhoodLabel } from "@/lib/restaurants/options";
 
 // A ruled entry, not a box: the value sits in a fixed left column on the title's
 // baseline so the eye scans one edge. The title's link stretches over the entry;
@@ -26,7 +25,8 @@ export function OfferCard({
   // The neighbourhood is the specific place ("Maldonado"); zone is only the
   // filter bucket, so it is the fallback for rows saved before the list existed.
   const spot =
-    neighbourhoodLabel(offer.restaurant.neighbourhood) ??
+    offer.restaurant.neighbourhoodLabel ??
+    offer.restaurant.zoneLabel ??
     offer.restaurant.zone;
 
   return (
@@ -61,7 +61,7 @@ export function OfferCard({
       <Heading className="col-start-2 row-start-2 m-0 mb-1 text-[1.125rem] font-normal leading-[1.3] text-balance">
         <Link
           className="card-link text-ink before:absolute before:inset-0 before:content-[''] hover:underline hover:underline-offset-[3px] focus-visible:outline-none"
-          href={`/oferta/${offer.id}`}
+          href={`/${offer.restaurant.cityId}/oferta/${offer.id}`}
         >
           {offer.title}
           <LinkPending label="Cargando oferta" />

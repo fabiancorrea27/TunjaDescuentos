@@ -39,7 +39,7 @@ test("corrects a published offer and the change reaches the public page", async 
     "Promo activa de café, corregida",
   );
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).toContainText("Promo activa de café, corregida");
@@ -71,7 +71,7 @@ test("withdraws an offer from the catalogue and restores it afterwards", async (
   ).toBeVisible();
 
   // Gone from the public catalogue while it is withdrawn.
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
@@ -86,7 +86,7 @@ test("withdraws an offer from the catalogue and restores it afterwards", async (
     .click();
   await expect(page.getByText("4 ofertas publicadas.")).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),

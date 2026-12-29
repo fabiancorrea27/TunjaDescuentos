@@ -37,7 +37,7 @@ async function signIn(page: Page): Promise<void> {
 test("paginates the public offers and keeps the filters in the links", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
   const grid = page.getByRole("region", { name: "Ofertas vigentes" });
   const pagination = page.getByRole("navigation", {
@@ -48,10 +48,10 @@ test("paginates the public offers and keeps the filters in the links", async ({
   await expect(pagination.getByText("Página 1 de 2")).toBeVisible();
   await expect(
     pagination.getByRole("link", { name: "Siguiente" }),
-  ).toHaveAttribute("href", "/?pagina=2");
+  ).toHaveAttribute("href", "/tunja?pagina=2");
 
   await pagination.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\/\?pagina=2$/);
+  await expect(page).toHaveURL(/\/tunja\?pagina=2$/);
   await expect(grid.getByRole("article")).toHaveCount(2);
   await expect(pagination.getByText("Página 2 de 2")).toBeVisible();
   await expect(pagination.getByText("Siguiente")).toHaveAttribute(
@@ -59,7 +59,7 @@ test("paginates the public offers and keeps the filters in the links", async ({
     "true",
   );
 
-  await page.goto("/?categoria=cafeter%C3%ADa");
+  await page.goto("/tunja?categoria=cafeter%C3%ADa");
   await ready(page);
   await expect(
     page.getByText("13 ofertas vigentes con estos filtros"),
@@ -70,7 +70,7 @@ test("paginates the public offers and keeps the filters in the links", async ({
   });
   await expect(
     filtered.getByRole("link", { name: "Siguiente" }),
-  ).toHaveAttribute("href", "/?categoria=cafeter%C3%ADa&pagina=2");
+  ).toHaveAttribute("href", "/tunja?categoria=cafeter%C3%ADa&pagina=2");
 
   await filtered.getByRole("link", { name: "Siguiente" }).click();
   await expect(page).toHaveURL(/categoria=cafeter%C3%ADa.*pagina=2/);

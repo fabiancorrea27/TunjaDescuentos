@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   archiveRestaurantAction,
@@ -14,6 +15,7 @@ import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatLongDate } from "@/lib/dates";
+import { getLocationCatalogOptions } from "@/lib/locations/repository";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
   ADMIN_PER_PAGE,
@@ -21,10 +23,7 @@ import {
   paginate,
   parsePage,
 } from "@/lib/pagination";
-import {
-  neighbourhoodLabel,
-  RESTAURANT_CATEGORIES,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 import {
   getCatalogRestaurants,
   type CatalogRestaurant,
@@ -45,21 +44,28 @@ const estadoOptions = [
 // the filter zone only standing in for rows saved before the list existed.
 function spotOf(restaurant: {
   neighbourhood: string | null;
+  neighbourhoodLabel: string | null;
   zone: string | null;
+  zoneLabel: string | null;
 }): string | null {
-  return neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+  return (
+    restaurant.neighbourhoodLabel ?? restaurant.zoneLabel ?? restaurant.zone
+  );
 }
 
 function metaOf(restaurant: {
   category: string;
+  cityName: string;
   neighbourhood: string | null;
+  neighbourhoodLabel: string | null;
   zone: string | null;
+  zoneLabel: string | null;
   account: string | null;
 }): string {
   const spot = spotOf(restaurant);
   return `${restaurant.category}${spot === null ? "" : ` · ${spot}`} · ${
-    restaurant.account === null ? "sin cuenta" : `@${restaurant.account}`
-  }`;
+    restaurant.cityName
+  } · ${restaurant.account === null ? "sin cuenta" : `@${restaurant.account}`}`;
 }
 
 function matchesEstado(restaurant: CatalogRestaurant, estado: string): boolean {
@@ -123,8 +129,22 @@ export default async function RestaurantsPage({
   searchParams,
 }: PageProps<"/admin/restaurantes">) {
   const params = await searchParams;
-  const restaurants = await readOrUnavailable(getCatalogRestaurants);
+  const loaded = await readOrUnavailable(async () => {
+    const [restaurants, locations] = await Promise.all([
+      getCatalogRestaurants(),
+      getLocationCatalogOptions(),
+    ]);
+    return { restaurants, locations };
+  });
+  const restaurants = loaded?.restaurants ?? null;
+  const locations = loaded?.locations ?? { cities: [] };
   const query = firstParam(params.buscar)?.trim() ?? "";
+
+  const rawCity = firstParam(params.ciudad);
+  const selectedCity =
+    rawCity !== undefined && locations.cities.some((city) => city.id === rawCity)
+      ? rawCity
+      : undefined;
   const rawCategory = firstParam(params.categoria);
   const selectedCategory =
     rawCategory !== undefined &&
@@ -138,7 +158,10 @@ export default async function RestaurantsPage({
     ? (rawEstado ?? "")
     : "";
   const hasFilters =
-    query !== "" || selectedCategory !== undefined || selectedEstado !== "";
+    query !== "" ||
+    selectedCity !== undefined ||
+    selectedCategory !== undefined ||
+    selectedEstado !== "";
 
   const matchesFilters = (restaurant: CatalogRestaurant): boolean =>
     matchesSearch(
@@ -148,7 +171,9 @@ export default async function RestaurantsPage({
       restaurant.category,
       restaurant.neighbourhood,
       restaurant.zone,
+      restaurant.cityName,
     ) &&
+    (selectedCity === undefined || restaurant.cityId === selectedCity) &&
     (selectedCategory === undefined ||
       restaurant.category === selectedCategory) &&
     (selectedEstado === "" || matchesEstado(restaurant, selectedEstado));
@@ -194,6 +219,7 @@ export default async function RestaurantsPage({
   );
   const sectionPages = {
     buscar: query || undefined,
+    ciudad: selectedCity,
     categoria: selectedCategory,
     estado: selectedEstado || undefined,
     "pagina-pendientes":
@@ -240,7 +266,7 @@ export default async function RestaurantsPage({
           <Chevron />
         </summary>
         <div className="mt-5">
-          <CreateRestaurantForm />
+          <CreateRestaurantForm locations={locations.cities} />
         </div>
       </details>
 
@@ -270,6 +296,28 @@ export default async function RestaurantsPage({
                 placeholder="Nombre, cuenta o categoría"
                 type="search"
               />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-muted text-xs tracking-[0.12em] uppercase"
+                htmlFor="restaurantes-ciudad"
+              >
+                Ciudad
+              </label>
+              <select
+                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                defaultValue={selectedCity ?? ""}
+                id="restaurantes-ciudad"
+                name="ciudad"
+              >
+                <option value="">Todas</option>
+                {locations.cities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                    {city.archived ? " (archivada)" : ""}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="flex flex-col gap-1.5">
               <label
@@ -319,24 +367,24 @@ export default async function RestaurantsPage({
               Filtrar
             </button>
             {hasFilters ? (
-              <a
+              <Link
                 className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
                 href="/admin/restaurantes"
               >
                 Quitar filtros
-              </a>
+              </Link>
             ) : null}
           </form>
 
           {hasFilters && !hasMatches ? (
             <p className="text-muted mt-8 text-sm">
               No hay restaurantes con esos filtros.{" "}
-              <a
+              <Link
                 className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
                 href="/admin/restaurantes"
               >
                 Ver todos
-              </a>
+              </Link>
             </p>
           ) : (
             <>
@@ -412,7 +460,10 @@ export default async function RestaurantsPage({
                             <Chevron />
                           </summary>
 
-                          <PendingRestaurantForm restaurant={restaurant} />
+                          <PendingRestaurantForm
+                            locations={locations.cities}
+                            restaurant={restaurant}
+                          />
                         </details>
                       </AdminRow>
                     ))}
@@ -517,7 +568,10 @@ export default async function RestaurantsPage({
                                 <Chevron />
                               </summary>
 
-                              <EditRestaurantForm restaurant={restaurant} />
+                              <EditRestaurantForm
+                                locations={locations.cities}
+                                restaurant={restaurant}
+                              />
                             </details>
                           </AdminRow>
                         ))}

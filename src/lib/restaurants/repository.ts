@@ -11,8 +11,13 @@ export type CatalogRestaurant = {
   name: string;
   account: string | null;
   category: string;
+  cityId: string;
+  cityName: string;
+  cityDepartment: string;
   neighbourhood: string | null;
+  neighbourhoodLabel: string | null;
   zone: string | null;
+  zoneLabel: string | null;
   activeOffers: number;
   archived: boolean;
   moderation: ModerationState;
@@ -25,30 +30,56 @@ export type CreateRestaurantActor = {
 };
 
 export async function getCatalogRestaurants(): Promise<CatalogRestaurant[]> {
-  const rows = await prisma.restaurant.findMany({
-    select: {
-      id: true,
-      name: true,
-      account: true,
-      category: true,
-      neighbourhood: true,
-      zone: true,
-      archivedAt: true,
-      moderation: true,
-      createdAt: true,
-      _count: { select: { offers: { where: { moderation: "approved" } } } },
-    },
-    orderBy: [{ name: "asc" }],
+  const [rows, zones, neighbourhoods] = await Promise.all([
+    prisma.restaurant.findMany({
+      include: { city: { select: { name: true, department: true } } },
+      orderBy: [{ name: "asc" }],
+    }),
+    prisma.zone.findMany({ select: { cityId: true, slug: true, label: true } }),
+    prisma.neighbourhood.findMany({
+      select: { cityId: true, slug: true, label: true },
+    }),
+  ]);
+
+  const zoneLabels = new Map(
+    zones.map((zone) => [`${zone.cityId}:${zone.slug}`, zone.label]),
+  );
+  const neighbourhoodLabels = new Map(
+    neighbourhoods.map((neighbourhood) => [
+      `${neighbourhood.cityId}:${neighbourhood.slug}`,
+      neighbourhood.label,
+    ]),
+  );
+
+  const activeCounts = await prisma.offer.groupBy({
+    by: ["restaurantId"],
+    where: { moderation: "approved" },
+    _count: { _all: true },
   });
+  const activeByRestaurant = new Map(
+    activeCounts.map((row) => [row.restaurantId, row._count._all]),
+  );
 
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
     account: row.account,
     category: row.category,
+    cityId: row.cityId,
+    cityName: row.city.name,
+    cityDepartment: row.city.department,
     neighbourhood: row.neighbourhood,
+    neighbourhoodLabel:
+      row.neighbourhood === null
+        ? null
+        : (neighbourhoodLabels.get(`${row.cityId}:${row.neighbourhood}`) ??
+          row.neighbourhood),
     zone: row.zone,
-    activeOffers: row._count.offers,
+    zoneLabel:
+      row.zone === null
+        ? null
+        : (zoneLabels.get(`${row.cityId}:${row.zone}`) ?? row.zone),
+    activeOffers: activeByRestaurant.get(row.id) ?? 0,
     archived: row.archivedAt !== null,
     moderation: row.moderation,
     createdAt: row.createdAt,
@@ -85,6 +116,7 @@ export async function createRestaurant(
         name: draft.name,
         account: draft.account === "" ? null : draft.account,
         category: draft.category,
+        cityId: draft.cityId,
         neighbourhood: draft.neighbourhood,
         zone: draft.zone,
       },
@@ -98,11 +130,13 @@ export async function createRestaurant(
         action: "create",
         entity: "restaurant",
         entityId: draft.id,
+        cityId: draft.cityId,
         before: snapshot({}),
         after: snapshot({
           name: draft.name,
           account: draft.account,
           category: draft.category,
+          cityId: draft.cityId,
           neighbourhood: draft.neighbourhood,
           zone: draft.zone,
         }),
@@ -125,6 +159,7 @@ export async function editRestaurant(
         name: true,
         account: true,
         category: true,
+        cityId: true,
         neighbourhood: true,
         zone: true,
       },
@@ -136,6 +171,7 @@ export async function editRestaurant(
         name: edit.name,
         account: edit.account === "" ? null : edit.account,
         category: edit.category,
+        cityId: edit.cityId,
         neighbourhood: edit.neighbourhood,
         zone: edit.zone,
       },
@@ -149,11 +185,13 @@ export async function editRestaurant(
         action: "edit",
         entity: "restaurant",
         entityId: id,
+        cityId: edit.cityId,
         before: snapshot(before),
         after: snapshot({
           name: edit.name,
           account: edit.account,
           category: edit.category,
+          cityId: edit.cityId,
           neighbourhood: edit.neighbourhood,
           zone: edit.zone,
         }),
@@ -173,7 +211,7 @@ async function setArchived(
   await prisma.$transaction(async (tx) => {
     const before = await tx.restaurant.findUniqueOrThrow({
       where: { id },
-      select: { archivedAt: true },
+      select: { archivedAt: true, cityId: true },
     });
 
     const archivedAt = archived ? new Date() : null;
@@ -188,7 +226,8 @@ async function setArchived(
         action: archived ? "archive" : "unarchive",
         entity: "restaurant",
         entityId: id,
-        before: snapshot(before),
+        cityId: before.cityId,
+        before: snapshot({ archivedAt: before.archivedAt }),
         after: snapshot({ archivedAt }),
       },
     });
@@ -234,6 +273,7 @@ export async function createRestaurantSubmission(
         name: draft.name,
         account,
         category: draft.category,
+        cityId: draft.cityId,
         neighbourhood: draft.neighbourhood,
         zone: draft.zone,
         moderation: "pending",
@@ -249,12 +289,14 @@ export async function createRestaurantSubmission(
         action: "create",
         entity: "restaurant",
         entityId: id,
+        cityId: draft.cityId,
         before: snapshot({}),
         after: snapshot({
           id,
           name: draft.name,
           account,
           category: draft.category,
+          cityId: draft.cityId,
           neighbourhood: draft.neighbourhood,
           zone: draft.zone,
           moderation: "pending",

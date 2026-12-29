@@ -106,6 +106,17 @@ async function main(): Promise<void> {
     await prisma.offer.deleteMany();
     await prisma.restaurant.deleteMany();
     await prisma.rateLimit.deleteMany();
+    const seedCityIds = ["tunja", "bogota", "medellin"];
+    await prisma.neighbourhood.deleteMany({
+      where: { cityId: { notIn: seedCityIds } },
+    });
+    await prisma.zone.deleteMany({
+      where: { cityId: { notIn: seedCityIds } },
+    });
+    await prisma.city.deleteMany({ where: { id: { notIn: seedCityIds } } });
+    await prisma.city.updateMany({ data: { archivedAt: null } });
+    await prisma.zone.updateMany({ data: { archivedAt: null } });
+    await prisma.neighbourhood.updateMany({ data: { archivedAt: null } });
 
     for (const restaurant of restaurants) {
       await prisma.restaurant.create({ data: restaurant });

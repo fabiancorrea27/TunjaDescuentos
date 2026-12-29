@@ -16,6 +16,7 @@ const draft: RestaurantSubmission = {
   name: "La Mona",
   account: "lamona",
   category: "parrilla",
+  cityId: "tunja",
   neighbourhood: "maldonado",
   zone: "centro",
   consent: "on",
@@ -49,7 +50,7 @@ describe("createRestaurantSubmission", () => {
   it("keeps the proposal out of every public read", async () => {
     await createRestaurantSubmission(draft);
 
-    const restaurants = await offerReader.getRestaurants(new Date());
+    const restaurants = await offerReader.getRestaurants("tunja", new Date());
 
     expect(restaurants.some((row) => row.id === "la-mona")).toBe(false);
   });
@@ -84,7 +85,7 @@ describe("restaurant moderation", () => {
       actor,
     );
 
-    const restaurants = await offerReader.getRestaurants(new Date());
+    const restaurants = await offerReader.getRestaurants("tunja", new Date());
 
     expect(restaurants.some((row) => row.id === "la-mona")).toBe(true);
   });
@@ -112,7 +113,7 @@ describe("restaurant moderation", () => {
     const row = await prisma.restaurant.findUniqueOrThrow({
       where: { id: "la-mona" },
     });
-    const restaurants = await offerReader.getRestaurants(new Date());
+    const restaurants = await offerReader.getRestaurants("tunja", new Date());
 
     expect(row.moderation).toBe("rejected");
     expect(restaurants.some((entry) => entry.id === "la-mona")).toBe(false);

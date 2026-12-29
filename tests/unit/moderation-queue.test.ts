@@ -40,11 +40,20 @@ describe("getPendingOffers", () => {
         id: "WOKBebida-0",
         title: "Bebida gratis",
         description: "Con tu menú",
+        conditions: "En el local",
+        contact: null,
+        value: "Bebida gratis",
+        confidence: 0.8,
+        needsReview: false,
         source: "instagram",
         publishedAt: new Date("2026-11-06T00:00:00.000Z"),
         validFrom: new Date("2026-11-01T00:00:00.000Z"),
         validTo: new Date("2026-11-30T00:00:00.000Z"),
-        restaurant: { name: "Wok" },
+        restaurant: {
+          name: "Wok",
+          cityId: "tunja",
+          city: { name: "Tunja" },
+        },
       },
     ]);
 
@@ -53,11 +62,18 @@ describe("getPendingOffers", () => {
         id: "WOKBebida-0",
         title: "Bebida gratis",
         description: "Con tu menú",
+        conditions: "En el local",
+        contact: null,
+        value: "Bebida gratis",
         restaurantName: "Wok",
+        cityId: "tunja",
+        cityName: "Tunja",
         source: "instagram",
         publishedAt: "2026-11-06",
         validFrom: "2026-11-01",
         validTo: "2026-11-30",
+        confidence: 0.8,
+        needsReview: false,
       },
     ]);
   });
@@ -72,6 +88,7 @@ describe("setOfferModeration", () => {
       moderation: "pending",
       reviewedBy: null,
       reviewedAt: null,
+      restaurant: { cityId: "tunja" },
     });
   });
 
@@ -98,6 +115,7 @@ describe("setOfferModeration", () => {
         action: "reject",
         entity: "offer",
         entityId: "WOKBebida-0",
+        cityId: "tunja",
         before: { moderation: "pending", reviewedBy: null, reviewedAt: null },
         after: expect.objectContaining({ moderation: "rejected" }),
       }),

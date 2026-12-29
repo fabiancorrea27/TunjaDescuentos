@@ -11,7 +11,7 @@ async function fillRestaurant(
   account: string,
   consent = true,
 ): Promise<void> {
-  await page.goto("/agregar-restaurante");
+  await page.goto("/tunja/agregar-restaurante");
   await ready(page);
 
   await page.getByLabel("Nombre").fill(name);
@@ -84,7 +84,7 @@ test("requires accepting the privacy policy", async ({ page }) => {
     .getByRole("checkbox", { name: /política de privacidad/i })
     .check();
   await page.getByRole("button", { name: "Enviar restaurante" }).click();
-  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+  await expect(page).toHaveURL("/tunja/agregar-restaurante/gracias");
 });
 
 // A visitor can only propose: the restaurant must not be readable until an admin
@@ -96,15 +96,15 @@ test("accepts a proposed restaurant and leaves it waiting for approval", async (
 
   await page.getByRole("button", { name: "Enviar restaurante" }).click();
 
-  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+  await expect(page).toHaveURL("/tunja/agregar-restaurante/gracias");
   await expect(page.getByRole("status")).toContainText(
     "Recibimos tu restaurante",
   );
 
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await expect(page.getByRole("main")).not.toContainText("Panadería E2E");
 
-  await page.goto("/restaurantes/panaderia-e2e");
+  await page.goto("/tunja/restaurantes/panaderia-e2e");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "No encontramos esta página",
   );
@@ -113,14 +113,14 @@ test("accepts a proposed restaurant and leaves it waiting for approval", async (
 test("publishes the restaurant once an admin approves it", async ({ page }) => {
   await fillRestaurant(page, "Panadería E2E", "panaderiae2e");
   await page.getByRole("button", { name: "Enviar restaurante" }).click();
-  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+  await expect(page).toHaveURL("/tunja/agregar-restaurante/gracias");
 
   await approveRestaurant(page, "Panadería E2E");
 
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await expect(page.getByRole("main")).toContainText("Panadería E2E");
 
-  await page.goto("/restaurantes/panaderia-e2e");
+  await page.goto("/tunja/restaurantes/panaderia-e2e");
   await expect(
     page.getByRole("heading", { level: 1, name: "Panadería E2E" }),
   ).toBeVisible();
@@ -149,7 +149,7 @@ test("keeps what was typed when the proposal comes back with an error", async ({
   // Fixing the one invalid field is enough to submit without retyping the rest.
   await page.getByLabel("Cuenta de Instagram").fill("lamona");
   await page.getByRole("button", { name: "Enviar restaurante" }).click();
-  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+  await expect(page).toHaveURL("/tunja/agregar-restaurante/gracias");
 });
 
 // The review form resets when its action settles, so a failed correction used to
@@ -159,7 +159,7 @@ test("keeps the moderator's correction when approval comes back with an error", 
 }) => {
   await fillRestaurant(page, "Panadería E2E", "panaderiae2e");
   await page.getByRole("button", { name: "Enviar restaurante" }).click();
-  await expect(page).toHaveURL("/agregar-restaurante/gracias");
+  await expect(page).toHaveURL("/tunja/agregar-restaurante/gracias");
 
   await signIn(page);
   const card = await openPending(page, "Panadería E2E");
@@ -178,12 +178,12 @@ test("keeps the moderator's correction when approval comes back with an error", 
 });
 
 test("links the new form from the restaurants page", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("link", { name: "Agrega tu restaurante" }),
   ).toHaveCount(0);
 
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await expect(
     page.getByRole("link", { name: "Agrega tu restaurante" }),
   ).toBeVisible();

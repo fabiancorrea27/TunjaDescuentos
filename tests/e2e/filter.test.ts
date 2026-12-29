@@ -5,7 +5,7 @@ import { ready, resetDatabase } from "./reset";
 test.beforeEach(resetDatabase);
 
 test("narrows the list by category and by zone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
   const grid = page.getByRole("region", { name: "Ofertas vigentes" });
 
@@ -32,7 +32,7 @@ test("narrows the list by category and by zone", async ({ page }) => {
 test("marks the chosen filter and keeps the other one when it changes", async ({
   page,
 }) => {
-  await page.goto("/?categoria=parrilla");
+  await page.goto("/tunja?categoria=parrilla");
   await ready(page);
 
   const categoryNav = page.getByRole("navigation", {
@@ -46,7 +46,7 @@ test("marks the chosen filter and keeps the other one when it changes", async ({
   const zoneNav = page.getByRole("navigation", { name: "Filtrar por zona" });
   await expect(zoneNav.getByRole("link", { name: "Norte" })).toHaveAttribute(
     "href",
-    "/?categoria=parrilla&zona=norte",
+    "/tunja?categoria=parrilla&zona=norte",
   );
 
   await zoneNav.getByRole("link", { name: "Norte" }).click();
@@ -62,7 +62,7 @@ test("marks the chosen filter and keeps the other one when it changes", async ({
 
 test("keeps each filter group on one scrollable row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   const categoryNav = page.getByRole("navigation", {

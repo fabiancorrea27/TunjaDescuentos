@@ -1,6 +1,6 @@
-# Ofertas Tunja
+# MordisCO
 
-A public directory of the food deals that restaurants in Tunja, Colombia, post every day on Instagram — collected in one place, organized by what is still valid today.
+A public directory of the food deals that restaurants across Colombian cities (Tunja, Bogotá and Medellín) post every day on Instagram — collected in one place, organized by what is still valid today.
 
 ![The home page: offers valid today, ordered by how close they are to expiring](docs/screenshots/home-desktop.png)
 
@@ -10,16 +10,17 @@ A public directory of the food deals that restaurants in Tunja, Colombia, post e
 
 ## The problem
 
-A deal in Tunja lives for a few hours in an Instagram story, or gets buried under the next three posts. Nobody who is deciding where to eat scrolls through twenty restaurant accounts to find out what is on offer tonight, and the restaurant loses reach exactly when it matters.
+A deal in Tunja lives for a few hours in an Instagram story, or gets buried under the next three posts. Nobody who is deciding where to eat scrolls through twenty restaurant accounts to find out what is on offer tonight, and the restaurant loses reach exactly when it matters. MordisCO applies the same idea across Colombian cities, one scoped catalogue per city.
 
 ## What it does
 
-- Lists the offers that are valid today, ordered by how close they are to expiring.
+- Lists the offers that are valid today, ordered by how close they are to expiring, in each active city (`/tunja`, `/bogota`, `/medellin`).
 - Filters by category (burgers, fast food, coffee, etc.) and by zone of the city.
+- Lets an admin curate cities, zones and neighbourhoods from `/admin/ubicaciones`; locations are archived instead of deleted.
 - Gives each restaurant a page with its active offers and how to reach it.
 - Links every offer to the original post, so the source is one click away.
 - Expires offers on its own: a two-for-one that ended on Sunday stops showing on Monday.
-- Accepts offers submitted by restaurants through a public form, which go through moderation before publishing.
+- Accepts offers submitted by restaurants through a city-scoped public form, which goes through moderation before publishing.
 
 ## Running it
 
@@ -138,13 +139,11 @@ A Prisma message is sanitized before it is logged. Prisma prefixes the cause wit
 
 ## Search and indexing
 
-`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the public pages (including `/enviar` and `/agregar-restaurante`), approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production. `VERCEL_ENV=production` makes `src/lib/env.ts` reject an `http://` origin.
-
-Every public page sets a Spanish title and description with the city (`Ofertas de restaurantes en Tunja` in the home title and H1), and the public layout emits a `WebSite` JSON-LD entity in addition to each page's `ItemList`, `Restaurant` or `Offer` block. Restaurant and offer pages never invent phone numbers, street addresses, opening hours or photos: the database does not hold those fields.
+`/robots.txt` (from `src/app/robots.ts`) allows every public path and only blocks `/admin` and `/api`; it points at `/sitemap.xml`. The sitemap lists the global landing, legal pages, each active city with its city-scoped pages, approved restaurants and current offers. Canonical tags, JSON-LD, `robots.txt` and the sitemap all use `NEXT_PUBLIC_SITE_URL`, so it must be the deployed origin — for the current project, `https://tunjadescuentos-pi.vercel.app/` — never `localhost` in production. `VERCEL_ENV=production` makes `src/lib/env.ts` reject an `http://` origin. Legacy flat URLs redirect with `301` to `/tunja/...`. Restaurant and offer pages never invent phone numbers, street addresses, opening hours or photos: the database does not hold those fields.
 
 Google Search Console verification uses the HTML-tag method: create the URL-prefix property for the deployed origin, copy the token from the HTML-tag step, set `GOOGLE_SITE_VERIFICATION` in Vercel for Production and Preview (see `.env.example`), and redeploy so `src/app/layout.tsx` renders the meta tag. Then submit `https://<origin>/sitemap.xml` in Search Console and use URL inspection → Request indexing for the home page and the main restaurant/offer pages.
 
-A Google Business Profile is separate from Search Console. It only applies if Ofertas Tunja is an eligible real local business with a physical address or service area; do not create one with invented address, hours, phone or photos. The restaurants in the directory have their own profiles, completed by their owners. Google AI Overviews/AI Mode have no separate submission form or `llms.txt` switch: they cite pages from the same index, so clear titles, unique useful content, freshness and external links/mentions are what improve the chance of appearing.
+A Google Business Profile is separate from Search Console. It only applies if MordisCO is an eligible real local business with a physical address or service area; do not create one with invented address, hours, phone or photos. The restaurants in the directory have their own profiles, completed by their owners. Google AI Overviews/AI Mode have no separate submission form or `llms.txt` switch: they cite pages from the same index, so clear titles, unique useful content, freshness and external links/mentions are what improve the chance of appearing.
 
 ## Attribution
 

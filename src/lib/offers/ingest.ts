@@ -77,8 +77,13 @@ export async function ingestOffers(
     // read. It lands in unknownAccounts, which is the operator's cue to either
     // unarchive it or stop tracking the account.
     const restaurant = await prisma.restaurant.findUnique({
-      where: { account: offer.username, archivedAt: null, moderation: "approved" },
-      select: { id: true },
+      where: {
+        account: offer.username,
+        archivedAt: null,
+        moderation: "approved",
+        city: { archivedAt: null },
+      },
+      select: { id: true, cityId: true },
     });
 
     // An account nobody has added to the catalogue cannot be guessed at: the
@@ -160,6 +165,7 @@ export async function ingestOffers(
             action: "edit",
             entity: "offer",
             entityId: existing.id,
+            cityId: restaurant.cityId,
             before: snapshot({
               moderation: existing.moderation,
               title: existing.title,

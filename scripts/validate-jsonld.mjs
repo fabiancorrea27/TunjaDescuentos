@@ -3,7 +3,7 @@
 // A script, not a test: it needs the network. Google's own tool only takes a
 // public URL, so run this after deploying.
 //
-//   node scripts/validate-jsonld.mjs https://tunjadescuentos.vercel.app /oferta/DgMEih_MyXH-0
+//   node scripts/validate-jsonld.mjs https://tunjadescuentos.vercel.app /tunja /tunja/oferta/DgMEih_MyXH-0
 
 const base = process.argv[2];
 
@@ -16,7 +16,10 @@ if (base === undefined) {
 
 // Offer and restaurant ids only the deployment knows, so they come as arguments.
 const paths = process.argv.slice(3);
-const targets = paths.length > 0 ? paths : ["/", "/proximas-ofertas", "/restaurantes"];
+const targets =
+  paths.length > 0
+    ? paths
+    : ["/", "/tunja", "/tunja/proximas-ofertas", "/tunja/restaurantes"];
 
 function blocksIn(html) {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

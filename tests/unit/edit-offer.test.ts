@@ -28,6 +28,7 @@ const current = {
   value: "Una bebida",
   validFrom: new Date("2026-11-01T00:00:00.000Z"),
   validTo: new Date("2026-11-30T00:00:00.000Z"),
+  restaurant: { cityId: "tunja" },
 };
 
 const edit = {
@@ -71,6 +72,7 @@ describe("editOffer", () => {
         action: "edit",
         entity: "offer",
         entityId: "WOKBebida-0",
+        cityId: "tunja",
         before: {
           title: "Bebida gratis",
           description: "Con tu menú",
@@ -103,7 +105,10 @@ describe("withdrawOffer", () => {
     vi.clearAllMocks();
     update.mockResolvedValue({});
     create.mockResolvedValue({});
-    findUniqueOrThrow.mockResolvedValue({ moderation: "approved" });
+    findUniqueOrThrow.mockResolvedValue({
+      moderation: "approved",
+      restaurant: { cityId: "tunja" },
+    });
   });
 
   it("moves the offer to withdrawn instead of deleting it", async () => {
@@ -121,6 +126,7 @@ describe("withdrawOffer", () => {
     expect(create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: "withdraw",
+        cityId: "tunja",
         before: { moderation: "approved" },
         after: { moderation: "withdrawn" },
       }),
@@ -143,7 +149,10 @@ describe("restoreOffer", () => {
     vi.clearAllMocks();
     update.mockResolvedValue({});
     create.mockResolvedValue({});
-    findUniqueOrThrow.mockResolvedValue({ moderation: "withdrawn" });
+    findUniqueOrThrow.mockResolvedValue({
+      moderation: "withdrawn",
+      restaurant: { cityId: "tunja" },
+    });
   });
 
   it("puts the offer back in the catalogue", async () => {
@@ -161,6 +170,7 @@ describe("restoreOffer", () => {
     expect(create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: "restore",
+        cityId: "tunja",
         before: { moderation: "withdrawn" },
         after: { moderation: "approved" },
       }),

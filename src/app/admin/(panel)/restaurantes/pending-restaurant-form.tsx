@@ -4,12 +4,11 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { approveRestaurantAction } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 import type { ApproveRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 
 const initialState: ApproveRestaurantState = { status: "idle" };
 
@@ -152,8 +151,10 @@ function SelectField({
 // from the name, and it is the public URL once approved.
 export function PendingRestaurantForm({
   restaurant,
+  locations,
 }: {
   restaurant: CatalogRestaurant;
+  locations: LocationCatalogOptions["cities"];
 }) {
   const [state, action] = useActionState(approveRestaurantAction, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
@@ -205,19 +206,7 @@ export function PendingRestaurantForm({
           options={RESTAURANT_CATEGORIES}
           placeholder="Elige la categoría"
         />
-        <SelectField
-          defaultValue={initial("neighbourhood", restaurant.neighbourhood ?? "")}
-          error={errors.neighbourhood}
-          groups={neighbourhoodsByZone().map((group) => ({
-            label: group.zone.label,
-            options: group.options,
-          }))}
-          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-          id={`${prefix}-neighbourhood`}
-          label="Barrio"
-          name="neighbourhood"
-          placeholder="Elige el barrio"
-        />
+
         <Field
           defaultValue={initial("account", restaurant.account ?? "")}
           error={errors.account}
@@ -235,6 +224,22 @@ export function PendingRestaurantForm({
           name="id"
         />
       </div>
+
+      <LocationFields
+        cities={locations}
+        cityId={initial("cityId", restaurant.cityId)}
+        errors={{
+          cityId: errors.cityId,
+          zone: errors.zone,
+          neighbourhood: errors.neighbourhood,
+        }}
+        includeCity
+        neighbourhood={initial(
+          "neighbourhood",
+          restaurant.neighbourhood ?? "",
+        )}
+        zone={initial("zone", restaurant.zone ?? "")}
+      />
 
       <SubmitButton />
     </form>

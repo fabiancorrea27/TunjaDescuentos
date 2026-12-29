@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { moderateOffer } from "@/app/admin/actions";
 import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
@@ -8,6 +9,7 @@ import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
 import { StatusPill } from "@/components/status-pill";
 import { readOrUnavailable } from "@/lib/offers/read";
+import { getAllCities } from "@/lib/locations/repository";
 import { getPendingOffers } from "@/lib/moderation/queue";
 import {
   ADMIN_PER_PAGE,
@@ -29,9 +31,15 @@ export default async function ModerationQueue({
 }: PageProps<"/admin">) {
   const params = await searchParams;
   const query = firstParam(params.buscar)?.trim() ?? "";
-  const allOffers = await readOrUnavailable(getPendingOffers);
+  const loaded = await readOrUnavailable(async () => {
+    const [offers, cities] = await Promise.all([
+      getPendingOffers(),
+      getAllCities(),
+    ]);
+    return { offers, cities };
+  });
 
-  if (allOffers === null) {
+  if (loaded === null) {
     return (
       <main className="mx-auto w-full max-w-6xl px-5 py-12">
         <h1 className="text-2xl font-semibold tracking-tight">
@@ -44,14 +52,26 @@ export default async function ModerationQueue({
     );
   }
 
-  const offers = allOffers.filter((offer) =>
-    matchesSearch(
-      query,
-      offer.title,
-      offer.restaurantName,
-      offer.description,
-      offer.value,
-    ),
+  const { offers: allOffers, cities } = loaded;
+  const rawCity = firstParam(params.ciudad);
+  const selectedCity =
+    rawCity !== undefined && cities.some((city) => city.id === rawCity)
+      ? rawCity
+      : undefined;
+  const selectedCityName = cities.find((city) => city.id === selectedCity)?.name;
+  const hasFilters = query !== "" || selectedCity !== undefined;
+
+  const offers = allOffers.filter(
+    (offer) =>
+      (selectedCity === undefined || offer.cityId === selectedCity) &&
+      matchesSearch(
+        query,
+        offer.title,
+        offer.restaurantName,
+        offer.cityName,
+        offer.description,
+        offer.value,
+      ),
   );
   const queue = paginate(offers, parsePage(params.pagina), ADMIN_PER_PAGE);
 
@@ -64,13 +84,15 @@ export default async function ModerationQueue({
         {allOffers.length === 0
           ? "No hay ofertas pendientes."
           : offers.length === 0
-            ? `Ninguna oferta pendiente coincide con «${query}».`
-            : query
+            ? "Ninguna oferta pendiente coincide con los filtros."
+            : hasFilters
               ? `${offers.length} ${
                   offers.length === 1
                     ? "oferta pendiente"
                     : "ofertas pendientes"
-                } con esa búsqueda.`
+                }${selectedCityName === undefined ? "" : ` en ${selectedCityName}`}${
+                  query === "" ? "" : ` con «${query}»`
+                }.`
               : `${offers.length} ${
                   offers.length === 1
                     ? "oferta pendiente"
@@ -100,19 +122,42 @@ export default async function ModerationQueue({
               type="search"
             />
           </div>
+          {cities.length > 1 ? (
+            <div className="flex flex-col gap-1.5">
+              <label
+                className="text-muted text-xs tracking-[0.12em] uppercase"
+                htmlFor="cola-ciudad"
+              >
+                Ciudad
+              </label>
+              <select
+                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                defaultValue={selectedCity ?? ""}
+                id="cola-ciudad"
+                name="ciudad"
+              >
+                <option value="">Todas</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <button
             className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
             type="submit"
           >
             Filtrar
           </button>
-          {query !== "" ? (
-            <a
+          {hasFilters ? (
+            <Link
               className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
               href="/admin"
             >
-              Quitar filtro
-            </a>
+              Quitar filtros
+            </Link>
           ) : null}
         </form>
       ) : null}
@@ -124,7 +169,7 @@ export default async function ModerationQueue({
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <p className="text-muted text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
-                    {offer.restaurantName}
+                    {offer.restaurantName} · {offer.cityName}
                   </p>
                   <StatusPill tone="warning">Pendiente</StatusPill>
                   {offer.needsReview ? (
@@ -199,7 +244,15 @@ export default async function ModerationQueue({
 
       <Pagination
         buildHref={(page) =>
-          pageHref("/admin", { buscar: query || undefined }, "pagina", page)
+          pageHref(
+            "/admin",
+            {
+              buscar: query || undefined,
+              ciudad: selectedCity,
+            },
+            "pagina",
+            page,
+          )
         }
         label="Paginación de la cola de moderación"
         page={queue.page}

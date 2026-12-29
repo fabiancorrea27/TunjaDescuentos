@@ -15,15 +15,15 @@ const today = new Date("2026-11-06T12:00:00Z");
 const offerReader = new InMemoryOfferRepository(fixtureCatalog);
 
 describe("buildWebSiteJsonLd", () => {
-  it("describes the site in Spanish with the city in its alternate name", () => {
+  it("describes the global site in Spanish under MordisCO", () => {
     const jsonLd = buildWebSiteJsonLd();
 
     expect(jsonLd).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
-      name: "Ofertas Tunja",
-      alternateName: "Ofertas de restaurantes en Tunja",
+      name: "MordisCO",
+      alternateName: "Ofertas y descuentos de restaurantes en Colombia",
       url: `${siteUrl}/`,
       inLanguage: "es-CO",
     });
@@ -32,7 +32,11 @@ describe("buildWebSiteJsonLd", () => {
 
 describe("buildOfferJsonLd", () => {
   it("describes the offer with its validity window and seller", async () => {
-    const offer = await offerReader.getOfferById("DW99McJjokR-0", today);
+    const offer = await offerReader.getOfferById(
+      "tunja",
+      "DW99McJjokR-0",
+      today,
+    );
     if (offer === undefined) throw new Error("fixture offer missing");
 
     const jsonLd = buildOfferJsonLd(offer);
@@ -40,8 +44,11 @@ describe("buildOfferJsonLd", () => {
     expect(jsonLd["@type"]).toBe("Offer");
     expect(jsonLd.validFrom).toBe(offer.validFrom);
     expect(jsonLd.validThrough).toBe(offer.validTo);
-    expect(jsonLd.url).toBe(`${siteUrl}/oferta/${offer.id}`);
-    expect(jsonLd.seller).toMatchObject({ "@type": "Restaurant" });
+    expect(jsonLd.url).toBe(`${siteUrl}/tunja/oferta/${offer.id}`);
+    expect(jsonLd.seller).toMatchObject({
+      "@type": "Restaurant",
+      address: { addressLocality: "Tunja", addressRegion: "Boyacá" },
+    });
   });
 });
 
@@ -52,8 +59,13 @@ describe("buildRestaurantJsonLd", () => {
       name: "Burger de Prueba",
       account: "papasburguerdemo",
       category: "hamburguesas",
+      cityId: "tunja",
+      cityName: "Tunja",
+      cityDepartment: "Boyacá",
       neighbourhood: "los-rosales",
+      neighbourhoodLabel: "Los Rosales",
       zone: "norte",
+      zoneLabel: "Norte",
       followers: null,
       archivedAt: null,
     });
@@ -62,7 +74,13 @@ describe("buildRestaurantJsonLd", () => {
     expect(jsonLd.sameAs).toEqual([
       "https://www.instagram.com/papasburguerdemo/",
     ]);
+    expect(jsonLd.url).toBe(`${siteUrl}/tunja/restaurantes/papas-burguer`);
     expect(jsonLd.areaServed).toBe("Los Rosales");
+    expect(jsonLd.address).toMatchObject({
+      addressLocality: "Tunja",
+      addressRegion: "Boyacá",
+      addressCountry: "CO",
+    });
   });
 
   // A row saved before the neighbourhood column existed still has a zone, and
@@ -73,13 +91,18 @@ describe("buildRestaurantJsonLd", () => {
       name: "Solo Zona",
       account: null,
       category: "parrilla",
+      cityId: "tunja",
+      cityName: "Tunja",
+      cityDepartment: "Boyacá",
       neighbourhood: null,
+      neighbourhoodLabel: null,
       zone: "norte",
+      zoneLabel: "Norte",
       followers: null,
       archivedAt: null,
     });
 
-    expect(jsonLd.areaServed).toBe("norte");
+    expect(jsonLd.areaServed).toBe("Norte");
   });
 
   it("leaves the area out when the restaurant has no place at all", () => {
@@ -88,8 +111,13 @@ describe("buildRestaurantJsonLd", () => {
       name: "Sin Zona",
       account: "sinzona",
       category: "cafetería",
+      cityId: "tunja",
+      cityName: "Tunja",
+      cityDepartment: "Boyacá",
       neighbourhood: null,
+      neighbourhoodLabel: null,
       zone: null,
+      zoneLabel: null,
       followers: null,
       archivedAt: null,
     });
@@ -100,11 +128,11 @@ describe("buildRestaurantJsonLd", () => {
 
 describe("buildItemListJsonLd", () => {
   it("numbers the entries from one", async () => {
-    const offers = await offerReader.getActiveOffers(today);
+    const offers = await offerReader.getActiveOffers("tunja", today);
     const jsonLd = buildItemListJsonLd(
       offers.map((offer) => ({
         name: offer.title,
-        path: `/oferta/${offer.id}`,
+        path: `/tunja/oferta/${offer.id}`,
       })),
     );
 
@@ -113,7 +141,9 @@ describe("buildItemListJsonLd", () => {
     expect(elements.map((element) => element.position)).toEqual(
       offers.map((_, index) => index + 1),
     );
-    expect(elements[0]?.url).toBe(`${siteUrl}/oferta/${offers[0]?.id}`);
+    expect(elements[0]?.url).toBe(
+      `${siteUrl}/tunja/oferta/${offers[0]?.id}`,
+    );
   });
 });
 
