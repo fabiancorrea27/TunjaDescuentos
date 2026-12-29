@@ -223,7 +223,10 @@ export default async function AuditPage({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1
+        className="scroll-mt-4 text-2xl font-semibold tracking-tight"
+        id="historial-cambios"
+      >
         Historial de cambios
       </h1>
       <p className="text-muted mt-2 text-sm tabular-nums">
@@ -340,6 +343,7 @@ export default async function AuditPage({
         label="Paginación del historial de cambios"
         page={currentPage}
         pageSize={HISTORY_PER_PAGE}
+        scrollTargetId="historial-cambios"
         total={total}
         totalPages={totalPages}
       />

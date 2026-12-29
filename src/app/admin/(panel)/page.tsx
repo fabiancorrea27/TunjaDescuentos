@@ -78,7 +78,10 @@ export default async function ModerationQueue({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1
+        className="scroll-mt-4 text-2xl font-semibold tracking-tight"
+        id="cola-moderacion"
+      >
         Cola de moderación
       </h1>
       <p className="text-muted mt-2 text-sm tabular-nums">
@@ -261,6 +264,7 @@ export default async function ModerationQueue({
         label="Paginación de la cola de moderación"
         page={queue.page}
         pageSize={ADMIN_PER_PAGE}
+        scrollTargetId="cola-moderacion"
         total={queue.total}
         totalPages={queue.totalPages}
       />

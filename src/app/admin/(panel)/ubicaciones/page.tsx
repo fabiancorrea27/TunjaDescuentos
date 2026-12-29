@@ -230,7 +230,10 @@ export default async function LocationsPage({
             section={section === "zonas" ? "zonas" : "barrios"}
             selectedCityId={selectedCity.id}
           />
-          <h2 className="mt-5 text-lg font-semibold tracking-tight">
+          <h2
+            className="scroll-mt-4 mt-5 text-lg font-semibold tracking-tight"
+            id={section === "barrios" ? "ubicaciones-barrios" : undefined}
+          >
             {section === "zonas"
               ? `Zonas de ${selectedCity.name}`
               : `Barrios de ${selectedCity.name}`}
@@ -418,6 +421,7 @@ export default async function LocationsPage({
                     label="Paginación de barrios"
                     page={neighbourhoodPage.page}
                     pageSize={ADMIN_PER_PAGE}
+                    scrollTargetId="ubicaciones-barrios"
                     total={neighbourhoodPage.total}
                     totalPages={neighbourhoodPage.totalPages}
                   />

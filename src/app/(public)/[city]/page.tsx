@@ -99,7 +99,10 @@ export default async function CityHomePage({
   return (
     <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12 sm:py-12">
       <header className="border-line border-b pb-4 sm:pb-6">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1
+          className="scroll-mt-4 text-2xl font-semibold tracking-tight sm:text-3xl"
+          id="ofertas-vigentes"
+        >
           Ofertas de restaurantes en {city.name}
         </h1>
         <p className="text-muted mt-2 text-sm first-letter:uppercase">
@@ -163,6 +166,7 @@ export default async function CityHomePage({
             }
             label="Paginación de ofertas vigentes"
             page={offersPage.page}
+            scrollTargetId="ofertas-vigentes"
             totalPages={offersPage.totalPages}
           />
         </div>

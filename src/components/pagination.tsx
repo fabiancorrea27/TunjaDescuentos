@@ -9,6 +9,7 @@ type PaginationProps = {
   page: number;
   totalPages: number;
   buildHref: (page: number) => string;
+  scrollTargetId: string;
   total?: number;
   pageSize?: number;
 };
@@ -18,12 +19,16 @@ export function Pagination({
   page,
   totalPages,
   buildHref,
+  scrollTargetId,
   total,
   pageSize,
 }: PaginationProps) {
   if (totalPages <= 1) {
     return null;
   }
+
+  const hrefFor = (targetPage: number) =>
+    `${buildHref(targetPage).split("#")[0]}#${scrollTargetId}`;
 
   const rangeStart =
     total !== undefined && pageSize !== undefined
@@ -51,7 +56,7 @@ export function Pagination({
       </div>
 
       <div className="flex flex-wrap items-center gap-1">
-        <PaginationLink href={page > 1 ? buildHref(page - 1) : null} rel="prev">
+        <PaginationLink href={page > 1 ? hrefFor(page - 1) : null} rel="prev">
           Anterior
         </PaginationLink>
 
@@ -77,7 +82,7 @@ export function Pagination({
               <Link
                 aria-label={`Página ${item}`}
                 className="text-muted hover:text-ink inline-flex min-h-11 min-w-11 items-center justify-center px-2 underline underline-offset-4"
-                href={buildHref(item)}
+                href={hrefFor(item)}
                 key={item}
               >
                 {item}
@@ -87,7 +92,7 @@ export function Pagination({
         </div>
 
         <PaginationLink
-          href={page < totalPages ? buildHref(page + 1) : null}
+          href={page < totalPages ? hrefFor(page + 1) : null}
           rel="next"
         >
           Siguiente

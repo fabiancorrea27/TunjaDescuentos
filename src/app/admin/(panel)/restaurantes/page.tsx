@@ -391,7 +391,10 @@ export default async function RestaurantsPage({
             <>
               {showPending && pending.length > 0 ? (
                 <section className="border-line mt-10 border-t pt-6">
-                  <h2 className="text-lg font-semibold tracking-tight">
+                  <h2
+                    className="scroll-mt-4 text-lg font-semibold tracking-tight"
+                    id="restaurantes-pendientes"
+                  >
                     Propuestos por visitantes
                   </h2>
                   <p className="text-muted mt-2 text-sm tabular-nums">
@@ -486,6 +489,7 @@ export default async function RestaurantsPage({
                     label="Paginación de restaurantes propuestos"
                     page={pendingPage.page}
                     pageSize={ADMIN_PER_PAGE}
+                    scrollTargetId="restaurantes-pendientes"
                     total={pendingPage.total}
                     totalPages={pendingPage.totalPages}
                   />
@@ -494,7 +498,10 @@ export default async function RestaurantsPage({
 
               {showLive && (live.length > 0 || !hasFilters) ? (
                 <section className="border-line mt-10 border-t pt-6">
-                  <h2 className="text-lg font-semibold tracking-tight">
+                  <h2
+                    className="scroll-mt-4 text-lg font-semibold tracking-tight"
+                    id="restaurantes-directorio"
+                  >
                     En el directorio
                   </h2>
                   <p className="text-muted mt-2 text-sm">
@@ -597,6 +604,7 @@ export default async function RestaurantsPage({
                     label="Paginación del directorio"
                     page={livePage.page}
                     pageSize={ADMIN_PER_PAGE}
+                    scrollTargetId="restaurantes-directorio"
                     total={livePage.total}
                     totalPages={livePage.totalPages}
                   />
@@ -605,7 +613,10 @@ export default async function RestaurantsPage({
 
               {showRejected && rejected.length > 0 ? (
                 <section className="mt-12">
-                  <h2 className="text-lg font-semibold tracking-tight">
+                  <h2
+                    className="scroll-mt-4 text-lg font-semibold tracking-tight"
+                    id="restaurantes-rechazados"
+                  >
                     Rechazados
                   </h2>
                   <p className="text-muted mt-2 text-sm tabular-nums">
@@ -667,6 +678,7 @@ export default async function RestaurantsPage({
                     label="Paginación de restaurantes rechazados"
                     page={rejectedPage.page}
                     pageSize={ADMIN_PER_PAGE}
+                    scrollTargetId="restaurantes-rechazados"
                     total={rejectedPage.total}
                     totalPages={rejectedPage.totalPages}
                   />
@@ -675,7 +687,10 @@ export default async function RestaurantsPage({
 
               {showArchived && archived.length > 0 ? (
                 <section className="mt-12">
-                  <h2 className="text-lg font-semibold tracking-tight">
+                  <h2
+                    className="scroll-mt-4 text-lg font-semibold tracking-tight"
+                    id="restaurantes-archivados"
+                  >
                     Archivados
                   </h2>
                   <p className="text-muted mt-2 text-sm">
@@ -737,6 +752,7 @@ export default async function RestaurantsPage({
                     label="Paginación de restaurantes archivados"
                     page={archivedPage.page}
                     pageSize={ADMIN_PER_PAGE}
+                    scrollTargetId="restaurantes-archivados"
                     total={archivedPage.total}
                     totalPages={archivedPage.totalPages}
                   />
