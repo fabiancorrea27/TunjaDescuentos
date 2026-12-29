@@ -86,6 +86,55 @@
     }
   }
 
+  .toast-popover {
+    opacity: 1;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-out-strong);
+    /* Separate after the longhand transitions so older browsers keep them. */
+    transition-behavior: allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0) scale(1);
+
+      @starting-style {
+        transform: translateY(0.75rem) scale(0.98);
+      }
+    }
+  }
+
+  .toast-popover[data-closing] {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0.5rem) scale(0.98);
+    }
+  }
+
+  @supports selector(:popover-open) {
+    .toast-popover {
+      opacity: 0;
+    }
+
+    .toast-popover:popover-open:not([data-closing]) {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-popover {
+      transition-duration: 100ms;
+    }
+  }
+
   /* One scrollable row per filter group; the IntersectionObserver marks only
      the edges that actually have hidden items, and the header arrows cover
      browsers without horizontal wheel or touch input. */

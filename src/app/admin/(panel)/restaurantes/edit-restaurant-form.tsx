@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
+import { useRouter } from "next/navigation";
 
 import { saveRestaurantEdit } from "@/app/admin/actions";
 import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
 import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { EditRestaurantState } from "@/lib/restaurants/draft";
 import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
@@ -167,7 +169,23 @@ export function EditRestaurantForm({
   locations: LocationCatalogOptions["cities"];
 }) {
   const [state, action] = useActionState(saveRestaurantEdit, initialState);
+  const router = useRouter();
+  const toast = useToast();
   const errors = state.status === "invalid" ? state.errors : {};
+  const savedKey = [
+    restaurant.name,
+    restaurant.category,
+    restaurant.cityId,
+    restaurant.zone ?? "",
+    restaurant.neighbourhood ?? "",
+    restaurant.account ?? "",
+  ].join("\u0000");
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    toast("Cambios guardados.");
+    router.refresh();
+  }, [router, state, toast]);
 
   return (
     <form action={action} className="mt-4 flex w-full max-w-5xl flex-col gap-6" noValidate>
@@ -187,7 +205,7 @@ export function EditRestaurantForm({
       {/* Two groups split by a rule, as in the offer form: what a visitor reads,
           then how the scraper finds it. No rule above the first group because the
           disclosure this form sits inside already draws one. */}
-      <fieldset className="flex flex-col gap-4">
+      <fieldset className="flex flex-col gap-4" key={`public-${savedKey}`}>
         <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Lo que se publica
         </legend>
@@ -226,7 +244,10 @@ export function EditRestaurantForm({
         />
       </fieldset>
 
-      <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
+      <fieldset
+        className="border-line flex flex-col gap-4 border-t pt-5"
+        key={`scraper-${savedKey}`}
+      >
         <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Cómo se vincula con el scraper
         </legend>

@@ -34,9 +34,26 @@ test("renames a restaurant and the public page follows", async ({ page }) => {
   await expect(input).toHaveValue(name);
 
   await input.fill(`${name} Tunja`);
+  await row.getByLabel("Cuenta de Instagram").fill("@ParrillaNueva");
+  await row.getByLabel("Zona").selectOption("centro");
+  await row.getByLabel("Barrio").selectOption("centro");
   await row.getByRole("button", { name: "Guardar cambios" }).click();
 
   await expect(row.getByRole("status")).toHaveText("Cambios guardados.");
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Cambios guardados.");
+  await expect(row.getByText(`${name} Tunja`, { exact: true })).toBeVisible();
+  await expect(input).toHaveValue(`${name} Tunja`);
+  await expect(row.getByLabel("Cuenta de Instagram")).toHaveValue("parrillanueva");
+  await expect(row.getByLabel("Barrio")).toHaveValue("centro");
+  await expect(row.getByLabel("Zona")).toHaveValue("centro");
+  await expect(
+    row.getByText("parrilla · Centro · Tunja · @parrillanueva", { exact: true }),
+  ).toBeVisible();
+
+  await toast.getByRole("button", { name: "Cerrar" }).click();
+  await expect(toast).toHaveCount(0);
 
   await page.goto(`/tunja/restaurantes/${slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -61,6 +78,9 @@ test("archiving a restaurant hides it and its offers everywhere", async ({
   const row = page.getByRole("listitem").filter({ hasText: name });
   await row.getByRole("button", { name: "Archivar" }).click();
 
+  await expect(page.locator("[popover]")).toContainText(
+    "Restaurante archivado.",
+  );
   await expect(
     page.getByRole("heading", { level: 2, name: "Archivados" }),
   ).toBeVisible();
@@ -93,6 +113,9 @@ test("unarchiving brings the offers back", async ({ page }) => {
     .filter({ hasText: name });
   await archivedRow.getByRole("button", { name: "Desarchivar" }).click();
 
+  await expect(page.locator("[popover]")).toContainText(
+    "Restaurante desarchivado.",
+  );
   await expect(
     page.getByRole("heading", { level: 2, name: "Archivados" }),
   ).toHaveCount(0);

@@ -62,6 +62,9 @@ async function approveRestaurant(
 
   await card.getByRole("button", { name: "Aprobar restaurante" }).click();
 
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Restaurante aprobado.");
   // The proposal section is gone once nothing is pending.
   await expect(
     page.getByRole("heading", { name: "Propuestos por visitantes" }),
