@@ -25,6 +25,9 @@ test("signs the admin in, approves an offer and publishes it", async ({ page }) 
 
   await pending.getByRole("button", { name: "Aprobar" }).click();
 
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Oferta aprobada.");
   await expect(page.getByText("No hay ofertas pendientes.")).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: pendingTitle }),
@@ -60,6 +63,9 @@ test("asks before rejecting a pending offer", async ({ page }) => {
   await pending.getByRole("button", { name: "Rechazar" }).click();
   await dialog.getByRole("button", { name: "Rechazar oferta" }).click();
 
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Oferta rechazada.");
   await expect(page.getByText("No hay ofertas pendientes.")).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: pendingTitle }),

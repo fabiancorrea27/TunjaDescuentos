@@ -4,6 +4,7 @@ import { useId, useRef } from "react";
 
 import { moderateOffer } from "@/app/admin/actions";
 import { PendingButton } from "@/components/pending-button";
+import { ToastForm } from "@/components/toast-form";
 
 export function RejectOfferDialog({
   offerId,
@@ -29,7 +30,11 @@ export function RejectOfferDialog({
         className="border-line bg-canvas text-ink m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border p-6"
         ref={dialogRef}
       >
-        <form action={moderateOffer} className="flex flex-col gap-4">
+        <ToastForm
+          action={moderateOffer}
+          className="flex flex-col gap-4"
+          message="Oferta rechazada."
+        >
           <input name="id" type="hidden" value={offerId} />
           <input name="decision" type="hidden" value="rejected" />
           <h2 className="text-lg font-semibold tracking-tight" id={titleId}>
@@ -54,7 +59,7 @@ export function RejectOfferDialog({
               Rechazar oferta
             </PendingButton>
           </div>
-        </form>
+        </ToastForm>
       </dialog>
     </>
   );

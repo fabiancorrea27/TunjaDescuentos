@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import { saveOfferEdit } from "@/app/admin/actions";
+import { useToast } from "@/components/toast";
 import type { EditState } from "@/lib/moderation/edit";
 import type { PublishedOffer } from "@/lib/moderation/published";
 
@@ -92,7 +93,13 @@ type EditableFields = Pick<
 
 export function EditOfferForm({ offer }: { offer: EditableFields }) {
   const [state, action] = useActionState(saveOfferEdit, initialState);
+  const toast = useToast();
   const errors = state.status === "invalid" ? state.errors : {};
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    toast("Cambios guardados.");
+  }, [state, toast]);
 
   return (
     <form action={action} className="mt-4 flex w-full max-w-5xl flex-col gap-6" noValidate>

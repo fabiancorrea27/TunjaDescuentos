@@ -13,6 +13,7 @@ import { PendingRestaurantForm } from "@/app/admin/(panel)/restaurantes/pending-
 import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { ToastForm } from "@/components/toast-form";
 import { StatusPill } from "@/components/status-pill";
 import { formatLongDate } from "@/lib/dates";
 import { getLocationCatalogOptions } from "@/lib/locations/repository";
@@ -433,7 +434,11 @@ export default async function RestaurantsPage({
                             <p className="text-muted text-xs tabular-nums">
                               Recibido el {formatLongDate(restaurant.createdAt)}
                             </p>
-                            <form action={rejectRestaurantAction} className="shrink-0">
+                            <ToastForm
+                              action={rejectRestaurantAction}
+                              className="shrink-0"
+                              message="Restaurante rechazado."
+                            >
                               <input
                                 name="id"
                                 type="hidden"
@@ -445,7 +450,7 @@ export default async function RestaurantsPage({
                               >
                                 Rechazar
                               </PendingButton>
-                            </form>
+                            </ToastForm>
                           </div>
                         </div>
 
@@ -538,9 +543,10 @@ export default async function RestaurantsPage({
                                     ? "oferta"
                                     : "ofertas"}
                                 </p>
-                                <form
+                                <ToastForm
                                   action={archiveRestaurantAction}
                                   className="shrink-0"
+                                  message="Restaurante archivado."
                                 >
                                   <input
                                     name="id"
@@ -553,7 +559,7 @@ export default async function RestaurantsPage({
                                   >
                                     Archivar
                                   </PendingButton>
-                                </form>
+                                </ToastForm>
                               </div>
                             </div>
 
@@ -628,7 +634,10 @@ export default async function RestaurantsPage({
                             </div>
                           </div>
 
-                          <form action={restoreRestaurantAction}>
+                          <ToastForm
+                            action={restoreRestaurantAction}
+                            message="Restaurante devuelto a la cola."
+                          >
                             <input
                               name="id"
                               type="hidden"
@@ -640,7 +649,7 @@ export default async function RestaurantsPage({
                             >
                               Devolver a la cola
                             </PendingButton>
-                          </form>
+                          </ToastForm>
                         </div>
                       </AdminRow>
                     ))}
@@ -695,7 +704,10 @@ export default async function RestaurantsPage({
                             </div>
                           </div>
 
-                          <form action={unarchiveRestaurantAction}>
+                          <ToastForm
+                            action={unarchiveRestaurantAction}
+                            message="Restaurante desarchivado."
+                          >
                             <input
                               name="id"
                               type="hidden"
@@ -707,7 +719,7 @@ export default async function RestaurantsPage({
                             >
                               Desarchivar
                             </PendingButton>
-                          </form>
+                          </ToastForm>
                         </div>
                       </AdminRow>
                     ))}
