@@ -155,7 +155,10 @@ export default async function PublishedOffers({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1
+        className="scroll-mt-4 text-2xl font-semibold tracking-tight"
+        id="ofertas-publicadas"
+      >
         Ofertas publicadas
       </h1>
       <p className="text-muted mt-2 text-sm tabular-nums">{description}</p>
@@ -340,13 +343,17 @@ export default async function PublishedOffers({
         label="Paginación de ofertas publicadas"
         page={publishedPage.page}
         pageSize={ADMIN_PER_PAGE}
+        scrollTargetId="ofertas-publicadas"
         total={publishedPage.total}
         totalPages={publishedPage.totalPages}
       />
 
       {withdrawnOffers.length > 0 ? (
         <section className="mt-14">
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2
+            className="scroll-mt-4 text-lg font-semibold tracking-tight"
+            id="ofertas-retiradas"
+          >
             Retiradas del catálogo
           </h2>
           <p className="text-muted mt-2 text-sm">
@@ -406,6 +413,7 @@ export default async function PublishedOffers({
             label="Paginación de ofertas retiradas"
             page={withdrawnPage.page}
             pageSize={ADMIN_PER_PAGE}
+            scrollTargetId="ofertas-retiradas"
             total={withdrawnPage.total}
             totalPages={withdrawnPage.totalPages}
           />

@@ -120,7 +120,10 @@ export default async function RestaurantPage({
           {restaurant.category}
           {spot === null ? "" : ` · ${spot}`}
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
+        <h1
+          className="scroll-mt-4 mt-1 text-3xl font-semibold tracking-tight"
+          id="ofertas-restaurante"
+        >
           {restaurant.name}
         </h1>
         <p className="text-muted mt-2 text-sm">
@@ -164,6 +167,7 @@ export default async function RestaurantPage({
         buildHref={(page) => pageHref(basePath, {}, "pagina", page)}
         label={`Paginación de ofertas de ${restaurant.name}`}
         page={offersPage.page}
+        scrollTargetId="ofertas-restaurante"
         totalPages={offersPage.totalPages}
       />
     </main>
