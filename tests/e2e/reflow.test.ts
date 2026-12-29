@@ -38,7 +38,7 @@ test("compacts the mobile header while keeping primary navigation visible", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   const siteHeader = await page.locator("header").first().boundingBox();
@@ -58,7 +58,7 @@ test("compacts the mobile header while keeping primary navigation visible", asyn
     page.getByRole("link", { name: "Agrega tu restaurante" }),
   ).toHaveCount(0);
 
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await ready(page);
   await expect(
     page.getByRole("link", { name: "Agrega tu restaurante" }),

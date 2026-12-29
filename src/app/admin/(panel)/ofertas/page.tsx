@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   restorePublishedOffer,
@@ -10,6 +11,7 @@ import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatDay } from "@/lib/dates";
+import { getAllCities } from "@/lib/locations/repository";
 import { readOrUnavailable } from "@/lib/offers/read";
 import {
   getPublishedOffers,
@@ -37,7 +39,11 @@ export default async function PublishedOffers({
   const params = await searchParams;
   const query = firstParam(params.buscar)?.trim() ?? "";
   const data = await readOrUnavailable(() =>
-    Promise.all([getPublishedOffers(), getWithdrawnOffers()]),
+    Promise.all([
+      getPublishedOffers(),
+      getWithdrawnOffers(),
+      getAllCities(),
+    ]),
   );
 
   if (data === null) {
@@ -53,16 +59,26 @@ export default async function PublishedOffers({
     );
   }
 
-  const [allOffers, withdrawn] = data;
+  const [allOffers, withdrawn, cities] = data;
+  const rawCity = firstParam(params.ciudad);
+  const selectedCity =
+    rawCity !== undefined && cities.some((city) => city.id === rawCity)
+      ? rawCity
+      : undefined;
 
   // Taken from the offers themselves, so the selector can never point at a name
   // with nothing behind it.
   const restaurants = [
     ...new Map(
-      allOffers.map((offer) => [
-        offer.restaurantId,
-        { id: offer.restaurantId, name: offer.restaurantName },
-      ]),
+      allOffers
+        .filter(
+          (offer) =>
+            selectedCity === undefined || offer.cityId === selectedCity,
+        )
+        .map((offer) => [
+          offer.restaurantId,
+          { id: offer.restaurantId, name: offer.restaurantName },
+        ]),
     ).values(),
   ].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
@@ -77,19 +93,26 @@ export default async function PublishedOffers({
       query,
       offer.title,
       offer.restaurantName,
+      offer.cityName,
       offer.description,
       offer.value,
     );
+  const matchesCity = (offer: PublishedOffer): boolean =>
+    selectedCity === undefined || offer.cityId === selectedCity;
   const matchesRestaurant = (offer: PublishedOffer): boolean =>
     selected === undefined || offer.restaurantId === selected;
 
   const offers = allOffers.filter(
-    (offer) => matchesQuery(offer) && matchesRestaurant(offer),
+    (offer) =>
+      matchesCity(offer) && matchesQuery(offer) && matchesRestaurant(offer),
   );
   const withdrawnOffers = withdrawn.filter(
-    (offer) => matchesQuery(offer) && matchesRestaurant(offer),
+    (offer) =>
+      matchesCity(offer) && matchesQuery(offer) && matchesRestaurant(offer),
   );
   const selectedName = restaurants.find((r) => r.id === selected)?.name;
+  const hasFilters =
+    query !== "" || selectedCity !== undefined || selected !== undefined;
 
   const publishedPage = paginate(
     offers,
@@ -157,6 +180,29 @@ export default async function PublishedOffers({
             type="search"
           />
         </div>
+        {cities.length > 1 ? (
+          <div className="flex flex-col gap-1.5">
+            <label
+              className="text-muted text-xs tracking-[0.12em] uppercase"
+              htmlFor="ofertas-ciudad"
+            >
+              Ciudad
+            </label>
+            <select
+              className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+              defaultValue={selectedCity ?? ""}
+              id="ofertas-ciudad"
+              name="ciudad"
+            >
+              <option value="">Todas</option>
+              {cities.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         {restaurants.length > 1 ? (
           <div className="flex flex-col gap-1.5">
             <label
@@ -186,13 +232,13 @@ export default async function PublishedOffers({
         >
           Filtrar
         </button>
-        {selected !== undefined || query !== "" ? (
-          <a
+        {hasFilters ? (
+          <Link
             className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm underline underline-offset-4"
             href="/admin/ofertas"
           >
             Quitar filtro
-          </a>
+          </Link>
         ) : null}
       </form>
 
@@ -203,12 +249,12 @@ export default async function PublishedOffers({
             : query !== ""
               ? `No hay ofertas publicadas de ${selectedName} con esa búsqueda.`
               : `No hay ofertas publicadas de ${selectedName}.`}{" "}
-          <a
+          <Link
             className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
             href="/admin/ofertas"
           >
             Ver todas
-          </a>
+          </Link>
         </p>
       ) : null}
 
@@ -219,7 +265,7 @@ export default async function PublishedOffers({
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <p className="text-muted text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
-                    {offer.restaurantName}
+                    {offer.restaurantName} · {offer.cityName}
                   </p>
                   <StatusPill tone="success">Publicada</StatusPill>
                 </div>
@@ -277,6 +323,7 @@ export default async function PublishedOffers({
             "/admin/ofertas",
             {
               buscar: query || undefined,
+              ciudad: selectedCity,
               restaurante: selected,
               "pagina-retiradas":
                 withdrawnPage.page > 1 ? String(withdrawnPage.page) : undefined,
@@ -307,7 +354,7 @@ export default async function PublishedOffers({
               <AdminRow key={offer.id}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <p className="text-muted text-[0.6875rem] font-medium tracking-[0.08em] uppercase">
-                    {offer.restaurantName}
+                    {offer.restaurantName} · {offer.cityName}
                   </p>
                   <StatusPill tone="neutral">Retirada</StatusPill>
                 </div>
@@ -336,6 +383,7 @@ export default async function PublishedOffers({
                 "/admin/ofertas",
                 {
                   buscar: query || undefined,
+                  ciudad: selectedCity,
                   restaurante: selected,
                   pagina:
                     publishedPage.page > 1

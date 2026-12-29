@@ -4,11 +4,10 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { saveRestaurantEdit } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { EditRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 
 const initialState: EditRestaurantState = { status: "idle" };
@@ -159,11 +158,13 @@ function SelectField({
 // editable here.
 export function EditRestaurantForm({
   restaurant,
+  locations,
 }: {
   restaurant: Pick<
     CatalogRestaurant,
-    "id" | "name" | "account" | "category" | "neighbourhood"
+    "id" | "name" | "account" | "category" | "cityId" | "zone" | "neighbourhood"
   >;
+  locations: LocationCatalogOptions["cities"];
 }) {
   const [state, action] = useActionState(saveRestaurantEdit, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
@@ -191,7 +192,7 @@ export function EditRestaurantForm({
           Lo que se publica
         </legend>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             defaultValue={restaurant.name}
             error={errors.name}
@@ -210,20 +211,19 @@ export function EditRestaurantForm({
             options={RESTAURANT_CATEGORIES}
             placeholder="Elige la categoría"
           />
-          <SelectField
-            defaultValue={restaurant.neighbourhood ?? ""}
-            error={errors.neighbourhood}
-            groups={neighbourhoodsByZone().map((group) => ({
-              label: group.zone.label,
-              options: group.options,
-            }))}
-            hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-            id={`${restaurant.id}-neighbourhood`}
-            label="Barrio"
-            name="neighbourhood"
-            placeholder="Elige el barrio"
-          />
         </div>
+        <LocationFields
+          cities={locations}
+          cityId={restaurant.cityId}
+          errors={{
+            cityId: errors.cityId,
+            zone: errors.zone,
+            neighbourhood: errors.neighbourhood,
+          }}
+          includeCity
+          neighbourhood={restaurant.neighbourhood}
+          zone={restaurant.zone}
+        />
       </fieldset>
 
       <fieldset className="border-line flex flex-col gap-4 border-t pt-5">

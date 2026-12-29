@@ -1,5 +1,4 @@
 import type { OfferWithRestaurant, Restaurant } from "@/lib/offers/types";
-import { neighbourhoodLabel } from "@/lib/restaurants/options";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 export type JsonLd = Record<string, unknown>;
@@ -10,18 +9,21 @@ function restaurantNode(restaurant: Restaurant): JsonLd {
   // The neighbourhood is the real place for local search ("Maldonado, Tunja");
   // the zone is only the filter bucket, so it stands in for older rows.
   const area =
-    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+    restaurant.neighbourhoodLabel ??
+    restaurant.zoneLabel ??
+    restaurant.zone;
   return {
     "@type": "Restaurant",
     name: restaurant.name,
-    url: `${siteUrl}/restaurantes/${restaurant.id}`,
+    url: `${siteUrl}/${restaurant.cityId}/restaurantes/${restaurant.id}`,
     servesCuisine: restaurant.category,
     ...(restaurant.account === null
       ? {}
       : { sameAs: [`https://www.instagram.com/${restaurant.account}/`] }),
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Tunja",
+      addressLocality: restaurant.cityName,
+      addressRegion: restaurant.cityDepartment,
       addressCountry: "CO",
     },
     ...(area === null ? {} : { areaServed: area }),
@@ -34,7 +36,7 @@ export function buildWebSiteJsonLd(): JsonLd {
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
     name: siteName,
-    alternateName: "Ofertas de restaurantes en Tunja",
+    alternateName: "Ofertas y descuentos de restaurantes en Colombia",
     url: `${siteUrl}/`,
     description: siteDescription,
     inLanguage: "es-CO",
@@ -51,7 +53,7 @@ export function buildOfferJsonLd(offer: OfferWithRestaurant): JsonLd {
     "@type": "Offer",
     name: offer.title,
     description: offer.description,
-    url: `${siteUrl}/oferta/${offer.id}`,
+    url: `${siteUrl}/${offer.restaurant.cityId}/oferta/${offer.id}`,
     validFrom: offer.validFrom,
     validThrough: offer.validTo,
     seller: restaurantNode(offer.restaurant),

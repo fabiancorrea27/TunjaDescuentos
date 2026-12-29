@@ -27,12 +27,13 @@ test("the sitemap pages are crawlable, unique and self-canonical", async ({
 
   for (const path of [
     "/",
-    "/proximas-ofertas",
-    "/restaurantes",
-    "/enviar",
-    "/agregar-restaurante",
     "/privacidad",
     "/terminos",
+    "/tunja",
+    "/tunja/proximas-ofertas",
+    "/tunja/restaurantes",
+    "/tunja/enviar",
+    "/tunja/agregar-restaurante",
   ]) {
     expect(paths).toContain(path);
   }
@@ -98,7 +99,10 @@ test("the sitemap pages are crawlable, unique and self-canonical", async ({
 });
 
 test("unknown offers and restaurants return a noindex 404", async ({ page }) => {
-  for (const path of ["/oferta/no-existe", "/restaurantes/no-existe"]) {
+  for (const path of [
+    "/tunja/oferta/no-existe",
+    "/tunja/restaurantes/no-existe",
+  ]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
     await expect(page.locator("h1")).toHaveText("No encontramos esta página");

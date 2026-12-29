@@ -3,7 +3,8 @@ import "./globals.css";
 
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const defaultTitle = "Ofertas de restaurantes en Tunja hoy · Ofertas Tunja";
+const defaultTitle =
+  "Ofertas y descuentos de restaurantes en Colombia · MordisCO";
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {

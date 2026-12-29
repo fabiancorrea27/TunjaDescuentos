@@ -81,7 +81,9 @@ describe("saveSubmission", () => {
 
 describe("findSubmittableRestaurant", () => {
   it("returns an approved, non-archived restaurant", async () => {
-    expect(await findSubmittableRestaurant(submission.restaurantId)).toEqual({
+    expect(
+      await findSubmittableRestaurant("tunja", submission.restaurantId),
+    ).toEqual({
       id: submission.restaurantId,
     });
   });
@@ -92,7 +94,15 @@ describe("findSubmittableRestaurant", () => {
       data: { archivedAt: new Date() },
     });
 
-    expect(await findSubmittableRestaurant(submission.restaurantId)).toBeNull();
+    expect(
+      await findSubmittableRestaurant("tunja", submission.restaurantId),
+    ).toBeNull();
+  });
+
+  it("hides a restaurant from another city", async () => {
+    expect(
+      await findSubmittableRestaurant("bogota", submission.restaurantId),
+    ).toBeNull();
   });
 
   it.each(["pending", "rejected"] as const)(
@@ -104,7 +114,7 @@ describe("findSubmittableRestaurant", () => {
       });
 
       expect(
-        await findSubmittableRestaurant(submission.restaurantId),
+        await findSubmittableRestaurant("tunja", submission.restaurantId),
       ).toBeNull();
     },
   );

@@ -67,7 +67,7 @@ function approvedRow(overrides: Record<string, unknown> = {}) {
 describe("ingestOffers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    findUniqueRestaurant.mockResolvedValue({ id: "tiger-food" });
+    findUniqueRestaurant.mockResolvedValue({ id: "tiger-food", cityId: "tunja" });
     findUniqueOffer.mockResolvedValue(null);
     offerCreate.mockResolvedValue({});
     offerUpdate.mockResolvedValue({});
@@ -154,6 +154,7 @@ describe("ingestOffers", () => {
           action: "edit",
           entity: "offer",
           entityId: "DgMEih_MyXH-0",
+          cityId: "tunja",
         }),
       }),
     );
@@ -206,8 +207,9 @@ describe("ingestOffers", () => {
         account: "tiger_food_colombia",
         archivedAt: null,
         moderation: "approved",
+        city: { archivedAt: null },
       },
-      select: { id: true },
+      select: { id: true, cityId: true },
     });
   });
 
@@ -241,7 +243,7 @@ describe("ingestOffers", () => {
 
   it("counts both sides of a mixed run", async () => {
     findUniqueRestaurant
-      .mockResolvedValueOnce({ id: "tiger-food" })
+      .mockResolvedValueOnce({ id: "tiger-food", cityId: "tunja" })
       .mockResolvedValueOnce(null);
 
     const result = await ingestOffers([

@@ -4,11 +4,10 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createRestaurantAction } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CreateRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 
 const initialState: CreateRestaurantState = { status: "idle" };
 
@@ -152,7 +151,11 @@ function SelectField({
   );
 }
 
-export function CreateRestaurantForm() {
+export function CreateRestaurantForm({
+  locations,
+}: {
+  locations: LocationCatalogOptions["cities"];
+}) {
   const [state, action] = useActionState(createRestaurantAction, initialState);
   const errors = state.status === "invalid" ? state.errors : {};
 
@@ -197,17 +200,15 @@ export function CreateRestaurantForm() {
           options={RESTAURANT_CATEGORIES}
           placeholder="Elige la categoría"
         />
-        <SelectField
-          error={errors.neighbourhood}
-          groups={neighbourhoodsByZone().map((group) => ({
-            label: group.zone.label,
-            options: group.options,
-          }))}
-          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-          id="neighbourhood"
-          label="Barrio"
-          name="neighbourhood"
-          placeholder="Elige el barrio"
+        <LocationFields
+          cities={locations}
+          cityId=""
+          errors={{
+            cityId: errors.cityId,
+            zone: errors.zone,
+            neighbourhood: errors.neighbourhood,
+          }}
+          includeCity
         />
       </fieldset>
 

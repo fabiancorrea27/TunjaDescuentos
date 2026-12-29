@@ -5,7 +5,7 @@ import { ready, resetDatabase } from "./reset";
 test.beforeEach(resetDatabase);
 
 test("groups what starts in the next seven days by day", async ({ page }) => {
-  await page.goto("/proximas-ofertas");
+  await page.goto("/tunja/proximas-ofertas");
   await ready(page);
 
   await expect(
@@ -21,7 +21,7 @@ test("groups what starts in the next seven days by day", async ({ page }) => {
 });
 
 test("offers the filters present in the week, and only those", async ({ page }) => {
-  await page.goto("/proximas-ofertas");
+  await page.goto("/tunja/proximas-ofertas");
   await ready(page);
 
   const categories = page.getByRole("navigation", {
@@ -33,7 +33,7 @@ test("offers the filters present in the week, and only those", async ({ page }) 
   await expect(categories.getByRole("link", { name: "Cafetería" })).toHaveCount(0);
 
   await categories.getByRole("link", { name: "Parrilla" }).click();
-  await expect(page).toHaveURL(/\/proximas-ofertas\?categoria=parrilla/);
+  await expect(page).toHaveURL(/\/tunja\/proximas-ofertas\?categoria=parrilla/);
   await expect(page.getByRole("article")).toHaveCount(1);
 });
 
@@ -41,7 +41,7 @@ test("drops a filter that does not exist this week instead of failing", async ({
   page,
 }) => {
   // `cafetería` exists but not this week: the parser drops it, as the spec asks.
-  await page.goto("/proximas-ofertas?categoria=cafeter%C3%ADa&zona=Centro");
+  await page.goto("/tunja/proximas-ofertas?categoria=cafeter%C3%ADa&zona=Centro");
   await ready(page);
 
   await expect(
@@ -50,12 +50,12 @@ test("drops a filter that does not exist this week instead of failing", async ({
   await expect(page.getByRole("article")).toHaveCount(1);
 });
 
-test("redirects the old /semana URL to /proximas-ofertas", async ({ page }) => {
+test("redirects the old /semana URL to the Tunja week view", async ({ page }) => {
   await page.goto("/semana?categoria=parrilla");
   await ready(page);
 
   await expect(page).toHaveURL(
-    /\/proximas-ofertas\?categoria=parrilla$/,
+    /\/tunja\/proximas-ofertas\?categoria=parrilla$/,
   );
   await expect(
     page.getByRole("heading", { level: 1, name: "Próximas ofertas en Tunja" }),
@@ -66,7 +66,7 @@ test("keeps the footer at the bottom when the list is short", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
-  await page.goto("/proximas-ofertas");
+  await page.goto("/tunja/proximas-ofertas");
   await ready(page);
 
   const gap = await page.evaluate(() => {

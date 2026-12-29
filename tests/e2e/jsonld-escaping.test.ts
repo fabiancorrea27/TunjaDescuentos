@@ -16,7 +16,7 @@ test("escapes a title containing markup so it cannot close the script tag", asyn
   });
   expect(added.status).toBe(0);
 
-  const html = await (await page.request.get("/oferta/e2e-markup")).text();
+  const html = await (await page.request.get("/tunja/oferta/e2e-markup")).text();
 
   const block = html.match(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,

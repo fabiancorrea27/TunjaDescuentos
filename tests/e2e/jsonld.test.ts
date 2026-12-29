@@ -16,7 +16,7 @@ async function jsonLd(page: import("@playwright/test").Page): Promise<Node[]> {
   return blocks.map((block) => JSON.parse(block) as Node);
 }
 
-test("the public layout exposes the WebSite entity", async ({ page }) => {
+test("the global layout exposes the WebSite entity", async ({ page }) => {
   await page.goto("/");
   await ready(page);
 
@@ -26,17 +26,17 @@ test("the public layout exposes the WebSite entity", async ({ page }) => {
   expect(site).toMatchObject({
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Ofertas Tunja",
-    alternateName: "Ofertas de restaurantes en Tunja",
+    name: "MordisCO",
+    alternateName: "Ofertas y descuentos de restaurantes en Colombia",
     url: "http://localhost:3100/",
     inLanguage: "es-CO",
   });
 });
 
-test("the home page describes its list with an ItemList in order", async ({
+test("the city home page describes its list with an ItemList in order", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   const [data] = await jsonLd(page);
@@ -54,13 +54,13 @@ test("the home page describes its list with an ItemList in order", async ({
     .first()
     .innerText();
   expect(items[0].name).toBe(firstTitle);
-  expect(items[0].url).toMatch(/\/oferta\//);
+  expect(items[0].url).toMatch(/\/tunja\/oferta\//);
 });
 
 test("an offer page describes the offer, its window and its seller", async ({
   page,
 }) => {
-  await page.goto("/oferta/e2e-active");
+  await page.goto("/tunja/oferta/e2e-active");
   await ready(page);
 
   const [data] = await jsonLd(page);
@@ -69,7 +69,7 @@ test("an offer page describes the offer, its window and its seller", async ({
     "@context": "https://schema.org",
     "@type": "Offer",
     name: "Promo activa de café",
-    url: "http://localhost:3100/oferta/e2e-active",
+    url: "http://localhost:3100/tunja/oferta/e2e-active",
   });
   expect(data.validFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(data.validThrough).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -77,11 +77,12 @@ test("an offer page describes the offer, its window and its seller", async ({
   expect(data.seller).toMatchObject({
     "@type": "Restaurant",
     name: "Café E2E",
-    url: "http://localhost:3100/restaurantes/e2e-cafe",
+    url: "http://localhost:3100/tunja/restaurantes/e2e-cafe",
     servesCuisine: "cafetería",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Tunja",
+      addressRegion: "Boyacá",
       addressCountry: "CO",
     },
     areaServed: "Centro",
@@ -89,7 +90,7 @@ test("an offer page describes the offer, its window and its seller", async ({
 });
 
 test("a restaurant page links to its Instagram account", async ({ page }) => {
-  await page.goto("/restaurantes/e2e-parrilla");
+  await page.goto("/tunja/restaurantes/e2e-parrilla");
   await ready(page);
 
   const [data] = await jsonLd(page);
@@ -103,7 +104,7 @@ test("a restaurant page links to its Instagram account", async ({ page }) => {
 test("does not invent an Instagram link for a restaurant without one", async ({
   page,
 }) => {
-  await page.goto("/restaurantes/e2e-cafe");
+  await page.goto("/tunja/restaurantes/e2e-cafe");
   await ready(page);
 
   const [data] = await jsonLd(page);
@@ -113,7 +114,7 @@ test("does not invent an Instagram link for a restaurant without one", async ({
 });
 
 test("writes an ItemList on the week view too", async ({ page }) => {
-  await page.goto("/proximas-ofertas");
+  await page.goto("/tunja/proximas-ofertas");
   await ready(page);
 
   const [data] = await jsonLd(page);

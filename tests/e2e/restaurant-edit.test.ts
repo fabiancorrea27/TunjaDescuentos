@@ -38,7 +38,7 @@ test("renames a restaurant and the public page follows", async ({ page }) => {
 
   await expect(row.getByRole("status")).toHaveText("Cambios guardados.");
 
-  await page.goto(`/restaurantes/${slug}`);
+  await page.goto(`/tunja/restaurantes/${slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     `${name} Tunja`,
   );
@@ -49,7 +49,7 @@ test("archiving a restaurant hides it and its offers everywhere", async ({
 }) => {
   // The offer is live before archiving, or the check below would pass for the
   // wrong reason.
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).toContainText(name);
@@ -66,14 +66,14 @@ test("archiving a restaurant hides it and its offers everywhere", async ({
   ).toBeVisible();
   await expect(row.getByRole("button", { name: "Desarchivar" })).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).not.toContainText(name);
 
   // The detail page 404s instead of rendering a restaurant the catalogue no
   // longer lists.
-  const response = await page.goto(`/restaurantes/${slug}`);
+  const response = await page.goto(`/tunja/restaurantes/${slug}`);
   expect(response?.status()).toBe(404);
 });
 
@@ -97,7 +97,7 @@ test("unarchiving brings the offers back", async ({ page }) => {
     page.getByRole("heading", { level: 2, name: "Archivados" }),
   ).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).toContainText(name);

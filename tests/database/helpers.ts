@@ -30,6 +30,9 @@ export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.auditLog.deleteMany();
   await prisma.offer.deleteMany();
   await prisma.restaurant.deleteMany();
+  await prisma.city.updateMany({ data: { archivedAt: null } });
+  await prisma.zone.updateMany({ data: { archivedAt: null } });
+  await prisma.neighbourhood.updateMany({ data: { archivedAt: null } });
 }
 
 export async function seedCatalog(prisma: PrismaClient): Promise<void> {

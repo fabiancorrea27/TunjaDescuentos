@@ -17,7 +17,7 @@ async function setModeration(
   await prisma.$transaction(async (tx) => {
     const before = await tx.restaurant.findUniqueOrThrow({
       where: { id },
-      select: { moderation: true },
+      select: { moderation: true, cityId: true },
     });
 
     await tx.restaurant.update({ where: { id }, data: { moderation } });
@@ -30,7 +30,8 @@ async function setModeration(
         action: moderation === "rejected" ? "reject" : "restore",
         entity: "restaurant",
         entityId: id,
-        before: snapshot(before),
+        cityId: before.cityId,
+        before: snapshot({ moderation: before.moderation }),
         after: snapshot({ moderation }),
       },
     });
@@ -68,6 +69,7 @@ export async function approveRestaurantSubmission(
         name: true,
         account: true,
         category: true,
+        cityId: true,
         neighbourhood: true,
         zone: true,
         moderation: true,
@@ -83,6 +85,7 @@ export async function approveRestaurantSubmission(
         name: draft.name,
         account,
         category: draft.category,
+        cityId: draft.cityId,
         neighbourhood: draft.neighbourhood,
         zone: draft.zone,
         moderation: "approved",
@@ -97,12 +100,14 @@ export async function approveRestaurantSubmission(
         action: "approve",
         entity: "restaurant",
         entityId: draft.id,
+        cityId: draft.cityId,
         before: snapshot(before),
         after: snapshot({
           id: draft.id,
           name: draft.name,
           account,
           category: draft.category,
+          cityId: draft.cityId,
           neighbourhood: draft.neighbourhood,
           zone: draft.zone,
           moderation: "approved",

@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
+  FilterOption,
   FilterOptions,
   OfferFilters,
 } from "@/lib/offers/validation";
@@ -14,21 +15,30 @@ type FilterBarProps = {
   options: FilterOptions;
 };
 
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   if (options.categories.length === 0 && options.zones.length === 0) {
     return null;
   }
 
+  const categories: FilterOption[] = options.categories.map((value) => ({
+    value,
+    label: capitalize(value),
+  }));
+
   return (
     <div className="border-line mt-4 flex min-w-0 flex-col gap-4 border-b pb-4 text-sm lg:mt-0 lg:gap-5 lg:border-b-0 lg:pb-0">
-      {options.categories.length > 0 ? (
+      {categories.length > 0 ? (
         <FilterGroup
           basePath={basePath}
           filters={filters}
           label="Categoría"
           param="categoria"
           selected={filters.category}
-          values={options.categories}
+          values={options.categories.map((value) => ({ value, label: capitalize(value) }))}
         />
       ) : null}
       {options.zones.length > 0 ? (
@@ -45,19 +55,13 @@ export function FilterBar({ basePath, filters, options }: FilterBarProps) {
   );
 }
 
-// The value stays lowercase because it is the URL key and the exact match the
-// filter applies; only the label a person reads is capitalised.
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 type FilterGroupProps = {
   basePath: string;
   filters: OfferFilters;
   label: string;
   param: "categoria" | "zona";
   selected: string | undefined;
-  values: string[];
+  values: FilterOption[];
 };
 
 function FilterGroup({
@@ -177,13 +181,13 @@ function FilterGroup({
               {selected === undefined ? "Todas" : "Ver todas"}
             </FilterLink>
           </li>
-          {values.map((value) => (
-            <li className="shrink-0" key={value}>
+          {values.map((option) => (
+            <li className="shrink-0" key={option.value}>
               <FilterLink
-                active={selected === value}
-                href={buildHref(basePath, filters, param, value)}
+                active={selected === option.value}
+                href={buildHref(basePath, filters, param, option.value)}
               >
-                {capitalize(value)}
+                {option.label}
               </FilterLink>
             </li>
           ))}

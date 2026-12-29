@@ -7,7 +7,7 @@ test.beforeEach(resetDatabase);
 test("lists the offers that are valid today and leaves out the pending and the upcoming", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
 
   await expect(
     page.getByRole("heading", {
@@ -28,7 +28,7 @@ test("lists the offers that are valid today and leaves out the pending and the u
 });
 
 test("opens an offer detail page from the list", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   await page.getByRole("link", { name: "Promo activa de café" }).click();
@@ -42,7 +42,7 @@ test("opens an offer detail page from the list", async ({ page }) => {
 });
 
 test("links an offer back to the Instagram post it came from", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   const card = page
@@ -62,7 +62,7 @@ test("links an offer back to the Instagram post it came from", async ({ page }) 
 test("gives no source link to an offer that came from the form", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
 
   // A submitted offer has no post behind it, so the link would be a dead end.

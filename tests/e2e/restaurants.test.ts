@@ -7,7 +7,7 @@ test.beforeEach(resetDatabase);
 test("lists every restaurant, including the one with nothing on offer", async ({
   page,
 }) => {
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await ready(page);
 
   await expect(
@@ -24,7 +24,7 @@ test("lists every restaurant, including the one with nothing on offer", async ({
 });
 
 test("opens a restaurant and shows only its own offers", async ({ page }) => {
-  await page.goto("/restaurantes");
+  await page.goto("/tunja/restaurantes");
   await ready(page);
 
   await page.getByRole("link", { name: "Café E2E" }).click();
@@ -32,7 +32,7 @@ test("opens a restaurant and shows only its own offers", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Café E2E" }),
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/restaurantes\/e2e-cafe$/);
+  await expect(page).toHaveURL(/\/tunja\/restaurantes\/e2e-cafe$/);
   await expect(
     page.getByRole("link", { name: "Volver a restaurantes" }),
   ).toBeVisible();
@@ -45,7 +45,7 @@ test("opens a restaurant and shows only its own offers", async ({ page }) => {
 test("explains that a restaurant has nothing on offer instead of looking broken", async ({
   page,
 }) => {
-  await page.goto("/restaurantes/e2e-vacio");
+  await page.goto("/tunja/restaurantes/e2e-vacio");
   await ready(page);
 
   await expect(
@@ -60,7 +60,7 @@ test("explains that a restaurant has nothing on offer instead of looking broken"
 test("answers 404 for a restaurant that is not in the directory", async ({
   page,
 }) => {
-  const response = await page.goto("/restaurantes/no-existe");
+  const response = await page.goto("/tunja/restaurantes/no-existe");
 
   expect(response?.status()).toBe(404);
   await expect(

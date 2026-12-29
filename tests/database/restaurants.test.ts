@@ -22,6 +22,7 @@ const draft: RestaurantDraft = {
   name: "Sabor Local",
   account: "saborlocal",
   category: "parrilla",
+  cityId: "tunja",
   neighbourhood: "maldonado",
   zone: "centro",
 };
@@ -179,6 +180,7 @@ describe("getScraperAccounts", () => {
         name: "Pendiente",
         account: "pendiente",
         category: "parrilla",
+        cityId: "tunja",
         moderation: "pending",
       },
     });
@@ -220,6 +222,7 @@ describe("editRestaurant", () => {
         name: "Sabor Local 2",
         account: "nuevacuenta",
         category: "café",
+        cityId: "tunja",
         neighbourhood: null,
         zone: null,
       },
@@ -253,6 +256,7 @@ describe("editRestaurant", () => {
         name: "Sabor Local",
         account: "",
         category: "parrilla",
+        cityId: "tunja",
         neighbourhood: "maldonado",
         zone: "centro",
       },
@@ -273,16 +277,20 @@ describe("archiving a restaurant", () => {
     await createRestaurant(draft, actor);
     await withApprovedOffer("sabor-local", "O-0");
 
-    expect(await offerReader.getActiveOffers(today)).toHaveLength(1);
-    expect(await offerReader.getOfferById("O-0", today)).toBeDefined();
-    expect(await offerReader.getRestaurantBySlug("sabor-local", today)).toBeDefined();
+    expect(await offerReader.getActiveOffers("tunja", today)).toHaveLength(1);
+    expect(await offerReader.getOfferById("tunja", "O-0", today)).toBeDefined();
+    expect(
+      await offerReader.getRestaurantBySlug("tunja", "sabor-local", today),
+    ).toBeDefined();
 
     await archiveRestaurant("sabor-local", actor);
 
-    expect(await offerReader.getActiveOffers(today)).toEqual([]);
-    expect(await offerReader.getOfferById("O-0", today)).toBeUndefined();
-    expect(await offerReader.getRestaurants(today)).toEqual([]);
-    expect(await offerReader.getRestaurantBySlug("sabor-local", today)).toBeUndefined();
+    expect(await offerReader.getActiveOffers("tunja", today)).toEqual([]);
+    expect(await offerReader.getOfferById("tunja", "O-0", today)).toBeUndefined();
+    expect(await offerReader.getRestaurants("tunja", today)).toEqual([]);
+    expect(
+      await offerReader.getRestaurantBySlug("tunja", "sabor-local", today),
+    ).toBeUndefined();
   });
 
   // Nothing is lost: the rows stay in the database and the ingest still finds
@@ -331,7 +339,9 @@ describe("archiving a restaurant", () => {
     await archiveRestaurant("sabor-local", actor);
     await unarchiveRestaurant("sabor-local", actor);
 
-    expect(await offerReader.getActiveOffers(today)).toHaveLength(1);
-    expect(await offerReader.getRestaurantBySlug("sabor-local", today)).toBeDefined();
+    expect(await offerReader.getActiveOffers("tunja", today)).toHaveLength(1);
+    expect(
+      await offerReader.getRestaurantBySlug("tunja", "sabor-local", today),
+    ).toBeDefined();
   });
 });

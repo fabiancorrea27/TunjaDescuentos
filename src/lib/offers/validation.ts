@@ -12,6 +12,7 @@ export const restaurantSchema = z.object({
   name: z.string().min(1),
   account: z.string().min(1).nullable(),
   category: z.string().min(1),
+  cityId: z.string().min(1).default("tunja"),
   // Defaulted so the fixture catalogue, which predates the neighbourhood column,
   // keeps parsing without a value on every row.
   neighbourhood: z.string().nullable().default(null),
@@ -95,9 +96,14 @@ export type OfferFilters = {
   zone?: string;
 };
 
+export type FilterOption = {
+  value: string;
+  label: string;
+};
+
 export type FilterOptions = {
   categories: string[];
-  zones: string[];
+  zones: FilterOption[];
 };
 
 const filterValueSchema = z.string().trim().min(1);
@@ -124,7 +130,10 @@ export function parseOfferFilters(
     firstValue(params.categoria),
     options.categories,
   );
-  const zone = parseKnownValue(firstValue(params.zona), options.zones);
+  const zone = parseKnownValue(
+    firstValue(params.zona),
+    options.zones.map((option) => option.value),
+  );
 
   return {
     ...(category === undefined ? {} : { category }),

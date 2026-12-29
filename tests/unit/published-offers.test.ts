@@ -12,13 +12,18 @@ const { getOfferForEdit, getPublishedOffers, getWithdrawnOffers } =
 
 const row = {
   id: "WOKBebida-0",
+  restaurantId: "wok-andino",
   title: "Bebida gratis con el wok",
   description: "Un wok y una bebida al mismo precio.",
   conditions: "Solo en el local.",
   value: "Gratis",
   validFrom: new Date("2026-11-02T00:00:00Z"),
   validTo: new Date("2026-11-15T00:00:00Z"),
-  restaurant: { name: "Wok Tunja" },
+  restaurant: {
+    name: "Wok Tunja",
+    cityId: "tunja",
+    city: { name: "Tunja" },
+  },
 };
 
 beforeEach(() => {
@@ -46,11 +51,14 @@ describe("getPublishedOffers", () => {
     expect(await getPublishedOffers()).toEqual([
       {
         id: "WOKBebida-0",
+        restaurantId: "wok-andino",
         title: "Bebida gratis con el wok",
         description: "Un wok y una bebida al mismo precio.",
         conditions: "Solo en el local.",
         value: "Gratis",
         restaurantName: "Wok Tunja",
+        cityId: "tunja",
+        cityName: "Tunja",
         validFrom: "2026-11-02",
         validTo: "2026-11-15",
       },

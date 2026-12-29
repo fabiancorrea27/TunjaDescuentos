@@ -27,7 +27,7 @@ describe("startsWithinDays", () => {
 
 describe("getUpcomingOffers", () => {
   it("leaves out the offers already running today", async () => {
-    const upcoming = await offerReader.getUpcomingOffers(today);
+    const upcoming = await offerReader.getUpcomingOffers("tunja", today);
 
     expect(upcoming.map((offer) => offer.id)).toEqual(["VERDEBowls-0"]);
     expect(upcoming.every((offer) => offer.validFrom >= "2026-11-06")).toBe(
@@ -36,7 +36,7 @@ describe("getUpcomingOffers", () => {
   });
 
   it("leaves out an offer that starts after the window", async () => {
-    const ids = (await offerReader.getUpcomingOffers(today)).map(
+    const ids = (await offerReader.getUpcomingOffers("tunja", today)).map(
       (offer) => offer.id,
     );
 

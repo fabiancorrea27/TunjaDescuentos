@@ -30,7 +30,7 @@ test("signs the admin in, approves an offer and publishes it", async ({ page }) 
     page.getByRole("listitem").filter({ hasText: pendingTitle }),
   ).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).toContainText(pendingTitle);
