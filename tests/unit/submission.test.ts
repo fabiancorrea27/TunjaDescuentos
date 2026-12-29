@@ -83,9 +83,7 @@ describe("offerSubmission", () => {
   });
 
   it("rejects an offer that already ended", () => {
-    const yesterday = new Date(Date.now() - 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const yesterday = dateKeyInBogota(new Date(Date.now() - 86_400_000));
 
     const result = offerSubmission.safeParse({
       ...valid,
