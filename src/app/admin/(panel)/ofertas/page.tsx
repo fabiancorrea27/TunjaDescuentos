@@ -9,6 +9,7 @@ import { EditOfferForm } from "@/app/admin/(panel)/ofertas/edit-offer-form";
 import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { ToastForm } from "@/components/toast-form";
 import { StatusPill } from "@/components/status-pill";
 import { formatDay } from "@/lib/dates";
 import { getAllCities } from "@/lib/locations/repository";
@@ -269,7 +270,11 @@ export default async function PublishedOffers({
                   </p>
                   <StatusPill tone="success">Publicada</StatusPill>
                 </div>
-                <form action={withdrawPublishedOffer} className="shrink-0">
+                <ToastForm
+                  action={withdrawPublishedOffer}
+                  className="shrink-0"
+                  message="Oferta retirada del catálogo."
+                >
                   <input name="id" type="hidden" value={offer.id} />
                   <PendingButton
                     className="text-muted hover:text-danger inline-flex min-h-11 items-center text-sm underline underline-offset-4"
@@ -277,7 +282,7 @@ export default async function PublishedOffers({
                   >
                     Retirar del catálogo
                   </PendingButton>
-                </form>
+                </ToastForm>
               </div>
               <h2 className="mt-1 text-base font-semibold sm:text-lg">
                 {offer.title}
@@ -364,7 +369,11 @@ export default async function PublishedOffers({
                   {offer.value}
                 </p>
 
-                <form action={restorePublishedOffer} className="mt-3">
+                <ToastForm
+                  action={restorePublishedOffer}
+                  className="mt-3"
+                  message="Oferta restaurada."
+                >
                   <input name="id" type="hidden" value={offer.id} />
                   <PendingButton
                     className="bg-accent text-canvas hover:bg-accent-strong inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium transition-[background-color]"
@@ -372,7 +381,7 @@ export default async function PublishedOffers({
                   >
                     Restaurar
                   </PendingButton>
-                </form>
+                </ToastForm>
               </AdminRow>
             ))}
           </ul>

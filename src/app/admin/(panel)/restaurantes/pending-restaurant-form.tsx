@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useCallback } from "react";
 import { useFormStatus } from "react-dom";
 
 import { approveRestaurantAction } from "@/app/admin/actions";
 import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
 import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 import type { ApproveRestaurantState } from "@/lib/restaurants/draft";
@@ -156,7 +157,23 @@ export function PendingRestaurantForm({
   restaurant: CatalogRestaurant;
   locations: LocationCatalogOptions["cities"];
 }) {
-  const [state, action] = useActionState(approveRestaurantAction, initialState);
+  const toast = useToast();
+  const [state, action] = useActionState(
+    useCallback(
+      async (
+        previous: ApproveRestaurantState,
+        formData: FormData,
+      ): Promise<ApproveRestaurantState> => {
+        const next = await approveRestaurantAction(previous, formData);
+        if (next.status === "ok") {
+          toast("Restaurante aprobado.");
+        }
+        return next;
+      },
+      [toast],
+    ),
+    initialState,
+  );
   const errors = state.status === "invalid" ? state.errors : {};
   const prefix = `${restaurant.id}-pending`;
 
@@ -181,6 +198,11 @@ export function PendingRestaurantForm({
       {/* The slug can change, so the current one is what the row is found by. */}
       <input name="originalId" type="hidden" value={restaurant.id} />
 
+      {state.status === "ok" ? (
+        <p className="text-sm" role="status">
+          Restaurante aprobado.
+        </p>
+      ) : null}
       {state.status === "error" ? (
         <p className="text-danger text-sm" role="alert">
           {state.message}

@@ -7,6 +7,7 @@ import { RejectOfferDialog } from "@/app/admin/(panel)/reject-offer-dialog";
 import { AdminRow } from "@/components/admin-row";
 import { Pagination } from "@/components/pagination";
 import { PendingButton } from "@/components/pending-button";
+import { ToastForm } from "@/components/toast-form";
 import { StatusPill } from "@/components/status-pill";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { getAllCities } from "@/lib/locations/repository";
@@ -178,7 +179,10 @@ export default async function ModerationQueue({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <form action={moderateOffer}>
+                  <ToastForm
+                    action={moderateOffer}
+                    message="Oferta aprobada."
+                  >
                     <input name="id" type="hidden" value={offer.id} />
                     <input name="decision" type="hidden" value="approved" />
                     <PendingButton
@@ -187,7 +191,7 @@ export default async function ModerationQueue({
                     >
                       Aprobar
                     </PendingButton>
-                  </form>
+                  </ToastForm>
 
                   <RejectOfferDialog
                     offerId={offer.id}

@@ -156,6 +156,9 @@ test("the admin can create and archive a city with audit", async ({ page }) => {
   await form.getByRole("button", { name: "Crear ciudad" }).click();
 
   await expect(form.getByRole("status")).toHaveText("Guardado.");
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Ciudad creada.");
   const row = page
     .getByRole("listitem")
     .filter({ hasText: "Ciudad Prueba" })
@@ -174,6 +177,7 @@ test("the admin can create and archive a city with audit", async ({ page }) => {
   await zoneForm.getByLabel("Nombre").fill("Centro");
   await zoneForm.getByRole("button", { name: "Crear zona" }).click();
   await expect(zoneForm.getByRole("status")).toHaveText("Guardado.");
+  await expect(page.locator("[popover]")).toContainText("Zona creada.");
   await expect(
     page.getByRole("listitem").filter({ hasText: "Centro" }).first(),
   ).toBeVisible();
@@ -192,6 +196,7 @@ test("the admin can create and archive a city with audit", async ({ page }) => {
   await neighbourhoodForm.getByLabel("Nombre").fill("Parque");
   await neighbourhoodForm.getByRole("button", { name: "Crear barrio" }).click();
   await expect(neighbourhoodForm.getByRole("status")).toHaveText("Guardado.");
+  await expect(page.locator("[popover]")).toContainText("Barrio creado.");
   await expect(
     page.getByRole("listitem").filter({ hasText: "Parque" }).first(),
   ).toBeVisible();
@@ -204,6 +209,7 @@ test("the admin can create and archive a city with audit", async ({ page }) => {
     .first();
   await expect(cityRow).toBeVisible();
   await cityRow.getByRole("button", { name: "Archivar" }).click();
+  await expect(page.locator("[popover]")).toContainText("Ciudad archivada.");
   await expect(cityRow.getByText("Archivada")).toBeVisible();
 
   const response = await page.goto("/prueba-e2e");

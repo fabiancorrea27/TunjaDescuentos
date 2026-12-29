@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import {
@@ -17,6 +17,7 @@ import {
   unarchiveNeighbourhoodAction,
   unarchiveZoneAction,
 } from "./actions";
+import { useToast } from "@/components/toast";
 import type { LocationFormState } from "@/lib/locations/catalog";
 import type {
   AdminCity,
@@ -25,6 +26,14 @@ import type {
 } from "@/lib/locations/repository";
 
 const idle: LocationFormState = { status: "idle" };
+
+function useSavedToast(state: LocationFormState, message: string): void {
+  const toast = useToast();
+
+  useEffect(() => {
+    if (state.status === "ok") toast(message);
+  }, [message, state, toast]);
+}
 
 type Action = (
   state: LocationFormState,
@@ -170,6 +179,7 @@ function FormMessage({ state }: { state: LocationFormState }) {
 
 export function CreateCityForm() {
   const [state, submit] = useActionState(createCityAction, idle);
+  useSavedToast(state, "Ciudad creada.");
   const errors = state.errors ?? {};
   return (
     <form
@@ -204,6 +214,7 @@ export function CreateCityForm() {
 
 export function EditCityForm({ city }: { city: AdminCity }) {
   const [state, submit] = useActionState(saveCityEditAction, idle);
+  useSavedToast(state, "Cambios guardados.");
   const errors = state.errors ?? {};
   return (
     <form action={submit} aria-label={`Editar ciudad ${city.name}`} className="flex flex-col gap-4" noValidate>
@@ -234,6 +245,7 @@ export function EditCityForm({ city }: { city: AdminCity }) {
 
 export function CreateZoneForm({ cityId }: { cityId: string }) {
   const [state, submit] = useActionState(createZoneAction, idle);
+  useSavedToast(state, "Zona creada.");
   const errors = state.errors ?? {};
   return (
     <form action={submit} aria-label="Crear zona" className="flex flex-col gap-4" noValidate>
@@ -252,6 +264,7 @@ export function CreateZoneForm({ cityId }: { cityId: string }) {
 
 export function EditZoneForm({ zone }: { zone: AdminZone }) {
   const [state, submit] = useActionState(saveZoneEditAction, idle);
+  useSavedToast(state, "Cambios guardados.");
   const errors = state.errors ?? {};
   return (
     <form action={submit} aria-label={`Editar zona ${zone.label}`} className="flex flex-col gap-4" noValidate>
@@ -282,6 +295,7 @@ export function CreateNeighbourhoodForm({
   zones: AdminZone[];
 }) {
   const [state, submit] = useActionState(createNeighbourhoodAction, idle);
+  useSavedToast(state, "Barrio creado.");
   const errors = state.errors ?? {};
   return (
     <form action={submit} aria-label="Crear barrio" className="flex flex-col gap-4" noValidate>
@@ -332,6 +346,7 @@ export function EditNeighbourhoodForm({
   zones: AdminZone[];
 }) {
   const [state, submit] = useActionState(saveNeighbourhoodEditAction, idle);
+  useSavedToast(state, "Cambios guardados.");
   const errors = state.errors ?? {};
   return (
     <form action={submit} aria-label={`Editar barrio ${neighbourhood.label}`} className="flex flex-col gap-4" noValidate>
@@ -378,13 +393,29 @@ function ArchiveToggle({
   archived,
   cityId,
   id,
+  successMessage,
 }: {
   action: Action;
   archived: boolean;
   cityId?: string;
   id: string;
+  successMessage: string;
 }) {
-  const [state, submit] = useActionState(action, idle);
+  const toast = useToast();
+  const [state, submit] = useActionState(
+    useCallback(
+      async (
+        previous: LocationFormState,
+        formData: FormData,
+      ): Promise<LocationFormState> => {
+        const next = await action(previous, formData);
+        if (next.status === "ok") toast(successMessage);
+        return next;
+      },
+      [action, successMessage, toast],
+    ),
+    idle,
+  );
   return (
     <form action={submit} className="flex flex-col items-end gap-1">
       <input name="id" type="hidden" value={id} />
@@ -411,6 +442,7 @@ export function CityArchiveToggle({ city }: { city: AdminCity }) {
       action={city.archived ? unarchiveCityAction : archiveCityAction}
       archived={city.archived}
       id={city.id}
+      successMessage={city.archived ? "Ciudad desarchivada." : "Ciudad archivada."}
     />
   );
 }
@@ -422,6 +454,7 @@ export function ZoneArchiveToggle({ zone }: { zone: AdminZone }) {
       archived={zone.archived}
       cityId={zone.cityId}
       id={zone.id}
+      successMessage={zone.archived ? "Zona desarchivada." : "Zona archivada."}
     />
   );
 }
@@ -441,6 +474,11 @@ export function NeighbourhoodArchiveToggle({
       archived={neighbourhood.archived}
       cityId={neighbourhood.cityId}
       id={neighbourhood.id}
+      successMessage={
+        neighbourhood.archived
+          ? "Barrio desarchivado."
+          : "Barrio archivado."
+      }
     />
   );
 }

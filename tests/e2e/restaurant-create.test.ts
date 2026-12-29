@@ -52,6 +52,9 @@ test("creates a restaurant from the panel and it appears in the directory", asyn
   await form.getByRole("button", { name: "Crear restaurante" }).click();
 
   await expect(form.getByRole("status")).toContainText("Sabor Local");
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Sabor Local ya está en el directorio.");
   await expect(page.getByText("@saborlocal")).toBeVisible();
 });
 

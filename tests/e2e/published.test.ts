@@ -35,6 +35,9 @@ test("corrects a published offer and the change reaches the public page", async 
   await card.getByRole("button", { name: "Guardar cambios" }).click();
 
   await expect(card.getByRole("status")).toHaveText("Cambios guardados.");
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Cambios guardados.");
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(
     "Promo activa de café, corregida",
   );
@@ -59,6 +62,9 @@ test("withdraws an offer from the catalogue and restores it afterwards", async (
 
   // Wait for the panel to show the write landed; navigating sooner reads the
   // page as it was.
+  const toast = page.locator("[popover]");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Oferta retirada del catálogo.");
   await expect(page.getByText("3 ofertas publicadas.")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: "Retiradas del catálogo" }),
@@ -84,6 +90,7 @@ test("withdraws an offer from the catalogue and restores it afterwards", async (
     .filter({ hasText: "Promo activa de café" })
     .getByRole("button", { name: "Restaurar" })
     .click();
+  await expect(page.locator("[popover]")).toContainText("Oferta restaurada.");
   await expect(page.getByText("4 ofertas publicadas.")).toBeVisible();
 
   await page.goto("/tunja");

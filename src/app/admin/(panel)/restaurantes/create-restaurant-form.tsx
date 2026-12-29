@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createRestaurantAction } from "@/app/admin/actions";
 import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
 import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CreateRestaurantState } from "@/lib/restaurants/draft";
 import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
@@ -157,7 +158,13 @@ export function CreateRestaurantForm({
   locations: LocationCatalogOptions["cities"];
 }) {
   const [state, action] = useActionState(createRestaurantAction, initialState);
+  const toast = useToast();
   const errors = state.status === "invalid" ? state.errors : {};
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    toast(`${state.name} ya está en el directorio.`);
+  }, [state, toast]);
 
   return (
     <form
