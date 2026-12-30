@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { ErrorScreen } from "@/components/error-screen";
 import { JsonLd } from "@/components/json-ld";
+import { LinkPending } from "@/components/link-pending";
 import { getCachedPublicCities } from "@/lib/locations/city";
 import { readOrUnavailable } from "@/lib/offers/read";
 import { offerReader } from "@/lib/offers/repository";
@@ -91,6 +92,7 @@ export default async function CitiesPage() {
                 href={cityPath(entry.city.id)}
               >
                 {entry.city.name}
+                <LinkPending label={`Cargando ofertas de ${entry.city.name}`} />
               </Link>
             </h2>
             <p className="text-muted mt-1 text-sm">
