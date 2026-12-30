@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { LinkPending } from "@/components/link-pending";
 import type { RestaurantSummary } from "@/lib/offers/types";
-import { neighbourhoodLabel } from "@/lib/restaurants/options";
 
 export function RestaurantCard({
   restaurant,
@@ -12,7 +11,9 @@ export function RestaurantCard({
   // Neighbourhood first: it is the place a visitor recognises. Zone is the filter
   // bucket and only stands in for rows saved before the list existed.
   const spot =
-    neighbourhoodLabel(restaurant.neighbourhood) ?? restaurant.zone;
+    restaurant.neighbourhoodLabel ??
+    restaurant.zoneLabel ??
+    restaurant.zone;
   const offersText =
     restaurant.activeOffers === 0
       ? "Sin ofertas vigentes"
@@ -29,7 +30,7 @@ export function RestaurantCard({
       <h2 className="mt-1 text-lg font-semibold">
         <Link
           className="hover:underline hover:underline-offset-4 -my-2 inline-flex min-h-11 items-center"
-          href={`/restaurantes/${restaurant.id}`}
+          href={`/${restaurant.cityId}/restaurantes/${restaurant.id}`}
         >
           {restaurant.name}
           <LinkPending label="Cargando restaurante" />

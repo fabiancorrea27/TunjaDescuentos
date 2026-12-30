@@ -8,10 +8,19 @@ import {
 } from "@/lib/auth/admin-access";
 import { auth } from "@/lib/auth/config";
 import { errorFields, logEvent } from "@/lib/log";
+import { getPublicCityBySlug } from "@/lib/locations/repository";
 import { detailExists } from "@/lib/offers/detail-exists";
 import { parseDetailPath } from "@/lib/offers/detail-path";
 
 const notFoundPath = "/not-found";
+const globalPaths = new Set([
+  "privacidad",
+  "terminos",
+  "not-found",
+  "robots.txt",
+  "sitemap.xml",
+  "icon.svg",
+]);
 
 async function guardAdmin(request: NextRequest): Promise<NextResponse> {
   let hasSession = false;
@@ -47,6 +56,29 @@ export async function proxy(request: NextRequest) {
     return guardAdmin(request);
   }
 
+  const [firstSegment] = pathname.split("/").filter(Boolean);
+  if (firstSegment !== undefined) {
+    const citySlug = decodeURIComponent(firstSegment);
+    if (
+      !globalPaths.has(citySlug) &&
+      !citySlug.startsWith("opengraph-image") &&
+      !citySlug.startsWith("_next")
+    ) {
+      try {
+        if ((await getPublicCityBySlug(citySlug)) === null) {
+          return NextResponse.rewrite(new URL(notFoundPath, request.url));
+        }
+      } catch (error) {
+        Sentry.captureException(error);
+        logEvent("error", "city_existence_check.failed", {
+          path: pathname,
+          error: errorFields(error),
+        });
+        return NextResponse.next();
+      }
+    }
+  }
+
   const lookup = parseDetailPath(pathname);
   if (lookup === null) {
     return NextResponse.next();
@@ -69,5 +101,13 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/oferta/:path*", "/restaurantes/:path*", "/admin/:path*"],
+  matcher: [
+    "/:city",
+    "/:city/proximas-ofertas",
+    "/:city/oferta/:path*",
+    "/:city/restaurantes/:path*",
+    "/:city/enviar/:path*",
+    "/:city/agregar-restaurante/:path*",
+    "/admin/:path*",
+  ],
 };

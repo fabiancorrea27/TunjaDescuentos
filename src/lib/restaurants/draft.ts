@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-import {
-  RESTAURANT_CATEGORIES,
-  findNeighbourhood,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 
 // Stored lowercase because the ingest looks a restaurant up by the username
 // exactly as the scraper sent it: a row saved as "SaborLocal" would never match.
@@ -26,7 +23,17 @@ const slug = z
     message: "Usa minúsculas, números y guiones; sin espacios ni acentos.",
   });
 
-// Closed lists instead of free text, so two restaurants in the same place cannot
+const cityId = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(2, "Elige una ciudad de la lista.")
+  .max(60, "La ciudad no es válida.")
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: "Elige una ciudad de la lista.",
+  });
+
+// Closed list instead of free text, so two restaurants in the same place cannot
 // end up under different spellings and split the public filter in two.
 const category = z
   .string()
@@ -36,17 +43,18 @@ const category = z
     { message: "Elige una categoría de la lista." },
   );
 
-// Optional on input: the create form always submits it (possibly empty), but a
-// caller that predates the column can leave it out entirely.
-const neighbourhood = z
+// Optional on input. Membership in the city's curated catalogue is checked by
+// the server action/repository, where the catalogue is already loaded.
+const place = z
   .string()
   .trim()
   .optional()
-  .transform((value) => (value === undefined || value === "" ? null : value))
-  .refine(
-    (value) => value === null || findNeighbourhood(value) !== undefined,
-    { message: "Elige un barrio de la lista." },
-  );
+  .transform((value) => {
+    if (value === undefined || value === "") {
+      return null;
+    }
+    return value.toLowerCase();
+  });
 
 export const restaurantFields = z.object({
   id: slug,
@@ -57,24 +65,17 @@ export const restaurantFields = z.object({
     .max(80, "El nombre es demasiado largo."),
   account,
   category,
-  neighbourhood,
+  cityId,
+  zone: place,
+  neighbourhood: place,
 });
 
-// The zone is not a field of its own: it is the bucket the chosen neighbourhood
-// belongs to, derived here so the two can never disagree. That is what keeps the
-// public filter at five options instead of one per barrio.
-export function withZone<T extends { neighbourhood: string | null }>(draft: T) {
-  return { ...draft, zone: findNeighbourhood(draft.neighbourhood)?.zone ?? null };
-}
-
-export const restaurantDraft = restaurantFields.transform(withZone);
-
+export const restaurantDraft = restaurantFields;
 export type RestaurantDraft = z.infer<typeof restaurantDraft>;
 
 // The identifier is the primary key and the public URL, so an edit cannot change
 // it. Everything else is the same contract as creation.
-export const restaurantEdit = restaurantFields.omit({ id: true }).transform(withZone);
-
+export const restaurantEdit = restaurantFields.omit({ id: true });
 export type RestaurantEdit = z.infer<typeof restaurantEdit>;
 
 export type EditRestaurantState =
@@ -110,7 +111,9 @@ export type ApproveRestaurantState =
 export const APPROVE_RESTAURANT_FIELDS = [
   "name",
   "id",
+  "cityId",
   "category",
+  "zone",
   "neighbourhood",
   "account",
 ] as const;

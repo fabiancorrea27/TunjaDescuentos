@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useCallback } from "react";
 import { useFormStatus } from "react-dom";
 
 import { approveRestaurantAction } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 import type { ApproveRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 
 const initialState: ApproveRestaurantState = { status: "idle" };
 
@@ -152,10 +152,28 @@ function SelectField({
 // from the name, and it is the public URL once approved.
 export function PendingRestaurantForm({
   restaurant,
+  locations,
 }: {
   restaurant: CatalogRestaurant;
+  locations: LocationCatalogOptions["cities"];
 }) {
-  const [state, action] = useActionState(approveRestaurantAction, initialState);
+  const toast = useToast();
+  const [state, action] = useActionState(
+    useCallback(
+      async (
+        previous: ApproveRestaurantState,
+        formData: FormData,
+      ): Promise<ApproveRestaurantState> => {
+        const next = await approveRestaurantAction(previous, formData);
+        if (next.status === "ok") {
+          toast("Restaurante aprobado.");
+        }
+        return next;
+      },
+      [toast],
+    ),
+    initialState,
+  );
   const errors = state.status === "invalid" ? state.errors : {};
   const prefix = `${restaurant.id}-pending`;
 
@@ -180,6 +198,11 @@ export function PendingRestaurantForm({
       {/* The slug can change, so the current one is what the row is found by. */}
       <input name="originalId" type="hidden" value={restaurant.id} />
 
+      {state.status === "ok" ? (
+        <p className="text-sm" role="status">
+          Restaurante aprobado.
+        </p>
+      ) : null}
       {state.status === "error" ? (
         <p className="text-danger text-sm" role="alert">
           {state.message}
@@ -205,19 +228,7 @@ export function PendingRestaurantForm({
           options={RESTAURANT_CATEGORIES}
           placeholder="Elige la categoría"
         />
-        <SelectField
-          defaultValue={initial("neighbourhood", restaurant.neighbourhood ?? "")}
-          error={errors.neighbourhood}
-          groups={neighbourhoodsByZone().map((group) => ({
-            label: group.zone.label,
-            options: group.options,
-          }))}
-          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-          id={`${prefix}-neighbourhood`}
-          label="Barrio"
-          name="neighbourhood"
-          placeholder="Elige el barrio"
-        />
+
         <Field
           defaultValue={initial("account", restaurant.account ?? "")}
           error={errors.account}
@@ -235,6 +246,22 @@ export function PendingRestaurantForm({
           name="id"
         />
       </div>
+
+      <LocationFields
+        cities={locations}
+        cityId={initial("cityId", restaurant.cityId)}
+        errors={{
+          cityId: errors.cityId,
+          zone: errors.zone,
+          neighbourhood: errors.neighbourhood,
+        }}
+        includeCity
+        neighbourhood={initial(
+          "neighbourhood",
+          restaurant.neighbourhood ?? "",
+        )}
+        zone={initial("zone", restaurant.zone ?? "")}
+      />
 
       <SubmitButton />
     </form>

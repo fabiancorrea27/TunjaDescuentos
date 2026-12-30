@@ -4,6 +4,8 @@ export type PublishedOffer = {
   id: string;
   restaurantId: string;
   restaurantName: string;
+  cityId: string;
+  cityName: string;
   title: string;
   description: string;
   conditions: string;
@@ -29,7 +31,9 @@ const offerSelect = {
   value: true,
   validFrom: true,
   validTo: true,
-  restaurant: { select: { name: true } },
+  restaurant: {
+    select: { name: true, cityId: true, city: { select: { name: true } } },
+  },
 } as const;
 
 function toPublished(row: {
@@ -41,13 +45,19 @@ function toPublished(row: {
   value: string;
   validFrom: Date;
   validTo: Date;
-  restaurant: { name: string };
+  restaurant: {
+    name: string;
+    cityId: string;
+    city: { name: string };
+  };
 }): PublishedOffer {
   return {
     id: row.id,
     restaurantId: row.restaurantId,
     title: row.title,
     restaurantName: row.restaurant.name,
+    cityId: row.restaurant.cityId,
+    cityName: row.restaurant.city.name,
     description: row.description,
     conditions: row.conditions,
     value: row.value,

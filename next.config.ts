@@ -14,13 +14,31 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    return [
+    const legacy = [
+      { source: "/semana", destination: "/tunja/proximas-ofertas" },
+      { source: "/proximas-ofertas", destination: "/tunja/proximas-ofertas" },
+      { source: "/restaurantes", destination: "/tunja/restaurantes" },
       {
-        source: "/semana",
-        destination: "/proximas-ofertas",
-        permanent: true,
+        source: "/restaurantes/:path*",
+        destination: "/tunja/restaurantes/:path*",
+      },
+      { source: "/oferta/:path*", destination: "/tunja/oferta/:path*" },
+      { source: "/enviar", destination: "/tunja/enviar" },
+      { source: "/enviar/:path*", destination: "/tunja/enviar/:path*" },
+      {
+        source: "/agregar-restaurante",
+        destination: "/tunja/agregar-restaurante",
+      },
+      {
+        source: "/agregar-restaurante/:path*",
+        destination: "/tunja/agregar-restaurante/:path*",
       },
     ];
+
+    return legacy.map((redirect) => ({
+      ...redirect,
+      statusCode: 301,
+    }));
   },
   cacheComponents: true,
   partialPrefetching: true,

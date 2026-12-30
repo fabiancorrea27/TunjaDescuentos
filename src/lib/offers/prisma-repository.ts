@@ -1,9 +1,7 @@
-import type {
-  Offer as PrismaOffer,
-  PrismaClient,
-} from "@/generated/prisma/client";
+import type { PrismaClient, Offer as PrismaOffer } from "@/generated/prisma/client";
 
 import { CatalogOfferRepository } from "./catalog-repository";
+import { publicRestaurantFilter } from "./visibility";
 import { withoutContactSuffix } from "./public-conditions";
 import type { Catalog, Offer } from "./types";
 
@@ -38,29 +36,51 @@ export class PrismaOfferRepository extends CatalogOfferRepository {
     super();
   }
 
-  protected async loadCatalog(): Promise<Catalog> {
-    // Archived and unapproved restaurants are excluded here, not in each
-    // selector: every public view loads the catalogue through this method, and
-    // resolveOffers already drops an offer whose restaurant is missing.
-    // Filtering once is what makes archiving, and a pending proposal, hide the
-    // restaurant and all of its offers everywhere.
-    const [restaurants, offers] = await Promise.all([
+  protected async loadCatalog(cityId: string): Promise<Catalog> {
+    const [restaurants, zoneLabels, neighbourhoodLabels] = await Promise.all([
       this.prisma.restaurant.findMany({
-        where: { archivedAt: null, moderation: "approved" },
+        where: { ...publicRestaurantFilter, cityId },
+        include: { city: { select: { name: true, department: true } } },
       }),
-      this.prisma.offer.findMany({ where: { moderation: "approved" } }),
+      this.prisma.zone.findMany({
+        where: { cityId },
+        select: { slug: true, label: true },
+      }),
+      this.prisma.neighbourhood.findMany({
+        where: { cityId },
+        select: { slug: true, label: true },
+      }),
     ]);
 
+    const offers = await this.prisma.offer.findMany({
+      where: {
+        moderation: "approved",
+        restaurant: { ...publicRestaurantFilter, cityId },
+      },
+    });
+
+    const zones = new Map(zoneLabels.map((row) => [row.slug, row.label]));
+    const neighbourhoods = new Map(
+      neighbourhoodLabels.map((row) => [row.slug, row.label]),
+    );
+
     return {
-      // Listed field by field: the row now carries moderation and arrival
-      // metadata that belongs to the panel, not to the public Restaurant type.
       restaurants: restaurants.map((row) => ({
         id: row.id,
         name: row.name,
         account: row.account,
         category: row.category,
+        cityId: row.cityId,
+        cityName: row.city.name,
+        cityDepartment: row.city.department,
         neighbourhood: row.neighbourhood,
+        neighbourhoodLabel:
+          row.neighbourhood === null
+            ? null
+            : (neighbourhoods.get(row.neighbourhood) ?? row.neighbourhood),
         zone: row.zone,
+        zoneLabel:
+          row.zone === null ? null : (zones.get(row.zone) ?? row.zone),
         followers: row.followers,
         archivedAt: row.archivedAt === null ? null : toDay(row.archivedAt),
       })),

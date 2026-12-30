@@ -18,6 +18,8 @@ export type PendingOffer = {
   contact: string | null;
   value: string;
   restaurantName: string;
+  cityId: string;
+  cityName: string;
   source: string;
   publishedAt: string;
   validFrom: string;
@@ -33,7 +35,11 @@ function toDay(value: Date): string {
 export async function getPendingOffers(): Promise<PendingOffer[]> {
   const rows = await prisma.offer.findMany({
     where: { moderation: "pending" },
-    include: { restaurant: { select: { name: true } } },
+    include: {
+      restaurant: {
+        select: { name: true, cityId: true, city: { select: { name: true } } },
+      },
+    },
     orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
   });
 
@@ -45,6 +51,8 @@ export async function getPendingOffers(): Promise<PendingOffer[]> {
     contact: row.contact,
     value: row.value,
     restaurantName: row.restaurant.name,
+    cityId: row.restaurant.cityId,
+    cityName: row.restaurant.city.name,
     source: row.source,
     publishedAt: toDay(row.publishedAt),
     validFrom: toDay(row.validFrom),
@@ -66,7 +74,12 @@ export async function setOfferModeration(
   await prisma.$transaction(async (tx) => {
     const before = await tx.offer.findUniqueOrThrow({
       where: { id },
-      select: { moderation: true, reviewedBy: true, reviewedAt: true },
+      select: {
+        moderation: true,
+        reviewedBy: true,
+        reviewedAt: true,
+        restaurant: { select: { cityId: true } },
+      },
     });
 
     await tx.offer.update({
@@ -82,7 +95,12 @@ export async function setOfferModeration(
         action: moderation === "approved" ? "approve" : "reject",
         entity: "offer",
         entityId: id,
-        before: snapshot(before),
+        cityId: before.restaurant.cityId,
+        before: snapshot({
+          moderation: before.moderation,
+          reviewedBy: before.reviewedBy,
+          reviewedAt: before.reviewedAt,
+        }),
         after: snapshot({
           moderation,
           reviewedBy: actor.email,

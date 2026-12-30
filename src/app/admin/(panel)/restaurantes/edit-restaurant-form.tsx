@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
+import { useRouter } from "next/navigation";
 
 import { saveRestaurantEdit } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { EditRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 import type { CatalogRestaurant } from "@/lib/restaurants/repository";
 
 const initialState: EditRestaurantState = { status: "idle" };
@@ -159,14 +160,32 @@ function SelectField({
 // editable here.
 export function EditRestaurantForm({
   restaurant,
+  locations,
 }: {
   restaurant: Pick<
     CatalogRestaurant,
-    "id" | "name" | "account" | "category" | "neighbourhood"
+    "id" | "name" | "account" | "category" | "cityId" | "zone" | "neighbourhood"
   >;
+  locations: LocationCatalogOptions["cities"];
 }) {
   const [state, action] = useActionState(saveRestaurantEdit, initialState);
+  const router = useRouter();
+  const toast = useToast();
   const errors = state.status === "invalid" ? state.errors : {};
+  const savedKey = [
+    restaurant.name,
+    restaurant.category,
+    restaurant.cityId,
+    restaurant.zone ?? "",
+    restaurant.neighbourhood ?? "",
+    restaurant.account ?? "",
+  ].join("\u0000");
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    toast("Cambios guardados.");
+    router.refresh();
+  }, [router, state, toast]);
 
   return (
     <form action={action} className="mt-4 flex w-full max-w-5xl flex-col gap-6" noValidate>
@@ -186,12 +205,12 @@ export function EditRestaurantForm({
       {/* Two groups split by a rule, as in the offer form: what a visitor reads,
           then how the scraper finds it. No rule above the first group because the
           disclosure this form sits inside already draws one. */}
-      <fieldset className="flex flex-col gap-4">
+      <fieldset className="flex flex-col gap-4" key={`public-${savedKey}`}>
         <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Lo que se publica
         </legend>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             defaultValue={restaurant.name}
             error={errors.name}
@@ -210,23 +229,25 @@ export function EditRestaurantForm({
             options={RESTAURANT_CATEGORIES}
             placeholder="Elige la categoría"
           />
-          <SelectField
-            defaultValue={restaurant.neighbourhood ?? ""}
-            error={errors.neighbourhood}
-            groups={neighbourhoodsByZone().map((group) => ({
-              label: group.zone.label,
-              options: group.options,
-            }))}
-            hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-            id={`${restaurant.id}-neighbourhood`}
-            label="Barrio"
-            name="neighbourhood"
-            placeholder="Elige el barrio"
-          />
         </div>
+        <LocationFields
+          cities={locations}
+          cityId={restaurant.cityId}
+          errors={{
+            cityId: errors.cityId,
+            zone: errors.zone,
+            neighbourhood: errors.neighbourhood,
+          }}
+          includeCity
+          neighbourhood={restaurant.neighbourhood}
+          zone={restaurant.zone}
+        />
       </fieldset>
 
-      <fieldset className="border-line flex flex-col gap-4 border-t pt-5">
+      <fieldset
+        className="border-line flex flex-col gap-4 border-t pt-5"
+        key={`scraper-${savedKey}`}
+      >
         <legend className="text-muted mb-1 text-[0.6875rem] font-medium tracking-[0.1em] uppercase">
           Cómo se vincula con el scraper
         </legend>

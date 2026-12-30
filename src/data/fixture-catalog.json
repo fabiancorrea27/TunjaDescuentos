@@ -7,7 +7,8 @@
       "category": "hamburguesas",
       "neighbourhood": "los-rosales",
       "zone": "norte",
-      "followers": null
+      "followers": null,
+      "cityId": "tunja"
     },
     {
       "id": "papa-paay",
@@ -16,7 +17,8 @@
       "category": "parrilla",
       "neighbourhood": "las-quintas",
       "zone": "norte",
-      "followers": null
+      "followers": null,
+      "cityId": "tunja"
     },
     {
       "id": "la-tertulia",
@@ -25,7 +27,8 @@
       "category": "cafetería",
       "neighbourhood": "centro",
       "zone": "centro",
-      "followers": 4200
+      "followers": 4200,
+      "cityId": "tunja"
     },
     {
       "id": "wok-andino",
@@ -34,7 +37,8 @@
       "category": "comida asiática",
       "neighbourhood": "maldonado",
       "zone": "centro",
-      "followers": 3100
+      "followers": 3100,
+      "cityId": "tunja"
     },
     {
       "id": "arepas-del-parque",
@@ -43,7 +47,8 @@
       "category": "comidas rápidas",
       "neighbourhood": "suarez",
       "zone": "centro",
-      "followers": 7800
+      "followers": 7800,
+      "cityId": "tunja"
     },
     {
       "id": "dolce-vita",
@@ -52,7 +57,8 @@
       "category": "postres",
       "neighbourhood": null,
       "zone": null,
-      "followers": 2600
+      "followers": 2600,
+      "cityId": "tunja"
     },
     {
       "id": "el-corral-boyaca",
@@ -61,7 +67,8 @@
       "category": "parrilla",
       "neighbourhood": "bochica",
       "zone": "oriente",
-      "followers": 5400
+      "followers": 5400,
+      "cityId": "tunja"
     },
     {
       "id": "verde-vivo",
@@ -70,7 +77,8 @@
       "category": "saludable",
       "neighbourhood": "los-muiscas",
       "zone": "norte",
-      "followers": 1900
+      "followers": 1900,
+      "cityId": "tunja"
     },
     {
       "id": "taqueria-la-43",
@@ -79,7 +87,8 @@
       "category": "mexicana",
       "neighbourhood": "santa-ines",
       "zone": "norte",
-      "followers": 3300
+      "followers": 3300,
+      "cityId": "tunja"
     }
   ],
   "offers": [

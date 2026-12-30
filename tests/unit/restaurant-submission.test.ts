@@ -8,6 +8,8 @@ import {
 const valid = {
   name: "La Mona",
   category: "parrilla",
+  cityId: "tunja",
+  zone: "centro",
   neighbourhood: "maldonado",
   account: "@LaMona",
   consent: "on",
@@ -29,44 +31,37 @@ describe("restaurantSubmission", () => {
     expect(parsed.account).toBe("lamona");
   });
 
-  it("derives the zone from the chosen neighbourhood", () => {
-    expect(restaurantSubmission.parse(valid).zone).toBe("centro");
+  it("passes city, zone and neighbourhood through for server validation", () => {
+    const parsed = restaurantSubmission.parse(valid);
+    expect(parsed.cityId).toBe("tunja");
+    expect(parsed.zone).toBe("centro");
+    expect(parsed.neighbourhood).toBe("maldonado");
   });
 
   it("rejects a category outside the list", () => {
-    const result = restaurantSubmission.safeParse({
-      ...valid,
-      category: "astronauta",
-    });
-
-    expect(result.success).toBe(false);
-  });
-
-  it("rejects a neighbourhood outside the list", () => {
-    const result = restaurantSubmission.safeParse({
-      ...valid,
-      neighbourhood: "marte",
-    });
-
-    expect(result.success).toBe(false);
+    expect(
+      restaurantSubmission.safeParse({ ...valid, category: "astronauta" })
+        .success,
+    ).toBe(false);
   });
 
   it("requires the privacy policy to be accepted", () => {
-    const result = restaurantSubmission.safeParse({ ...valid, consent: "" });
-
-    expect(result.success).toBe(false);
+    expect(
+      restaurantSubmission.safeParse({ ...valid, consent: "" }).success,
+    ).toBe(false);
   });
 
   it("requires a name", () => {
-    const result = restaurantSubmission.safeParse({ ...valid, name: "" });
-
-    expect(result.success).toBe(false);
+    expect(
+      restaurantSubmission.safeParse({ ...valid, name: "" }).success,
+    ).toBe(false);
   });
 
   it("lists every field the form echoes back on a rejection", () => {
     expect(RESTAURANT_SUBMISSION_FIELDS).toEqual([
       "name",
       "category",
+      "zone",
       "neighbourhood",
       "account",
       "consent",

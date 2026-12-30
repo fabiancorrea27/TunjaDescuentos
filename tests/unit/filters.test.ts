@@ -8,6 +8,7 @@ import type { FilterOptions } from "@/lib/offers/validation";
 import { parseOfferFilters } from "@/lib/offers/validation";
 
 const today = new Date("2026-11-06T12:00:00Z");
+const city = "tunja";
 
 let offerReader: InMemoryOfferRepository;
 
@@ -17,7 +18,10 @@ beforeEach(() => {
 
 const options: FilterOptions = {
   categories: ["hamburguesas", "parrilla"],
-  zones: ["Las Quintas", "UPTC"],
+  zones: [
+    { value: "las-quintas", label: "Las Quintas" },
+    { value: "UPTC", label: "UPTC" },
+  ],
 };
 
 function sortedUnique(values: string[]): string[] {
@@ -27,8 +31,11 @@ function sortedUnique(values: string[]): string[] {
 describe("parseOfferFilters", () => {
   it("keeps the values that exist in the catalog", () => {
     expect(
-      parseOfferFilters({ categoria: "parrilla", zona: "UPTC" }, options),
-    ).toEqual({ category: "parrilla", zone: "UPTC" });
+      parseOfferFilters(
+        { categoria: "parrilla", zona: "las-quintas" },
+        options,
+      ),
+    ).toEqual({ category: "parrilla", zone: "las-quintas" });
   });
 
   it("drops an unknown value instead of breaking the page", () => {
@@ -50,7 +57,7 @@ describe("parseOfferFilters", () => {
 
 describe("getActiveOffers", () => {
   it("returns only the offers running today", async () => {
-    const offers = await offerReader.getActiveOffers(today);
+    const offers = await offerReader.getActiveOffers(city, today);
 
     expect(offers.length).toBeGreaterThan(1);
     expect(
@@ -61,7 +68,7 @@ describe("getActiveOffers", () => {
   });
 
   it("filters by category", async () => {
-    const offers = await offerReader.getActiveOffers(today, {
+    const offers = await offerReader.getActiveOffers(city, today, {
       category: "parrilla",
     });
 
@@ -75,9 +82,13 @@ describe("getActiveOffers", () => {
   });
 
   it("filters by zone", async () => {
-    const offers = await offerReader.getActiveOffers(today, { zone: "norte" });
+    const offers = await offerReader.getActiveOffers(city, today, {
+      zone: "norte",
+    });
 
-    expect(offers.every((offer) => offer.restaurant.zone === "norte")).toBe(true);
+    expect(offers.every((offer) => offer.restaurant.zone === "norte")).toBe(
+      true,
+    );
     expect(offers.map((offer) => offer.id)).toEqual([
       "DbMD3a-Bh_J-0",
       "DW99McJjokR-0",
@@ -86,7 +97,7 @@ describe("getActiveOffers", () => {
 
   it("returns nothing when both filters point at different restaurants", async () => {
     expect(
-      await offerReader.getActiveOffers(today, {
+      await offerReader.getActiveOffers(city, today, {
         category: "postres",
         zone: "oriente",
       }),
@@ -94,29 +105,47 @@ describe("getActiveOffers", () => {
   });
 
   it("sorts by the end of the validity window", async () => {
-    const endsAt = (await offerReader.getActiveOffers(today)).map(
+    const endsAt = (await offerReader.getActiveOffers(city, today)).map(
       (offer) => offer.validTo,
     );
 
     expect(endsAt).toEqual([...endsAt].sort());
   });
+
+  it("does not return offers from another city", async () => {
+    expect(await offerReader.getActiveOffers("bogota", today)).toHaveLength(0);
+  });
 });
 
 describe("getFilterOptions", () => {
   it("lists the categories and zones present, without duplicates and sorted", async () => {
-    const offers: OfferWithRestaurant[] =
-      await offerReader.getActiveOffers(today);
+    const offers: OfferWithRestaurant[] = await offerReader.getActiveOffers(
+      city,
+      today,
+    );
     const categories = sortedUnique(
       offers.map((offer) => offer.restaurant.category),
     );
-    const zones = sortedUnique(
-      offers.flatMap((offer) =>
-        offer.restaurant.zone === null ? [] : [offer.restaurant.zone],
-      ),
-    );
+    const zones = [
+      ...new Map(
+        offers.flatMap((offer) =>
+          offer.restaurant.zone === null
+            ? []
+            : [
+                [
+                  offer.restaurant.zone,
+                  offer.restaurant.zoneLabel ?? offer.restaurant.zone,
+                ] as const,
+              ],
+        ),
+      ).entries(),
+    ]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "es"));
 
     expect(getFilterOptions(offers)).toEqual({ categories, zones });
     expect(categories).toContain("cafetería");
-    expect(zones).toContain("centro");
+    expect(zones.map((zone) => zone.value)).toContain("centro");
+    expect(zones.find((zone) => zone.value === "centro")?.label).toBe("Centro");
   });
 });

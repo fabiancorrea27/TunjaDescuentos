@@ -1,6 +1,6 @@
 {
   "name": "ofertas-tunja",
-  "version": "0.11.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -25,11 +25,11 @@
     "accounts:export": "tsx scripts/export-accounts.mts"
   },
   "dependencies": {
-    "@better-auth/prisma-adapter": "^1.7.31",
+    "@better-auth/prisma-adapter": "^1.7.32",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@sentry/nextjs": "^11.28.0",
-    "better-auth": "^1.7.31",
+    "@sentry/nextjs": "^11.29.0",
+    "better-auth": "^1.7.32",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -40,6 +40,51 @@ enum AuditAction {
 enum AuditEntity {
   offer
   restaurant
+  city
+  zone
+  neighbourhood
+}
+
+model City {
+  id          String   @id
+  name        String
+  department  String
+  position    Int
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  zones          Zone[]
+  neighbourhoods Neighbourhood[]
+  restaurants    Restaurant[]
+}
+
+model Zone {
+  id         String    @id
+  cityId     String
+  city       City      @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  slug       String
+  label      String
+  position   Int
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([cityId, slug])
+  @@index([cityId])
+}
+
+model Neighbourhood {
+  id         String    @id
+  cityId     String
+  city       City      @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  zone       String
+  slug       String
+  label      String
+  position   Int
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([cityId, slug])
+  @@index([cityId, zone])
 }
 
 model Restaurant {
@@ -48,10 +93,12 @@ model Restaurant {
   account  String? @unique
   category String
 
+  cityId String @default("tunja")
+  city   City   @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
   // The neighbourhood is the specific place a visitor reads ("Maldonado"), and
-  // zone is the five-bucket group the public filter uses. Zone is derived from
-  // the neighbourhood when a restaurant is saved, so the two cannot disagree and
-  // the filter never grows to one entry per barrio.
+  // zone is the filter bucket the public filter uses. Both are slugs validated
+  // against the city's curated catalogue when the restaurant is saved.
   neighbourhood String?
   zone          String?
 
@@ -79,6 +126,9 @@ model Restaurant {
   @@index([category])
   @@index([zone])
   @@index([moderation])
+  @@index([cityId])
+  @@index([cityId, zone])
+  @@index([cityId, category])
 }
 
 model Offer {
@@ -209,10 +259,12 @@ model AuditLog {
   action    AuditAction
   entity    AuditEntity
   entityId  String
+  cityId    String?
   before    Json?
   after     Json?
   createdAt DateTime    @default(now())
 
   @@index([entity, entityId])
   @@index([createdAt])
+  @@index([cityId, createdAt])
 }

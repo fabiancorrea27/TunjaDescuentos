@@ -10,7 +10,7 @@ function day(offset: number): Date {
   return new Date(Date.UTC(year, month - 1, dayOfMonth + offset));
 }
 
-const extraRestaurants = Array.from({ length: 9 }, (_, index) => ({
+const extraRestaurants = Array.from({ length: 19 }, (_, index) => ({
   id: `e2e-extra-${index + 1}`,
   name: `Extra ${String(index + 1).padStart(2, "0")}`,
   account: null,

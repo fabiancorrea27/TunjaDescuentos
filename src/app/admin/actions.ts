@@ -23,6 +23,8 @@ import { getAdminSession } from "@/lib/auth/session";
 import { clientAddress } from "@/lib/client-address";
 import { prisma } from "@/lib/db";
 import { errorFields, logEvent } from "@/lib/log";
+import { validateRestaurantLocation } from "@/lib/locations/location";
+import { getCityLocationData } from "@/lib/locations/repository";
 import { fieldErrors } from "@/lib/offers/submission";
 import { offerEdit, type EditState } from "@/lib/moderation/edit";
 import { editOffer, restoreOffer, withdrawOffer } from "@/lib/moderation/edit-offer";
@@ -46,6 +48,23 @@ import {
   editRestaurant,
   unarchiveRestaurant,
 } from "@/lib/restaurants/repository";
+import { revalidateCity } from "@/lib/revalidate";
+
+async function offerCityId(id: string): Promise<string | null> {
+  const row = await prisma.offer.findUnique({
+    where: { id },
+    select: { restaurant: { select: { cityId: true } } },
+  });
+  return row?.restaurant.cityId ?? null;
+}
+
+async function restaurantCityId(id: string): Promise<string | null> {
+  const row = await prisma.restaurant.findUnique({
+    where: { id },
+    select: { cityId: true },
+  });
+  return row?.cityId ?? null;
+}
 
 export type SignInState = { error: string } | null;
 
@@ -152,7 +171,11 @@ export async function moderateOffer(formData: FormData): Promise<void> {
 
   // Both pages are dynamic, so only the client Router Cache needs clearing.
   revalidatePath(ADMIN_PANEL_PATH);
-  revalidatePath("/");
+  revalidatePath(ADMIN_OFFERS_PATH);
+  const cityId = await offerCityId(parsed.data.id);
+  if (cityId !== null) {
+    revalidateCity(cityId);
+  }
 }
 
 export async function saveOfferEdit(
@@ -199,9 +222,12 @@ export async function saveOfferEdit(
     };
   }
 
+  const cityId = await offerCityId(id.data);
   revalidatePath(ADMIN_PANEL_PATH);
   revalidatePath(ADMIN_OFFERS_PATH);
-  revalidatePath("/");
+  if (cityId !== null) {
+    revalidateCity(cityId);
+  }
 
   return { status: "ok" };
 }
@@ -222,11 +248,14 @@ async function changePublication(
     return;
   }
 
+  const cityId = await offerCityId(id.data);
   await write(id.data, { id: session.user.id, email: session.user.email });
 
   revalidatePath(ADMIN_PANEL_PATH);
   revalidatePath(ADMIN_OFFERS_PATH);
-  revalidatePath("/");
+  if (cityId !== null) {
+    revalidateCity(cityId);
+  }
 }
 
 export async function withdrawPublishedOffer(formData: FormData): Promise<void> {
@@ -251,6 +280,8 @@ export async function createRestaurantAction(
     name: formData.get("name"),
     account: formData.get("account"),
     category: formData.get("category"),
+    cityId: formData.get("cityId"),
+    zone: formData.get("zone"),
     neighbourhood: formData.get("neighbourhood"),
   });
 
@@ -258,15 +289,34 @@ export async function createRestaurantAction(
     return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
   }
 
+  const locationData = await getCityLocationData(parsed.data.cityId);
+  const location = validateRestaurantLocation(
+    {
+      cityId: parsed.data.cityId,
+      zone: parsed.data.zone,
+      neighbourhood: parsed.data.neighbourhood,
+    },
+    locationData,
+  );
+  if (!location.ok) {
+    return { status: "invalid", errors: location.errors };
+  }
+
+  const draft = {
+    ...parsed.data,
+    zone: location.zone,
+    neighbourhood: location.neighbourhood,
+  };
+
   try {
-    await createRestaurant(parsed.data, {
+    await createRestaurant(draft, {
       id: session.user.id,
       email: session.user.email,
     });
   } catch (error) {
     Sentry.captureException(error);
     logEvent("error", "restaurant_create.failed", {
-      restaurantId: parsed.data.id,
+      restaurantId: draft.id,
       error: errorFields(error),
     });
     return {
@@ -278,10 +328,9 @@ export async function createRestaurantAction(
 
   revalidatePath(ADMIN_RESTAURANTS_PATH);
   revalidatePath(ADMIN_HISTORY_PATH);
-  revalidatePath("/");
-  revalidatePath("/restaurantes");
+  revalidateCity(draft.cityId);
 
-  return { status: "ok", name: parsed.data.name };
+  return { status: "ok", name: draft.name };
 }
 
 export async function saveRestaurantEdit(
@@ -302,6 +351,8 @@ export async function saveRestaurantEdit(
     name: formData.get("name"),
     account: formData.get("account"),
     category: formData.get("category"),
+    cityId: formData.get("cityId"),
+    zone: formData.get("zone"),
     neighbourhood: formData.get("neighbourhood"),
   });
 
@@ -309,8 +360,36 @@ export async function saveRestaurantEdit(
     return { status: "invalid", errors: fieldErrors(parsed.error.issues) };
   }
 
+  const existing = await prisma.restaurant.findUnique({
+    where: { id: id.data },
+    select: { cityId: true, zone: true, neighbourhood: true },
+  });
+  if (existing === null) {
+    return { status: "error", message: "El restaurante no existe." };
+  }
+
+  const locationData = await getCityLocationData(parsed.data.cityId);
+  const location = validateRestaurantLocation(
+    {
+      cityId: parsed.data.cityId,
+      zone: parsed.data.zone,
+      neighbourhood: parsed.data.neighbourhood,
+    },
+    locationData,
+    existing,
+  );
+  if (!location.ok) {
+    return { status: "invalid", errors: location.errors };
+  }
+
+  const edit = {
+    ...parsed.data,
+    zone: location.zone,
+    neighbourhood: location.neighbourhood,
+  };
+
   try {
-    await editRestaurant(id.data, parsed.data, {
+    await editRestaurant(id.data, edit, {
       id: session.user.id,
       email: session.user.email,
     });
@@ -329,8 +408,10 @@ export async function saveRestaurantEdit(
 
   revalidatePath(ADMIN_RESTAURANTS_PATH);
   revalidatePath(ADMIN_HISTORY_PATH);
-  revalidatePath("/");
-  revalidatePath("/restaurantes");
+  revalidateCity(existing.cityId);
+  if (edit.cityId !== existing.cityId) {
+    revalidateCity(edit.cityId);
+  }
 
   return { status: "ok" };
 }
@@ -349,13 +430,14 @@ async function changeArchive(
     return;
   }
 
+  const cityId = await restaurantCityId(id.data);
   await write(id.data, { id: session.user.id, email: session.user.email });
 
   revalidatePath(ADMIN_RESTAURANTS_PATH);
   revalidatePath(ADMIN_HISTORY_PATH);
-  revalidatePath("/");
-  revalidatePath("/restaurantes");
-  revalidatePath("/proximas-ofertas");
+  if (cityId !== null) {
+    revalidateCity(cityId);
+  }
 }
 
 export async function archiveRestaurantAction(formData: FormData): Promise<void> {
@@ -412,12 +494,50 @@ export async function approveRestaurantAction(
     };
   }
 
+  const existing = await prisma.restaurant.findUnique({
+    where: { id: originalId.data },
+    select: { cityId: true, zone: true, neighbourhood: true },
+  });
+  if (existing === null) {
+    return {
+      status: "error",
+      message: "La propuesta ya no existe.",
+      values: submitted,
+      attempt,
+    };
+  }
+
+  const locationData = await getCityLocationData(parsed.data.cityId);
+  const location = validateRestaurantLocation(
+    {
+      cityId: parsed.data.cityId,
+      zone: parsed.data.zone,
+      neighbourhood: parsed.data.neighbourhood,
+    },
+    locationData,
+    existing,
+  );
+  if (!location.ok) {
+    return {
+      status: "invalid",
+      errors: location.errors,
+      values: submitted,
+      attempt,
+    };
+  }
+
+  const draft = {
+    ...parsed.data,
+    zone: location.zone,
+    neighbourhood: location.neighbourhood,
+  };
+
   try {
     // The row is still pending, so both unique columns are checked before the
     // write: the generic Prisma failure would not tell the moderator which one.
-    if (parsed.data.id !== originalId.data) {
+    if (draft.id !== originalId.data) {
       const slugTaken = await prisma.restaurant.findUnique({
-        where: { id: parsed.data.id },
+        where: { id: draft.id },
         select: { id: true },
       });
 
@@ -431,9 +551,9 @@ export async function approveRestaurantAction(
       }
     }
 
-    if (parsed.data.account !== "") {
+    if (draft.account !== "") {
       const accountTaken = await prisma.restaurant.findFirst({
-        where: { account: parsed.data.account, NOT: { id: originalId.data } },
+        where: { account: draft.account, NOT: { id: originalId.data } },
         select: { id: true },
       });
 
@@ -447,7 +567,7 @@ export async function approveRestaurantAction(
       }
     }
 
-    await approveRestaurantSubmission(originalId.data, parsed.data, {
+    await approveRestaurantSubmission(originalId.data, draft, {
       id: session.user.id,
       email: session.user.email,
     });
@@ -468,9 +588,10 @@ export async function approveRestaurantAction(
 
   revalidatePath(ADMIN_RESTAURANTS_PATH);
   revalidatePath(ADMIN_HISTORY_PATH);
-  revalidatePath("/");
-  revalidatePath("/restaurantes");
-  revalidatePath("/proximas-ofertas");
+  revalidateCity(existing.cityId);
+  if (draft.cityId !== existing.cityId) {
+    revalidateCity(draft.cityId);
+  }
 
   return { status: "ok" };
 }
@@ -492,10 +613,14 @@ async function changeRestaurantModeration(
     return;
   }
 
+  const cityId = await restaurantCityId(id.data);
   await write(id.data, { id: session.user.id, email: session.user.email });
 
   revalidatePath(ADMIN_RESTAURANTS_PATH);
   revalidatePath(ADMIN_HISTORY_PATH);
+  if (cityId !== null) {
+    revalidateCity(cityId);
+  }
 }
 
 export async function rejectRestaurantAction(

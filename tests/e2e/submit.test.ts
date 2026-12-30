@@ -18,7 +18,7 @@ async function fillOffer(
   title: string,
   consent = true,
 ): Promise<void> {
-  await page.goto("/enviar");
+  await page.goto("/tunja/enviar");
   await ready(page);
 
   await page.getByLabel("Restaurante").selectOption("e2e-parrilla");
@@ -73,11 +73,11 @@ test("never publishes the submitter's contact on the offer page", async ({
 
   await fillOffer(page, contact, title);
   await page.getByRole("button", { name: "Enviar oferta" }).click();
-  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page).toHaveURL("/tunja/enviar/gracias");
 
   await approveNewest(page, title);
 
-  await page.goto("/");
+  await page.goto("/tunja");
   const card = page.getByRole("article").filter({ hasText: title });
   await card.getByRole("link", { name: title }).click();
 
@@ -89,7 +89,7 @@ test("never publishes the submitter's contact on the offer page", async ({
 test("accepts an offer from a restaurant and leaves it waiting for approval", async ({
   page,
 }) => {
-  await page.goto("/enviar");
+  await page.goto("/tunja/enviar");
   await ready(page);
 
   await expect(
@@ -115,10 +115,10 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
 
   // A redirect to a confirmation page, so the outcome renders the same with and
   // without JavaScript and a reload cannot resubmit.
-  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page).toHaveURL("/tunja/enviar/gracias");
   await expect(page.getByRole("status")).toContainText("Recibimos tu oferta");
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).not.toContainText("Pan dulce de cortesía");
@@ -127,7 +127,7 @@ test("accepts an offer from a restaurant and leaves it waiting for approval", as
 test("explains what is missing instead of submitting an empty form", async ({
   page,
 }) => {
-  await page.goto("/enviar");
+  await page.goto("/tunja/enviar");
   await ready(page);
 
   await page.getByRole("button", { name: "Enviar oferta" }).click();
@@ -154,7 +154,7 @@ test("requires accepting the privacy policy", async ({ page }) => {
     .getByRole("checkbox", { name: /política de privacidad/i })
     .check();
   await page.getByRole("button", { name: "Enviar oferta" }).click();
-  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page).toHaveURL("/tunja/enviar/gracias");
 });
 
 // A form action resets uncontrolled fields when it settles, so a rejected
@@ -162,7 +162,7 @@ test("requires accepting the privacy policy", async ({ page }) => {
 test("keeps what was typed when the submission comes back with an error", async ({
   page,
 }) => {
-  await page.goto("/enviar");
+  await page.goto("/tunja/enviar");
   await ready(page);
 
   await page.getByLabel("Restaurante").selectOption("e2e-parrilla");
@@ -205,6 +205,6 @@ test("keeps what was typed when the submission comes back with an error", async 
   // And fixing the one field is enough to submit, without retyping the rest.
   await page.getByLabel("Termina el").fill(ymd(30));
   await page.getByRole("button", { name: "Enviar oferta" }).click();
-  await expect(page).toHaveURL("/enviar/gracias");
+  await expect(page).toHaveURL("/tunja/enviar/gracias");
   await expect(page.getByRole("status")).toContainText("Recibimos tu oferta");
 });

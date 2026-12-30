@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import { createRestaurantAction } from "@/app/admin/actions";
+import { LocationFields } from "@/components/location-fields";
+import { useToast } from "@/components/toast";
+import type { LocationCatalogOptions } from "@/lib/locations/catalog";
 import type { CreateRestaurantState } from "@/lib/restaurants/draft";
-import {
-  RESTAURANT_CATEGORIES,
-  neighbourhoodsByZone,
-} from "@/lib/restaurants/options";
+import { RESTAURANT_CATEGORIES } from "@/lib/restaurants/options";
 
 const initialState: CreateRestaurantState = { status: "idle" };
 
@@ -57,7 +57,7 @@ function Field({
       <input
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue}
         id={id}
         name={name}
@@ -115,7 +115,7 @@ function SelectField({
       <select
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue=""
         id={id}
         name={name}
@@ -152,9 +152,19 @@ function SelectField({
   );
 }
 
-export function CreateRestaurantForm() {
+export function CreateRestaurantForm({
+  locations,
+}: {
+  locations: LocationCatalogOptions["cities"];
+}) {
   const [state, action] = useActionState(createRestaurantAction, initialState);
+  const toast = useToast();
   const errors = state.status === "invalid" ? state.errors : {};
+
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    toast(`${state.name} ya está en el directorio.`);
+  }, [state, toast]);
 
   return (
     <form
@@ -197,17 +207,15 @@ export function CreateRestaurantForm() {
           options={RESTAURANT_CATEGORIES}
           placeholder="Elige la categoría"
         />
-        <SelectField
-          error={errors.neighbourhood}
-          groups={neighbourhoodsByZone().map((group) => ({
-            label: group.zone.label,
-            options: group.options,
-          }))}
-          hint="Opcional. Si es una cadena con varias sedes, déjala vacía."
-          id="neighbourhood"
-          label="Barrio"
-          name="neighbourhood"
-          placeholder="Elige el barrio"
+        <LocationFields
+          cities={locations}
+          cityId=""
+          errors={{
+            cityId: errors.cityId,
+            zone: errors.zone,
+            neighbourhood: errors.neighbourhood,
+          }}
+          includeCity
         />
       </fieldset>
 

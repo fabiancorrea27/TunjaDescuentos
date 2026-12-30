@@ -1,6 +1,22 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+function linksFor(pathname: string) {
+  const first = pathname.split("/").filter(Boolean)[0];
+  const isCity =
+    first !== undefined &&
+    !["not-found", "privacidad", "terminos"].includes(first);
+  return isCity
+    ? { home: `/${first}`, restaurants: `/${first}/restaurantes` }
+    : { home: "/", restaurants: "/tunja/restaurantes" };
+}
 
 export function NotFoundScreen() {
+  const pathname = usePathname();
+  const links = linksFor(pathname);
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-16">
       <p className="text-muted text-xs tracking-[0.16em] uppercase">Error 404</p>
@@ -14,13 +30,13 @@ export function NotFoundScreen() {
       <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
         <Link
           className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
-          href="/"
+          href={links.home}
         >
           Ofertas de hoy
         </Link>
         <Link
           className="text-ink inline-flex min-h-11 items-center underline underline-offset-4"
-          href="/restaurantes"
+          href={links.restaurants}
         >
           Restaurantes
         </Link>

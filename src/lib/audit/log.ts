@@ -10,7 +10,12 @@ export type AuditAction =
   | "create"
   | "archive"
   | "unarchive";
-export type AuditEntity = "offer" | "restaurant";
+export type AuditEntity =
+  | "offer"
+  | "restaurant"
+  | "city"
+  | "zone"
+  | "neighbourhood";
 
 export type AuditSnapshot = Record<string, unknown>;
 
@@ -20,6 +25,7 @@ export type AuditEntry = {
   action: AuditAction;
   entity: AuditEntity;
   entityId: string;
+  cityId: string | null;
   createdAt: Date;
   before: unknown;
   after: unknown;
@@ -38,6 +44,7 @@ export async function auditTrail(
       action: true,
       entity: true,
       entityId: true,
+      cityId: true,
       createdAt: true,
       before: true,
       after: true,
@@ -55,11 +62,14 @@ export type AuditHistory = {
 export async function auditHistory(
   requestedPage: number,
   pageSize: number,
+  cityId?: string,
 ): Promise<AuditHistory> {
-  const total = await prisma.auditLog.count();
+  const where = cityId === undefined ? {} : { cityId };
+  const total = await prisma.auditLog.count({ where });
   const window = pageWindow(requestedPage, total, pageSize);
 
   const entries = await prisma.auditLog.findMany({
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: window.offset,
     take: window.limit,
@@ -69,6 +79,7 @@ export async function auditHistory(
       action: true,
       entity: true,
       entityId: true,
+      cityId: true,
       createdAt: true,
       before: true,
       after: true,
@@ -109,4 +120,49 @@ export async function restaurantNames(
   });
 
   return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+// Location entities use their own ids (city slug, "tunja-centro", ...); prefix
+// the map key with the entity so a zone and neighbourhood could never collide.
+export async function locationNames(
+  entries: readonly { entity: AuditEntity; entityId: string }[],
+): Promise<Map<string, string>> {
+  const cityIds = entries
+    .filter((entry) => entry.entity === "city")
+    .map((entry) => entry.entityId);
+  const zoneIds = entries
+    .filter((entry) => entry.entity === "zone")
+    .map((entry) => entry.entityId);
+  const neighbourhoodIds = entries
+    .filter((entry) => entry.entity === "neighbourhood")
+    .map((entry) => entry.entityId);
+
+  const [cities, zones, neighbourhoods] = await Promise.all([
+    cityIds.length === 0
+      ? Promise.resolve([])
+      : prisma.city.findMany({
+          where: { id: { in: [...new Set(cityIds)] } },
+          select: { id: true, name: true },
+        }),
+    zoneIds.length === 0
+      ? Promise.resolve([])
+      : prisma.zone.findMany({
+          where: { id: { in: [...new Set(zoneIds)] } },
+          select: { id: true, label: true },
+        }),
+    neighbourhoodIds.length === 0
+      ? Promise.resolve([])
+      : prisma.neighbourhood.findMany({
+          where: { id: { in: [...new Set(neighbourhoodIds)] } },
+          select: { id: true, label: true },
+        }),
+  ]);
+
+  const names = new Map<string, string>();
+  for (const city of cities) names.set(`city:${city.id}`, city.name);
+  for (const zone of zones) names.set(`zone:${zone.id}`, zone.label);
+  for (const neighbourhood of neighbourhoods) {
+    names.set(`neighbourhood:${neighbourhood.id}`, neighbourhood.label);
+  }
+  return names;
 }

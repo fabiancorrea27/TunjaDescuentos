@@ -37,7 +37,7 @@ async function signIn(page: Page): Promise<void> {
 test("paginates the public offers and keeps the filters in the links", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/tunja");
   await ready(page);
   const grid = page.getByRole("region", { name: "Ofertas vigentes" });
   const pagination = page.getByRole("navigation", {
@@ -48,10 +48,10 @@ test("paginates the public offers and keeps the filters in the links", async ({
   await expect(pagination.getByText("Página 1 de 2")).toBeVisible();
   await expect(
     pagination.getByRole("link", { name: "Siguiente" }),
-  ).toHaveAttribute("href", "/?pagina=2");
+  ).toHaveAttribute("href", "/tunja?pagina=2#ofertas-vigentes");
 
   await pagination.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\/\?pagina=2$/);
+  await expect(page).toHaveURL(/\/tunja\?pagina=2#ofertas-vigentes$/);
   await expect(grid.getByRole("article")).toHaveCount(2);
   await expect(pagination.getByText("Página 2 de 2")).toBeVisible();
   await expect(pagination.getByText("Siguiente")).toHaveAttribute(
@@ -59,7 +59,7 @@ test("paginates the public offers and keeps the filters in the links", async ({
     "true",
   );
 
-  await page.goto("/?categoria=cafeter%C3%ADa");
+  await page.goto("/tunja?categoria=cafeter%C3%ADa");
   await ready(page);
   await expect(
     page.getByText("13 ofertas vigentes con estos filtros"),
@@ -70,10 +70,15 @@ test("paginates the public offers and keeps the filters in the links", async ({
   });
   await expect(
     filtered.getByRole("link", { name: "Siguiente" }),
-  ).toHaveAttribute("href", "/?categoria=cafeter%C3%ADa&pagina=2");
+  ).toHaveAttribute(
+    "href",
+    "/tunja?categoria=cafeter%C3%ADa&pagina=2#ofertas-vigentes",
+  );
 
   await filtered.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/categoria=cafeter%C3%ADa.*pagina=2/);
+  await expect(page).toHaveURL(
+    /\/tunja\?categoria=cafeter%C3%ADa&pagina=2#ofertas-vigentes$/,
+  );
   await expect(grid.getByRole("article")).toHaveCount(1);
 });
 
@@ -93,7 +98,7 @@ test("paginates the moderation queue and the published offers", async ({
   await expect(queue.getByRole("link", { name: "Página 2" })).toBeVisible();
 
   await queue.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\/admin\?pagina=2$/);
+  await expect(page).toHaveURL(/\/admin\?pagina=2#cola-moderacion$/);
   await expect(page.getByRole("listitem")).toHaveCount(1);
   await expect(
     page
@@ -113,7 +118,7 @@ test("paginates the moderation queue and the published offers", async ({
   await expect(page.getByRole("listitem")).toHaveCount(10);
 
   await published.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\/admin\/ofertas\?pagina=2$/);
+  await expect(page).toHaveURL(/\/admin\/ofertas\?pagina=2#ofertas-publicadas$/);
   await expect(page.getByRole("listitem")).toHaveCount(5);
 });
 
@@ -124,16 +129,28 @@ test("paginates the admin directory and the history", async ({ page }) => {
   const directory = page.getByRole("navigation", {
     name: "Paginación del directorio",
   });
-  await expect(directory.getByText("Página 1 de 2")).toBeVisible();
-  await expect(page.getByText("12 restaurantes.")).toBeVisible();
+  await expect(directory.getByText("Página 1 de 3")).toBeVisible();
+  await expect(page.getByText("22 restaurantes.")).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(10);
   await expect(
     directory.getByRole("link", { name: "Siguiente" }),
-  ).toHaveAttribute("href", "/admin/restaurantes?pagina-directorio=2");
+  ).toHaveAttribute(
+    "href",
+    "/admin/restaurantes?pagina-directorio=2#restaurantes-directorio",
+  );
 
   await directory.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/pagina-directorio=2/);
-  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(page).toHaveURL(
+    /\/admin\/restaurantes\?pagina-directorio=2#restaurantes-directorio$/,
+  );
+  await expect(page.getByRole("listitem")).toHaveCount(10);
+  await expect
+    .poll(() =>
+      page
+        .locator("#restaurantes-directorio")
+        .evaluate((node) => Math.abs(node.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(80);
 
   await page.goto("/admin/historial");
   await ready(page);
@@ -145,6 +162,8 @@ test("paginates the admin directory and the history", async ({ page }) => {
   await expect(page.getByRole("listitem")).toHaveCount(50);
 
   await history.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\/admin\/historial\?pagina=2$/);
+  await expect(page).toHaveURL(
+    /\/admin\/historial\?pagina=2#historial-cambios$/,
+  );
   await expect(page.getByRole("listitem")).toHaveCount(1);
 });

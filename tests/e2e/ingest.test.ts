@@ -209,7 +209,7 @@ test("sends a changed approved offer back to the queue", async ({
     page.getByRole("listitem").filter({ hasText: "2x1 en costillas" }),
   ).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).toContainText("2x1 en costillas");
@@ -222,7 +222,7 @@ test("sends a changed approved offer back to the queue", async ({
   });
   expect(second.status()).toBe(202);
 
-  await page.goto("/");
+  await page.goto("/tunja");
   await expect(
     page.getByRole("region", { name: "Ofertas vigentes" }),
   ).not.toContainText("2x1 en costillas, solo hoy");

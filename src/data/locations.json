@@ -1,0 +1,2690 @@
+{
+  "cities": [
+    {
+      "id": "tunja",
+      "name": "Tunja",
+      "department": "Boyacá",
+      "position": 1,
+      "zones": [
+        {
+          "id": "tunja-centro",
+          "cityId": "tunja",
+          "slug": "centro",
+          "label": "Centro",
+          "position": 1
+        },
+        {
+          "id": "tunja-norte",
+          "cityId": "tunja",
+          "slug": "norte",
+          "label": "Norte",
+          "position": 2
+        },
+        {
+          "id": "tunja-oriente",
+          "cityId": "tunja",
+          "slug": "oriente",
+          "label": "Oriente",
+          "position": 3
+        },
+        {
+          "id": "tunja-occidente",
+          "cityId": "tunja",
+          "slug": "occidente",
+          "label": "Occidente",
+          "position": 4
+        },
+        {
+          "id": "tunja-sur",
+          "cityId": "tunja",
+          "slug": "sur",
+          "label": "Sur",
+          "position": 5
+        }
+      ],
+      "neighbourhoods": [
+        {
+          "id": "tunja-20-de-julio",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "20-de-julio",
+          "label": "20 de Julio",
+          "position": 1
+        },
+        {
+          "id": "tunja-alameda",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "alameda",
+          "label": "Alameda",
+          "position": 2
+        },
+        {
+          "id": "tunja-alameda-del-bosque",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "alameda-del-bosque",
+          "label": "Alameda del Bosque",
+          "position": 3
+        },
+        {
+          "id": "tunja-alcala-real",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "alcala-real",
+          "label": "Alcalá Real",
+          "position": 4
+        },
+        {
+          "id": "tunja-altagracia",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "altagracia",
+          "label": "Altagracia",
+          "position": 5
+        },
+        {
+          "id": "tunja-altamira",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "altamira",
+          "label": "Altamira",
+          "position": 6
+        },
+        {
+          "id": "tunja-altos-de-cooservicios",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "altos-de-cooservicios",
+          "label": "Altos de Cooservicios",
+          "position": 7
+        },
+        {
+          "id": "tunja-altos-de-la-maria",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "altos-de-la-maria",
+          "label": "Altos de La María",
+          "position": 8
+        },
+        {
+          "id": "tunja-altos-de-san-martin",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "altos-de-san-martin",
+          "label": "Altos de San Martín",
+          "position": 9
+        },
+        {
+          "id": "tunja-altos-de-suamox",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "altos-de-suamox",
+          "label": "Altos de Suamox",
+          "position": 10
+        },
+        {
+          "id": "tunja-altos-del-triunfo",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "altos-del-triunfo",
+          "label": "Altos del Triunfo",
+          "position": 11
+        },
+        {
+          "id": "tunja-antonia-santos",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "antonia-santos",
+          "label": "Antonia Santos",
+          "position": 12
+        },
+        {
+          "id": "tunja-aquimin",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "aquimin",
+          "label": "Aquimin",
+          "position": 13
+        },
+        {
+          "id": "tunja-arboleda",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "arboleda",
+          "label": "Arboleda",
+          "position": 14
+        },
+        {
+          "id": "tunja-asis-boyacense",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "asis-boyacense",
+          "label": "Asís Boyacense",
+          "position": 15
+        },
+        {
+          "id": "tunja-avenida-circunvalar",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "avenida-circunvalar",
+          "label": "Avenida Circunvalar",
+          "position": 16
+        },
+        {
+          "id": "tunja-belalcazar",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "belalcazar",
+          "label": "Belalcázar",
+          "position": 17
+        },
+        {
+          "id": "tunja-bello-horizonte",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "bello-horizonte",
+          "label": "Bello Horizonte",
+          "position": 18
+        },
+        {
+          "id": "tunja-bochica",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "bochica",
+          "label": "Bochica",
+          "position": 19
+        },
+        {
+          "id": "tunja-bolivar",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "bolivar",
+          "label": "Bolívar",
+          "position": 20
+        },
+        {
+          "id": "tunja-buenavista",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "buenavista",
+          "label": "Buenavista",
+          "position": 21
+        },
+        {
+          "id": "tunja-caminitos-de-oicata",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "caminitos-de-oicata",
+          "label": "Caminitos de Oicatá",
+          "position": 22
+        },
+        {
+          "id": "tunja-canapro",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "canapro",
+          "label": "Canapro",
+          "position": 23
+        },
+        {
+          "id": "tunja-capitolio",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "capitolio",
+          "label": "Capitolio",
+          "position": 24
+        },
+        {
+          "id": "tunja-centenario",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "centenario",
+          "label": "Centenario",
+          "position": 25
+        },
+        {
+          "id": "tunja-centro",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "centro",
+          "label": "Centro",
+          "position": 26
+        },
+        {
+          "id": "tunja-ciudad-jardin",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "ciudad-jardin",
+          "label": "Ciudad Jardín",
+          "position": 27
+        },
+        {
+          "id": "tunja-ciudadela-comfaboy",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "ciudadela-comfaboy",
+          "label": "Ciudadela Comfaboy",
+          "position": 28
+        },
+        {
+          "id": "tunja-coeducadores",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "coeducadores",
+          "label": "Coeducadores",
+          "position": 29
+        },
+        {
+          "id": "tunja-colinas-del-norte",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "colinas-del-norte",
+          "label": "Colinas del Norte",
+          "position": 30
+        },
+        {
+          "id": "tunja-colinas-del-zue",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "colinas-del-zue",
+          "label": "Colinas del Zue",
+          "position": 31
+        },
+        {
+          "id": "tunja-compes",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "compes",
+          "label": "Compes",
+          "position": 32
+        },
+        {
+          "id": "tunja-condominio-seminario-parque",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "condominio-seminario-parque",
+          "label": "Condominio Seminario Parque",
+          "position": 33
+        },
+        {
+          "id": "tunja-cooservicios",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "cooservicios",
+          "label": "Cooservicios",
+          "position": 34
+        },
+        {
+          "id": "tunja-curubal",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "curubal",
+          "label": "Curubal",
+          "position": 35
+        },
+        {
+          "id": "tunja-dona-eva",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "dona-eva",
+          "label": "Doña Eva",
+          "position": 36
+        },
+        {
+          "id": "tunja-dona-leonilde",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "dona-leonilde",
+          "label": "Doña Leonilde",
+          "position": 37
+        },
+        {
+          "id": "tunja-el-bosque",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "el-bosque",
+          "label": "El Bosque",
+          "position": 38
+        },
+        {
+          "id": "tunja-el-carmen",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "el-carmen",
+          "label": "El Carmen",
+          "position": 39
+        },
+        {
+          "id": "tunja-el-consuelo",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "el-consuelo",
+          "label": "El Consuelo",
+          "position": 40
+        },
+        {
+          "id": "tunja-el-dorado",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "el-dorado",
+          "label": "El Dorado",
+          "position": 41
+        },
+        {
+          "id": "tunja-el-milagro",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "el-milagro",
+          "label": "El Milagro",
+          "position": 42
+        },
+        {
+          "id": "tunja-el-poblado",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "el-poblado",
+          "label": "El Poblado",
+          "position": 43
+        },
+        {
+          "id": "tunja-el-rodeo",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "el-rodeo",
+          "label": "El Rodeo",
+          "position": 44
+        },
+        {
+          "id": "tunja-el-topo",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "el-topo",
+          "label": "El Topo",
+          "position": 45
+        },
+        {
+          "id": "tunja-el-triunfo",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "el-triunfo",
+          "label": "El Triunfo",
+          "position": 46
+        },
+        {
+          "id": "tunja-estancia-el-roble",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "estancia-el-roble",
+          "label": "Estancia El Roble",
+          "position": 47
+        },
+        {
+          "id": "tunja-florencia",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "florencia",
+          "label": "Florencia",
+          "position": 48
+        },
+        {
+          "id": "tunja-fuente-higueras",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "fuente-higueras",
+          "label": "Fuente Higueras",
+          "position": 49
+        },
+        {
+          "id": "tunja-hunza",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "hunza",
+          "label": "Hunza",
+          "position": 50
+        },
+        {
+          "id": "tunja-jordan",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "jordan",
+          "label": "Jordán",
+          "position": 51
+        },
+        {
+          "id": "tunja-jorge-eliecer-gaitan",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "jorge-eliecer-gaitan",
+          "label": "Jorge Eliécer Gaitán",
+          "position": 52
+        },
+        {
+          "id": "tunja-jose-antonio-galan",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "jose-antonio-galan",
+          "label": "José Antonio Galán",
+          "position": 53
+        },
+        {
+          "id": "tunja-jose-joaquin-camacho",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "jose-joaquin-camacho",
+          "label": "José Joaquín Camacho",
+          "position": 54
+        },
+        {
+          "id": "tunja-kennedy",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "kennedy",
+          "label": "Kennedy",
+          "position": 55
+        },
+        {
+          "id": "tunja-la-calleja",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "la-calleja",
+          "label": "La Calleja",
+          "position": 56
+        },
+        {
+          "id": "tunja-la-colina",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "la-colina",
+          "label": "La Colina",
+          "position": 57
+        },
+        {
+          "id": "tunja-la-esmeralda",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "la-esmeralda",
+          "label": "La Esmeralda",
+          "position": 58
+        },
+        {
+          "id": "tunja-la-florida",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "la-florida",
+          "label": "La Florida",
+          "position": 59
+        },
+        {
+          "id": "tunja-la-fuente",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "la-fuente",
+          "label": "La Fuente",
+          "position": 60
+        },
+        {
+          "id": "tunja-la-gran-reserva",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "la-gran-reserva",
+          "label": "La Gran Reserva",
+          "position": 61
+        },
+        {
+          "id": "tunja-la-granja",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "la-granja",
+          "label": "La Granja",
+          "position": 62
+        },
+        {
+          "id": "tunja-la-maria",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "la-maria",
+          "label": "La María",
+          "position": 63
+        },
+        {
+          "id": "tunja-la-perla",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "la-perla",
+          "label": "La Perla",
+          "position": 64
+        },
+        {
+          "id": "tunja-la-sierra",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "la-sierra",
+          "label": "La Sierra",
+          "position": 65
+        },
+        {
+          "id": "tunja-las-americas",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "las-americas",
+          "label": "Las Américas",
+          "position": 66
+        },
+        {
+          "id": "tunja-las-nieves",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "las-nieves",
+          "label": "Las Nieves",
+          "position": 67
+        },
+        {
+          "id": "tunja-las-quintas",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "las-quintas",
+          "label": "Las Quintas",
+          "position": 68
+        },
+        {
+          "id": "tunja-libertador",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "libertador",
+          "label": "Libertador",
+          "position": 69
+        },
+        {
+          "id": "tunja-liduena",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "liduena",
+          "label": "Lidueña",
+          "position": 70
+        },
+        {
+          "id": "tunja-lirio-real",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "lirio-real",
+          "label": "Lirio Real",
+          "position": 71
+        },
+        {
+          "id": "tunja-lombardia",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "lombardia",
+          "label": "Lombardía",
+          "position": 72
+        },
+        {
+          "id": "tunja-los-cojines",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "los-cojines",
+          "label": "Los Cojines",
+          "position": 73
+        },
+        {
+          "id": "tunja-los-cristales",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "los-cristales",
+          "label": "Los Cristales",
+          "position": 74
+        },
+        {
+          "id": "tunja-los-lanceros",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "los-lanceros",
+          "label": "Los Lanceros",
+          "position": 75
+        },
+        {
+          "id": "tunja-los-muiscas",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "los-muiscas",
+          "label": "Los Muiscas",
+          "position": 76
+        },
+        {
+          "id": "tunja-los-patriotas",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "los-patriotas",
+          "label": "Los Patriotas",
+          "position": 77
+        },
+        {
+          "id": "tunja-los-rosales",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "los-rosales",
+          "label": "Los Rosales",
+          "position": 78
+        },
+        {
+          "id": "tunja-los-trigales",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "los-trigales",
+          "label": "Los Trigales",
+          "position": 79
+        },
+        {
+          "id": "tunja-los-urapanes",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "los-urapanes",
+          "label": "Los Urapanes",
+          "position": 80
+        },
+        {
+          "id": "tunja-maldonado",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "maldonado",
+          "label": "Maldonado",
+          "position": 81
+        },
+        {
+          "id": "tunja-manantial",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "manantial",
+          "label": "Manantial",
+          "position": 82
+        },
+        {
+          "id": "tunja-manantial-del-norte",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "manantial-del-norte",
+          "label": "Manantial del Norte",
+          "position": 83
+        },
+        {
+          "id": "tunja-manzanarez",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "manzanarez",
+          "label": "Manzanarez",
+          "position": 84
+        },
+        {
+          "id": "tunja-mesopotamia",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "mesopotamia",
+          "label": "Mesopotamia",
+          "position": 85
+        },
+        {
+          "id": "tunja-mirador-de-oriente",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "mirador-de-oriente",
+          "label": "Mirador de Oriente",
+          "position": 86
+        },
+        {
+          "id": "tunja-mirador-escandinavo",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "mirador-escandinavo",
+          "label": "Mirador Escandinavo",
+          "position": 87
+        },
+        {
+          "id": "tunja-montecarlo",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "montecarlo",
+          "label": "Montecarlo",
+          "position": 88
+        },
+        {
+          "id": "tunja-nazareth",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "nazareth",
+          "label": "Nazareth",
+          "position": 89
+        },
+        {
+          "id": "tunja-nueva-santa-barbara",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "nueva-santa-barbara",
+          "label": "Nueva Santa Bárbara",
+          "position": 90
+        },
+        {
+          "id": "tunja-nueva-santa-catalina",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "nueva-santa-catalina",
+          "label": "Nueva Santa Catalina",
+          "position": 91
+        },
+        {
+          "id": "tunja-obrero",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "obrero",
+          "label": "Obrero",
+          "position": 92
+        },
+        {
+          "id": "tunja-paraiso",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "paraiso",
+          "label": "Paraíso",
+          "position": 93
+        },
+        {
+          "id": "tunja-parque-de-los-martires",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "parque-de-los-martires",
+          "label": "Parque de los Mártires",
+          "position": 94
+        },
+        {
+          "id": "tunja-parques-del-nogal",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "parques-del-nogal",
+          "label": "Parques del Nogal",
+          "position": 95
+        },
+        {
+          "id": "tunja-penitas",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "penitas",
+          "label": "Peñitas",
+          "position": 96
+        },
+        {
+          "id": "tunja-popular",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "popular",
+          "label": "Popular",
+          "position": 97
+        },
+        {
+          "id": "tunja-portal-de-hunzahua",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "portal-de-hunzahua",
+          "label": "Portal de Hunzahua",
+          "position": 98
+        },
+        {
+          "id": "tunja-portal-de-otono",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "portal-de-otono",
+          "label": "Portal de Otoño",
+          "position": 99
+        },
+        {
+          "id": "tunja-portales-de-mamore",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "portales-de-mamore",
+          "label": "Portales de Mamoré",
+          "position": 100
+        },
+        {
+          "id": "tunja-pozo-de-donato",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "pozo-de-donato",
+          "label": "Pozo de Donato",
+          "position": 101
+        },
+        {
+          "id": "tunja-prado-de-san-luis",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "prado-de-san-luis",
+          "label": "Prado de San Luis",
+          "position": 102
+        },
+        {
+          "id": "tunja-prados-de-alcala",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "prados-de-alcala",
+          "label": "Prados de Alcalá",
+          "position": 103
+        },
+        {
+          "id": "tunja-prados-del-norte",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "prados-del-norte",
+          "label": "Prados del Norte",
+          "position": 104
+        },
+        {
+          "id": "tunja-quince-de-mayo",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "quince-de-mayo",
+          "label": "Quince de Mayo",
+          "position": 105
+        },
+        {
+          "id": "tunja-reina-cecilia",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "reina-cecilia",
+          "label": "Reina Cecilia",
+          "position": 106
+        },
+        {
+          "id": "tunja-remansos-de-santa-ines",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "remansos-de-santa-ines",
+          "label": "Remansos de Santa Inés",
+          "position": 107
+        },
+        {
+          "id": "tunja-reserva-campestre",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "reserva-campestre",
+          "label": "Reserva Campestre",
+          "position": 108
+        },
+        {
+          "id": "tunja-ricaurte",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "ricaurte",
+          "label": "Ricaurte",
+          "position": 109
+        },
+        {
+          "id": "tunja-rincon-de-la-pradera",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "rincon-de-la-pradera",
+          "label": "Rincón de la Pradera",
+          "position": 110
+        },
+        {
+          "id": "tunja-san-antonio",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "san-antonio",
+          "label": "San Antonio",
+          "position": 111
+        },
+        {
+          "id": "tunja-san-carlos",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "san-carlos",
+          "label": "San Carlos",
+          "position": 112
+        },
+        {
+          "id": "tunja-san-francisco",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "san-francisco",
+          "label": "San Francisco",
+          "position": 113
+        },
+        {
+          "id": "tunja-san-ignacio",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "san-ignacio",
+          "label": "San Ignacio",
+          "position": 114
+        },
+        {
+          "id": "tunja-san-laureano",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "san-laureano",
+          "label": "San Laureano",
+          "position": 115
+        },
+        {
+          "id": "tunja-san-lazaro",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "san-lazaro",
+          "label": "San Lázaro",
+          "position": 116
+        },
+        {
+          "id": "tunja-san-rafael",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "san-rafael",
+          "label": "San Rafael",
+          "position": 117
+        },
+        {
+          "id": "tunja-santa-ana",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "santa-ana",
+          "label": "Santa Ana",
+          "position": 118
+        },
+        {
+          "id": "tunja-santa-barbara",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "santa-barbara",
+          "label": "Santa Bárbara",
+          "position": 119
+        },
+        {
+          "id": "tunja-santa-catalina",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "santa-catalina",
+          "label": "Santa Catalina",
+          "position": 120
+        },
+        {
+          "id": "tunja-santa-elena",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "santa-elena",
+          "label": "Santa Elena",
+          "position": 121
+        },
+        {
+          "id": "tunja-santa-ines",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "santa-ines",
+          "label": "Santa Inés",
+          "position": 122
+        },
+        {
+          "id": "tunja-santa-lucia",
+          "cityId": "tunja",
+          "zone": "occidente",
+          "slug": "santa-lucia",
+          "label": "Santa Lucía",
+          "position": 123
+        },
+        {
+          "id": "tunja-santa-marta",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "santa-marta",
+          "label": "Santa Marta",
+          "position": 124
+        },
+        {
+          "id": "tunja-santa-rita",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "santa-rita",
+          "label": "Santa Rita",
+          "position": 125
+        },
+        {
+          "id": "tunja-seminario-parque",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "seminario-parque",
+          "label": "Seminario Parque",
+          "position": 126
+        },
+        {
+          "id": "tunja-sol-de-oriente",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "sol-de-oriente",
+          "label": "Sol de Oriente",
+          "position": 127
+        },
+        {
+          "id": "tunja-suamox",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "suamox",
+          "label": "Suamox",
+          "position": 128
+        },
+        {
+          "id": "tunja-suarez",
+          "cityId": "tunja",
+          "zone": "centro",
+          "slug": "suarez",
+          "label": "Suárez",
+          "position": 129
+        },
+        {
+          "id": "tunja-surinama",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "surinama",
+          "label": "Surinama",
+          "position": 130
+        },
+        {
+          "id": "tunja-tejares-del-norte",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "tejares-del-norte",
+          "label": "Tejares del Norte",
+          "position": 131
+        },
+        {
+          "id": "tunja-terrazas-de-santa-ines",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "terrazas-de-santa-ines",
+          "label": "Terrazas de Santa Inés",
+          "position": 132
+        },
+        {
+          "id": "tunja-torres-de-neuchatel",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "torres-de-neuchatel",
+          "label": "Torres de Neuchâtel",
+          "position": 133
+        },
+        {
+          "id": "tunja-trinidad",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "trinidad",
+          "label": "Trinidad",
+          "position": 134
+        },
+        {
+          "id": "tunja-tunjuelito",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "tunjuelito",
+          "label": "Tunjuelito",
+          "position": 135
+        },
+        {
+          "id": "tunja-urazandy",
+          "cityId": "tunja",
+          "zone": "sur",
+          "slug": "urazandy",
+          "label": "Urazandy",
+          "position": 136
+        },
+        {
+          "id": "tunja-ventus",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "ventus",
+          "label": "Ventus",
+          "position": 137
+        },
+        {
+          "id": "tunja-villa-bachue",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "villa-bachue",
+          "label": "Villa Bachué",
+          "position": 138
+        },
+        {
+          "id": "tunja-villa-luz",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villa-luz",
+          "label": "Villa Luz",
+          "position": 139
+        },
+        {
+          "id": "tunja-villa-toledo",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villa-toledo",
+          "label": "Villa Toledo",
+          "position": 140
+        },
+        {
+          "id": "tunja-villa-universitaria",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villa-universitaria",
+          "label": "Villa Universitaria",
+          "position": 141
+        },
+        {
+          "id": "tunja-villas-del-lago",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villas-del-lago",
+          "label": "Villas del Lago",
+          "position": 142
+        },
+        {
+          "id": "tunja-villas-del-norte",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villas-del-norte",
+          "label": "Villas del Norte",
+          "position": 143
+        },
+        {
+          "id": "tunja-villita",
+          "cityId": "tunja",
+          "zone": "norte",
+          "slug": "villita",
+          "label": "Villita",
+          "position": 144
+        },
+        {
+          "id": "tunja-xativilla",
+          "cityId": "tunja",
+          "zone": "oriente",
+          "slug": "xativilla",
+          "label": "Xativilla",
+          "position": 145
+        }
+      ]
+    },
+    {
+      "id": "bogota",
+      "name": "Bogotá",
+      "department": "Bogotá D.C.",
+      "position": 2,
+      "zones": [
+        {
+          "id": "bogota-usaquen",
+          "cityId": "bogota",
+          "slug": "usaquen",
+          "label": "Usaquén",
+          "position": 1
+        },
+        {
+          "id": "bogota-chapinero",
+          "cityId": "bogota",
+          "slug": "chapinero",
+          "label": "Chapinero",
+          "position": 2
+        },
+        {
+          "id": "bogota-santa-fe",
+          "cityId": "bogota",
+          "slug": "santa-fe",
+          "label": "Santa Fe",
+          "position": 3
+        },
+        {
+          "id": "bogota-san-cristobal",
+          "cityId": "bogota",
+          "slug": "san-cristobal",
+          "label": "San Cristóbal",
+          "position": 4
+        },
+        {
+          "id": "bogota-usme",
+          "cityId": "bogota",
+          "slug": "usme",
+          "label": "Usme",
+          "position": 5
+        },
+        {
+          "id": "bogota-tunjuelito",
+          "cityId": "bogota",
+          "slug": "tunjuelito",
+          "label": "Tunjuelito",
+          "position": 6
+        },
+        {
+          "id": "bogota-bosa",
+          "cityId": "bogota",
+          "slug": "bosa",
+          "label": "Bosa",
+          "position": 7
+        },
+        {
+          "id": "bogota-kennedy",
+          "cityId": "bogota",
+          "slug": "kennedy",
+          "label": "Kennedy",
+          "position": 8
+        },
+        {
+          "id": "bogota-fontibon",
+          "cityId": "bogota",
+          "slug": "fontibon",
+          "label": "Fontibón",
+          "position": 9
+        },
+        {
+          "id": "bogota-engativa",
+          "cityId": "bogota",
+          "slug": "engativa",
+          "label": "Engativá",
+          "position": 10
+        },
+        {
+          "id": "bogota-suba",
+          "cityId": "bogota",
+          "slug": "suba",
+          "label": "Suba",
+          "position": 11
+        },
+        {
+          "id": "bogota-barrios-unidos",
+          "cityId": "bogota",
+          "slug": "barrios-unidos",
+          "label": "Barrios Unidos",
+          "position": 12
+        },
+        {
+          "id": "bogota-teusaquillo",
+          "cityId": "bogota",
+          "slug": "teusaquillo",
+          "label": "Teusaquillo",
+          "position": 13
+        },
+        {
+          "id": "bogota-los-martires",
+          "cityId": "bogota",
+          "slug": "los-martires",
+          "label": "Los Mártires",
+          "position": 14
+        },
+        {
+          "id": "bogota-antonio-narino",
+          "cityId": "bogota",
+          "slug": "antonio-narino",
+          "label": "Antonio Nariño",
+          "position": 15
+        },
+        {
+          "id": "bogota-puente-aranda",
+          "cityId": "bogota",
+          "slug": "puente-aranda",
+          "label": "Puente Aranda",
+          "position": 16
+        },
+        {
+          "id": "bogota-la-candelaria",
+          "cityId": "bogota",
+          "slug": "la-candelaria",
+          "label": "La Candelaria",
+          "position": 17
+        },
+        {
+          "id": "bogota-rafael-uribe-uribe",
+          "cityId": "bogota",
+          "slug": "rafael-uribe-uribe",
+          "label": "Rafael Uribe Uribe",
+          "position": 18
+        },
+        {
+          "id": "bogota-ciudad-bolivar",
+          "cityId": "bogota",
+          "slug": "ciudad-bolivar",
+          "label": "Ciudad Bolívar",
+          "position": 19
+        }
+      ],
+      "neighbourhoods": [
+        {
+          "id": "bogota-cedritos",
+          "cityId": "bogota",
+          "zone": "usaquen",
+          "slug": "cedritos",
+          "label": "Cedritos",
+          "position": 1
+        },
+        {
+          "id": "bogota-usaquen",
+          "cityId": "bogota",
+          "zone": "usaquen",
+          "slug": "usaquen",
+          "label": "Usaquén",
+          "position": 2
+        },
+        {
+          "id": "bogota-santa-barbara",
+          "cityId": "bogota",
+          "zone": "usaquen",
+          "slug": "santa-barbara",
+          "label": "Santa Bárbara",
+          "position": 3
+        },
+        {
+          "id": "bogota-country-club",
+          "cityId": "bogota",
+          "zone": "usaquen",
+          "slug": "country-club",
+          "label": "Country Club",
+          "position": 4
+        },
+        {
+          "id": "bogota-san-patricio",
+          "cityId": "bogota",
+          "zone": "usaquen",
+          "slug": "san-patricio",
+          "label": "San Patricio",
+          "position": 5
+        },
+        {
+          "id": "bogota-chapinero",
+          "cityId": "bogota",
+          "zone": "chapinero",
+          "slug": "chapinero",
+          "label": "Chapinero",
+          "position": 6
+        },
+        {
+          "id": "bogota-chapinero-alto",
+          "cityId": "bogota",
+          "zone": "chapinero",
+          "slug": "chapinero-alto",
+          "label": "Chapinero Alto",
+          "position": 7
+        },
+        {
+          "id": "bogota-chico",
+          "cityId": "bogota",
+          "zone": "chapinero",
+          "slug": "chico",
+          "label": "Chicó",
+          "position": 8
+        },
+        {
+          "id": "bogota-el-retiro",
+          "cityId": "bogota",
+          "zone": "chapinero",
+          "slug": "el-retiro",
+          "label": "El Retiro",
+          "position": 9
+        },
+        {
+          "id": "bogota-la-salle",
+          "cityId": "bogota",
+          "zone": "chapinero",
+          "slug": "la-salle",
+          "label": "La Salle",
+          "position": 10
+        },
+        {
+          "id": "bogota-la-macarena",
+          "cityId": "bogota",
+          "zone": "santa-fe",
+          "slug": "la-macarena",
+          "label": "La Macarena",
+          "position": 11
+        },
+        {
+          "id": "bogota-las-cruces",
+          "cityId": "bogota",
+          "zone": "santa-fe",
+          "slug": "las-cruces",
+          "label": "Las Cruces",
+          "position": 12
+        },
+        {
+          "id": "bogota-la-perseverancia",
+          "cityId": "bogota",
+          "zone": "santa-fe",
+          "slug": "la-perseverancia",
+          "label": "La Perseverancia",
+          "position": 13
+        },
+        {
+          "id": "bogota-lourdes",
+          "cityId": "bogota",
+          "zone": "santa-fe",
+          "slug": "lourdes",
+          "label": "Lourdes",
+          "position": 14
+        },
+        {
+          "id": "bogota-la-paz",
+          "cityId": "bogota",
+          "zone": "santa-fe",
+          "slug": "la-paz",
+          "label": "La Paz",
+          "position": 15
+        },
+        {
+          "id": "bogota-20-de-julio",
+          "cityId": "bogota",
+          "zone": "san-cristobal",
+          "slug": "20-de-julio",
+          "label": "20 de Julio",
+          "position": 16
+        },
+        {
+          "id": "bogota-la-victoria",
+          "cityId": "bogota",
+          "zone": "san-cristobal",
+          "slug": "la-victoria",
+          "label": "La Victoria",
+          "position": 17
+        },
+        {
+          "id": "bogota-san-blas",
+          "cityId": "bogota",
+          "zone": "san-cristobal",
+          "slug": "san-blas",
+          "label": "San Blas",
+          "position": 18
+        },
+        {
+          "id": "bogota-la-gloria",
+          "cityId": "bogota",
+          "zone": "san-cristobal",
+          "slug": "la-gloria",
+          "label": "La Gloria",
+          "position": 19
+        },
+        {
+          "id": "bogota-la-flora",
+          "cityId": "bogota",
+          "zone": "usme",
+          "slug": "la-flora",
+          "label": "La Flora",
+          "position": 20
+        },
+        {
+          "id": "bogota-santa-librada",
+          "cityId": "bogota",
+          "zone": "usme",
+          "slug": "santa-librada",
+          "label": "Santa Librada",
+          "position": 21
+        },
+        {
+          "id": "bogota-alfonso-lopez",
+          "cityId": "bogota",
+          "zone": "usme",
+          "slug": "alfonso-lopez",
+          "label": "Alfonso López",
+          "position": 22
+        },
+        {
+          "id": "bogota-rancho-grande",
+          "cityId": "bogota",
+          "zone": "usme",
+          "slug": "rancho-grande",
+          "label": "Rancho Grande",
+          "position": 23
+        },
+        {
+          "id": "bogota-venecia",
+          "cityId": "bogota",
+          "zone": "tunjuelito",
+          "slug": "venecia",
+          "label": "Venecia",
+          "position": 24
+        },
+        {
+          "id": "bogota-san-vicente",
+          "cityId": "bogota",
+          "zone": "tunjuelito",
+          "slug": "san-vicente",
+          "label": "San Vicente",
+          "position": 25
+        },
+        {
+          "id": "bogota-samore",
+          "cityId": "bogota",
+          "zone": "tunjuelito",
+          "slug": "samore",
+          "label": "Samoré",
+          "position": 26
+        },
+        {
+          "id": "bogota-el-tunal",
+          "cityId": "bogota",
+          "zone": "tunjuelito",
+          "slug": "el-tunal",
+          "label": "El Tunal",
+          "position": 27
+        },
+        {
+          "id": "bogota-bosa-centro",
+          "cityId": "bogota",
+          "zone": "bosa",
+          "slug": "bosa-centro",
+          "label": "Bosa Centro",
+          "position": 28
+        },
+        {
+          "id": "bogota-bosa-nova",
+          "cityId": "bogota",
+          "zone": "bosa",
+          "slug": "bosa-nova",
+          "label": "Bosa Nova",
+          "position": 29
+        },
+        {
+          "id": "bogota-la-independencia",
+          "cityId": "bogota",
+          "zone": "bosa",
+          "slug": "la-independencia",
+          "label": "La Independencia",
+          "position": 30
+        },
+        {
+          "id": "bogota-san-pablo",
+          "cityId": "bogota",
+          "zone": "bosa",
+          "slug": "san-pablo",
+          "label": "San Pablo",
+          "position": 31
+        },
+        {
+          "id": "bogota-kennedy-centro",
+          "cityId": "bogota",
+          "zone": "kennedy",
+          "slug": "kennedy-centro",
+          "label": "Kennedy Centro",
+          "position": 32
+        },
+        {
+          "id": "bogota-pastrana",
+          "cityId": "bogota",
+          "zone": "kennedy",
+          "slug": "pastrana",
+          "label": "Pastrana",
+          "position": 33
+        },
+        {
+          "id": "bogota-timiza",
+          "cityId": "bogota",
+          "zone": "kennedy",
+          "slug": "timiza",
+          "label": "Timiza",
+          "position": 34
+        },
+        {
+          "id": "bogota-americas",
+          "cityId": "bogota",
+          "zone": "kennedy",
+          "slug": "americas",
+          "label": "Américas",
+          "position": 35
+        },
+        {
+          "id": "bogota-carvajal",
+          "cityId": "bogota",
+          "zone": "kennedy",
+          "slug": "carvajal",
+          "label": "Carvajal",
+          "position": 36
+        },
+        {
+          "id": "bogota-fontibon-centro",
+          "cityId": "bogota",
+          "zone": "fontibon",
+          "slug": "fontibon-centro",
+          "label": "Fontibón Centro",
+          "position": 37
+        },
+        {
+          "id": "bogota-modelia",
+          "cityId": "bogota",
+          "zone": "fontibon",
+          "slug": "modelia",
+          "label": "Modelia",
+          "position": 38
+        },
+        {
+          "id": "bogota-ciudad-salitre",
+          "cityId": "bogota",
+          "zone": "fontibon",
+          "slug": "ciudad-salitre",
+          "label": "Ciudad Salitre",
+          "position": 39
+        },
+        {
+          "id": "bogota-zona-franca",
+          "cityId": "bogota",
+          "zone": "fontibon",
+          "slug": "zona-franca",
+          "label": "Zona Franca",
+          "position": 40
+        },
+        {
+          "id": "bogota-capellania",
+          "cityId": "bogota",
+          "zone": "fontibon",
+          "slug": "capellania",
+          "label": "Capellanía",
+          "position": 41
+        },
+        {
+          "id": "bogota-engativa-centro",
+          "cityId": "bogota",
+          "zone": "engativa",
+          "slug": "engativa-centro",
+          "label": "Engativá Centro",
+          "position": 42
+        },
+        {
+          "id": "bogota-minuto-de-dios",
+          "cityId": "bogota",
+          "zone": "engativa",
+          "slug": "minuto-de-dios",
+          "label": "Minuto de Dios",
+          "position": 43
+        },
+        {
+          "id": "bogota-alamos",
+          "cityId": "bogota",
+          "zone": "engativa",
+          "slug": "alamos",
+          "label": "Álamos",
+          "position": 44
+        },
+        {
+          "id": "bogota-santa-maria",
+          "cityId": "bogota",
+          "zone": "engativa",
+          "slug": "santa-maria",
+          "label": "Santa María",
+          "position": 45
+        },
+        {
+          "id": "bogota-boyaca-real",
+          "cityId": "bogota",
+          "zone": "engativa",
+          "slug": "boyaca-real",
+          "label": "Boyacá Real",
+          "position": 46
+        },
+        {
+          "id": "bogota-suba-centro",
+          "cityId": "bogota",
+          "zone": "suba",
+          "slug": "suba-centro",
+          "label": "Suba Centro",
+          "position": 47
+        },
+        {
+          "id": "bogota-niza",
+          "cityId": "bogota",
+          "zone": "suba",
+          "slug": "niza",
+          "label": "Niza",
+          "position": 48
+        },
+        {
+          "id": "bogota-costa-azul",
+          "cityId": "bogota",
+          "zone": "suba",
+          "slug": "costa-azul",
+          "label": "Costa Azul",
+          "position": 49
+        },
+        {
+          "id": "bogota-tibabuyes",
+          "cityId": "bogota",
+          "zone": "suba",
+          "slug": "tibabuyes",
+          "label": "Tibabuyes",
+          "position": 50
+        },
+        {
+          "id": "bogota-la-floresta",
+          "cityId": "bogota",
+          "zone": "suba",
+          "slug": "la-floresta",
+          "label": "La Floresta",
+          "position": 51
+        },
+        {
+          "id": "bogota-barrios-unidos",
+          "cityId": "bogota",
+          "zone": "barrios-unidos",
+          "slug": "barrios-unidos",
+          "label": "Barrios Unidos",
+          "position": 52
+        },
+        {
+          "id": "bogota-doce-de-octubre",
+          "cityId": "bogota",
+          "zone": "barrios-unidos",
+          "slug": "doce-de-octubre",
+          "label": "Doce de Octubre",
+          "position": 53
+        },
+        {
+          "id": "bogota-los-alcazares",
+          "cityId": "bogota",
+          "zone": "barrios-unidos",
+          "slug": "los-alcazares",
+          "label": "Los Alcázares",
+          "position": 54
+        },
+        {
+          "id": "bogota-polo-club",
+          "cityId": "bogota",
+          "zone": "barrios-unidos",
+          "slug": "polo-club",
+          "label": "Polo Club",
+          "position": 55
+        },
+        {
+          "id": "bogota-escuela-militar",
+          "cityId": "bogota",
+          "zone": "barrios-unidos",
+          "slug": "escuela-militar",
+          "label": "Escuela Militar",
+          "position": 56
+        },
+        {
+          "id": "bogota-teusaquillo",
+          "cityId": "bogota",
+          "zone": "teusaquillo",
+          "slug": "teusaquillo",
+          "label": "Teusaquillo",
+          "position": 57
+        },
+        {
+          "id": "bogota-palermo",
+          "cityId": "bogota",
+          "zone": "teusaquillo",
+          "slug": "palermo",
+          "label": "Palermo",
+          "position": 58
+        },
+        {
+          "id": "bogota-galerias",
+          "cityId": "bogota",
+          "zone": "teusaquillo",
+          "slug": "galerias",
+          "label": "Galerías",
+          "position": 59
+        },
+        {
+          "id": "bogota-la-soledad",
+          "cityId": "bogota",
+          "zone": "teusaquillo",
+          "slug": "la-soledad",
+          "label": "La Soledad",
+          "position": 60
+        },
+        {
+          "id": "bogota-nicolas-de-federman",
+          "cityId": "bogota",
+          "zone": "teusaquillo",
+          "slug": "nicolas-de-federman",
+          "label": "Nicolás de Federmán",
+          "position": 61
+        },
+        {
+          "id": "bogota-paloquemao",
+          "cityId": "bogota",
+          "zone": "los-martires",
+          "slug": "paloquemao",
+          "label": "Paloquemao",
+          "position": 62
+        },
+        {
+          "id": "bogota-la-favorita",
+          "cityId": "bogota",
+          "zone": "los-martires",
+          "slug": "la-favorita",
+          "label": "La Favorita",
+          "position": 63
+        },
+        {
+          "id": "bogota-san-victorino",
+          "cityId": "bogota",
+          "zone": "los-martires",
+          "slug": "san-victorino",
+          "label": "San Victorino",
+          "position": 64
+        },
+        {
+          "id": "bogota-voto-nacional",
+          "cityId": "bogota",
+          "zone": "los-martires",
+          "slug": "voto-nacional",
+          "label": "Voto Nacional",
+          "position": 65
+        },
+        {
+          "id": "bogota-ciudad-jardin",
+          "cityId": "bogota",
+          "zone": "antonio-narino",
+          "slug": "ciudad-jardin",
+          "label": "Ciudad Jardín",
+          "position": 66
+        },
+        {
+          "id": "bogota-restrepo",
+          "cityId": "bogota",
+          "zone": "antonio-narino",
+          "slug": "restrepo",
+          "label": "Restrepo",
+          "position": 67
+        },
+        {
+          "id": "bogota-santander",
+          "cityId": "bogota",
+          "zone": "antonio-narino",
+          "slug": "santander",
+          "label": "Santander",
+          "position": 68
+        },
+        {
+          "id": "bogota-policarpa-salavarrieta",
+          "cityId": "bogota",
+          "zone": "antonio-narino",
+          "slug": "policarpa-salavarrieta",
+          "label": "Policarpa Salavarrieta",
+          "position": 69
+        },
+        {
+          "id": "bogota-puente-aranda",
+          "cityId": "bogota",
+          "zone": "puente-aranda",
+          "slug": "puente-aranda",
+          "label": "Puente Aranda",
+          "position": 70
+        },
+        {
+          "id": "bogota-la-alqueria",
+          "cityId": "bogota",
+          "zone": "puente-aranda",
+          "slug": "la-alqueria",
+          "label": "La Alquería",
+          "position": 71
+        },
+        {
+          "id": "bogota-cundinamarca",
+          "cityId": "bogota",
+          "zone": "puente-aranda",
+          "slug": "cundinamarca",
+          "label": "Cundinamarca",
+          "position": 72
+        },
+        {
+          "id": "bogota-muzu",
+          "cityId": "bogota",
+          "zone": "puente-aranda",
+          "slug": "muzu",
+          "label": "Muzú",
+          "position": 73
+        },
+        {
+          "id": "bogota-san-rafael",
+          "cityId": "bogota",
+          "zone": "puente-aranda",
+          "slug": "san-rafael",
+          "label": "San Rafael",
+          "position": 74
+        },
+        {
+          "id": "bogota-la-candelaria",
+          "cityId": "bogota",
+          "zone": "la-candelaria",
+          "slug": "la-candelaria",
+          "label": "La Candelaria",
+          "position": 75
+        },
+        {
+          "id": "bogota-egipto",
+          "cityId": "bogota",
+          "zone": "la-candelaria",
+          "slug": "egipto",
+          "label": "Egipto",
+          "position": 76
+        },
+        {
+          "id": "bogota-belen",
+          "cityId": "bogota",
+          "zone": "la-candelaria",
+          "slug": "belen",
+          "label": "Belén",
+          "position": 77
+        },
+        {
+          "id": "bogota-quiroga",
+          "cityId": "bogota",
+          "zone": "rafael-uribe-uribe",
+          "slug": "quiroga",
+          "label": "Quiroga",
+          "position": 78
+        },
+        {
+          "id": "bogota-diana-turbay",
+          "cityId": "bogota",
+          "zone": "rafael-uribe-uribe",
+          "slug": "diana-turbay",
+          "label": "Diana Turbay",
+          "position": 79
+        },
+        {
+          "id": "bogota-marco-fidel-suarez",
+          "cityId": "bogota",
+          "zone": "rafael-uribe-uribe",
+          "slug": "marco-fidel-suarez",
+          "label": "Marco Fidel Suárez",
+          "position": 80
+        },
+        {
+          "id": "bogota-san-jose",
+          "cityId": "bogota",
+          "zone": "rafael-uribe-uribe",
+          "slug": "san-jose",
+          "label": "San José",
+          "position": 81
+        },
+        {
+          "id": "bogota-ciudad-bolivar",
+          "cityId": "bogota",
+          "zone": "ciudad-bolivar",
+          "slug": "ciudad-bolivar",
+          "label": "Ciudad Bolívar",
+          "position": 82
+        },
+        {
+          "id": "bogota-arborizadora-alta",
+          "cityId": "bogota",
+          "zone": "ciudad-bolivar",
+          "slug": "arborizadora-alta",
+          "label": "Arborizadora Alta",
+          "position": 83
+        },
+        {
+          "id": "bogota-candelaria-la-nueva",
+          "cityId": "bogota",
+          "zone": "ciudad-bolivar",
+          "slug": "candelaria-la-nueva",
+          "label": "Candelaria La Nueva",
+          "position": 84
+        },
+        {
+          "id": "bogota-el-lucero",
+          "cityId": "bogota",
+          "zone": "ciudad-bolivar",
+          "slug": "el-lucero",
+          "label": "El Lucero",
+          "position": 85
+        },
+        {
+          "id": "bogota-villa-gloria",
+          "cityId": "bogota",
+          "zone": "ciudad-bolivar",
+          "slug": "villa-gloria",
+          "label": "Villa Gloria",
+          "position": 86
+        }
+      ]
+    },
+    {
+      "id": "medellin",
+      "name": "Medellín",
+      "department": "Antioquia",
+      "position": 3,
+      "zones": [
+        {
+          "id": "medellin-popular",
+          "cityId": "medellin",
+          "slug": "popular",
+          "label": "Popular",
+          "position": 1
+        },
+        {
+          "id": "medellin-santa-cruz",
+          "cityId": "medellin",
+          "slug": "santa-cruz",
+          "label": "Santa Cruz",
+          "position": 2
+        },
+        {
+          "id": "medellin-manrique",
+          "cityId": "medellin",
+          "slug": "manrique",
+          "label": "Manrique",
+          "position": 3
+        },
+        {
+          "id": "medellin-aranjuez",
+          "cityId": "medellin",
+          "slug": "aranjuez",
+          "label": "Aranjuez",
+          "position": 4
+        },
+        {
+          "id": "medellin-castilla",
+          "cityId": "medellin",
+          "slug": "castilla",
+          "label": "Castilla",
+          "position": 5
+        },
+        {
+          "id": "medellin-doce-de-octubre",
+          "cityId": "medellin",
+          "slug": "doce-de-octubre",
+          "label": "Doce de Octubre",
+          "position": 6
+        },
+        {
+          "id": "medellin-robledo",
+          "cityId": "medellin",
+          "slug": "robledo",
+          "label": "Robledo",
+          "position": 7
+        },
+        {
+          "id": "medellin-villa-hermosa",
+          "cityId": "medellin",
+          "slug": "villa-hermosa",
+          "label": "Villa Hermosa",
+          "position": 8
+        },
+        {
+          "id": "medellin-buenos-aires",
+          "cityId": "medellin",
+          "slug": "buenos-aires",
+          "label": "Buenos Aires",
+          "position": 9
+        },
+        {
+          "id": "medellin-la-candelaria",
+          "cityId": "medellin",
+          "slug": "la-candelaria",
+          "label": "La Candelaria",
+          "position": 10
+        },
+        {
+          "id": "medellin-laureles-estadio",
+          "cityId": "medellin",
+          "slug": "laureles-estadio",
+          "label": "Laureles - Estadio",
+          "position": 11
+        },
+        {
+          "id": "medellin-la-america",
+          "cityId": "medellin",
+          "slug": "la-america",
+          "label": "La América",
+          "position": 12
+        },
+        {
+          "id": "medellin-san-javier",
+          "cityId": "medellin",
+          "slug": "san-javier",
+          "label": "San Javier",
+          "position": 13
+        },
+        {
+          "id": "medellin-el-poblado",
+          "cityId": "medellin",
+          "slug": "el-poblado",
+          "label": "El Poblado",
+          "position": 14
+        },
+        {
+          "id": "medellin-guayabal",
+          "cityId": "medellin",
+          "slug": "guayabal",
+          "label": "Guayabal",
+          "position": 15
+        },
+        {
+          "id": "medellin-belen",
+          "cityId": "medellin",
+          "slug": "belen",
+          "label": "Belén",
+          "position": 16
+        }
+      ],
+      "neighbourhoods": [
+        {
+          "id": "medellin-popular",
+          "cityId": "medellin",
+          "zone": "popular",
+          "slug": "popular",
+          "label": "Popular",
+          "position": 1
+        },
+        {
+          "id": "medellin-santo-domingo-savio",
+          "cityId": "medellin",
+          "zone": "popular",
+          "slug": "santo-domingo-savio",
+          "label": "Santo Domingo Savio",
+          "position": 2
+        },
+        {
+          "id": "medellin-granizal",
+          "cityId": "medellin",
+          "zone": "popular",
+          "slug": "granizal",
+          "label": "Granizal",
+          "position": 3
+        },
+        {
+          "id": "medellin-san-pablo",
+          "cityId": "medellin",
+          "zone": "popular",
+          "slug": "san-pablo",
+          "label": "San Pablo",
+          "position": 4
+        },
+        {
+          "id": "medellin-santa-cruz",
+          "cityId": "medellin",
+          "zone": "santa-cruz",
+          "slug": "santa-cruz",
+          "label": "Santa Cruz",
+          "position": 5
+        },
+        {
+          "id": "medellin-la-rosa",
+          "cityId": "medellin",
+          "zone": "santa-cruz",
+          "slug": "la-rosa",
+          "label": "La Rosa",
+          "position": 6
+        },
+        {
+          "id": "medellin-playon-de-los-comuneros",
+          "cityId": "medellin",
+          "zone": "santa-cruz",
+          "slug": "playon-de-los-comuneros",
+          "label": "Playón de Los Comuneros",
+          "position": 7
+        },
+        {
+          "id": "medellin-manrique-central",
+          "cityId": "medellin",
+          "zone": "manrique",
+          "slug": "manrique-central",
+          "label": "Manrique Central",
+          "position": 8
+        },
+        {
+          "id": "medellin-villa-del-socorro",
+          "cityId": "medellin",
+          "zone": "manrique",
+          "slug": "villa-del-socorro",
+          "label": "Villa del Socorro",
+          "position": 9
+        },
+        {
+          "id": "medellin-batallon-girardot",
+          "cityId": "medellin",
+          "zone": "manrique",
+          "slug": "batallon-girardot",
+          "label": "Batallón Girardot",
+          "position": 10
+        },
+        {
+          "id": "medellin-la-cruz",
+          "cityId": "medellin",
+          "zone": "manrique",
+          "slug": "la-cruz",
+          "label": "La Cruz",
+          "position": 11
+        },
+        {
+          "id": "medellin-aranjuez",
+          "cityId": "medellin",
+          "zone": "aranjuez",
+          "slug": "aranjuez",
+          "label": "Aranjuez",
+          "position": 12
+        },
+        {
+          "id": "medellin-cabecitas",
+          "cityId": "medellin",
+          "zone": "aranjuez",
+          "slug": "cabecitas",
+          "label": "Cabecitas",
+          "position": 13
+        },
+        {
+          "id": "medellin-moravia",
+          "cityId": "medellin",
+          "zone": "aranjuez",
+          "slug": "moravia",
+          "label": "Moravia",
+          "position": 14
+        },
+        {
+          "id": "medellin-brasilia",
+          "cityId": "medellin",
+          "zone": "aranjuez",
+          "slug": "brasilia",
+          "label": "Brasilia",
+          "position": 15
+        },
+        {
+          "id": "medellin-castilla",
+          "cityId": "medellin",
+          "zone": "castilla",
+          "slug": "castilla",
+          "label": "Castilla",
+          "position": 16
+        },
+        {
+          "id": "medellin-tricentenario",
+          "cityId": "medellin",
+          "zone": "castilla",
+          "slug": "tricentenario",
+          "label": "Tricentenario",
+          "position": 17
+        },
+        {
+          "id": "medellin-toscana",
+          "cityId": "medellin",
+          "zone": "castilla",
+          "slug": "toscana",
+          "label": "Toscana",
+          "position": 18
+        },
+        {
+          "id": "medellin-girardot",
+          "cityId": "medellin",
+          "zone": "castilla",
+          "slug": "girardot",
+          "label": "Girardot",
+          "position": 19
+        },
+        {
+          "id": "medellin-doce-de-octubre",
+          "cityId": "medellin",
+          "zone": "doce-de-octubre",
+          "slug": "doce-de-octubre",
+          "label": "Doce de Octubre",
+          "position": 20
+        },
+        {
+          "id": "medellin-pedregal",
+          "cityId": "medellin",
+          "zone": "doce-de-octubre",
+          "slug": "pedregal",
+          "label": "Pedregal",
+          "position": 21
+        },
+        {
+          "id": "medellin-picacho",
+          "cityId": "medellin",
+          "zone": "doce-de-octubre",
+          "slug": "picacho",
+          "label": "Picacho",
+          "position": 22
+        },
+        {
+          "id": "medellin-san-pedro",
+          "cityId": "medellin",
+          "zone": "doce-de-octubre",
+          "slug": "san-pedro",
+          "label": "San Pedro",
+          "position": 23
+        },
+        {
+          "id": "medellin-robledo",
+          "cityId": "medellin",
+          "zone": "robledo",
+          "slug": "robledo",
+          "label": "Robledo",
+          "position": 24
+        },
+        {
+          "id": "medellin-aures",
+          "cityId": "medellin",
+          "zone": "robledo",
+          "slug": "aures",
+          "label": "Aures",
+          "position": 25
+        },
+        {
+          "id": "medellin-fuente-clara",
+          "cityId": "medellin",
+          "zone": "robledo",
+          "slug": "fuente-clara",
+          "label": "Fuente Clara",
+          "position": 26
+        },
+        {
+          "id": "medellin-santa-margarita",
+          "cityId": "medellin",
+          "zone": "robledo",
+          "slug": "santa-margarita",
+          "label": "Santa Margarita",
+          "position": 27
+        },
+        {
+          "id": "medellin-villa-hermosa",
+          "cityId": "medellin",
+          "zone": "villa-hermosa",
+          "slug": "villa-hermosa",
+          "label": "Villa Hermosa",
+          "position": 28
+        },
+        {
+          "id": "medellin-enciso",
+          "cityId": "medellin",
+          "zone": "villa-hermosa",
+          "slug": "enciso",
+          "label": "Enciso",
+          "position": 29
+        },
+        {
+          "id": "medellin-el-pinal",
+          "cityId": "medellin",
+          "zone": "villa-hermosa",
+          "slug": "el-pinal",
+          "label": "El Pinal",
+          "position": 30
+        },
+        {
+          "id": "medellin-la-sierra",
+          "cityId": "medellin",
+          "zone": "villa-hermosa",
+          "slug": "la-sierra",
+          "label": "La Sierra",
+          "position": 31
+        },
+        {
+          "id": "medellin-buenos-aires",
+          "cityId": "medellin",
+          "zone": "buenos-aires",
+          "slug": "buenos-aires",
+          "label": "Buenos Aires",
+          "position": 32
+        },
+        {
+          "id": "medellin-asomadera",
+          "cityId": "medellin",
+          "zone": "buenos-aires",
+          "slug": "asomadera",
+          "label": "Asomadera",
+          "position": 33
+        },
+        {
+          "id": "medellin-los-balsos",
+          "cityId": "medellin",
+          "zone": "buenos-aires",
+          "slug": "los-balsos",
+          "label": "Los Balsos",
+          "position": 34
+        },
+        {
+          "id": "medellin-miraflores",
+          "cityId": "medellin",
+          "zone": "buenos-aires",
+          "slug": "miraflores",
+          "label": "Miraflores",
+          "position": 35
+        },
+        {
+          "id": "medellin-la-candelaria",
+          "cityId": "medellin",
+          "zone": "la-candelaria",
+          "slug": "la-candelaria",
+          "label": "La Candelaria",
+          "position": 36
+        },
+        {
+          "id": "medellin-boston",
+          "cityId": "medellin",
+          "zone": "la-candelaria",
+          "slug": "boston",
+          "label": "Boston",
+          "position": 37
+        },
+        {
+          "id": "medellin-corazon-de-jesus",
+          "cityId": "medellin",
+          "zone": "la-candelaria",
+          "slug": "corazon-de-jesus",
+          "label": "Corazón de Jesús",
+          "position": 38
+        },
+        {
+          "id": "medellin-prado",
+          "cityId": "medellin",
+          "zone": "la-candelaria",
+          "slug": "prado",
+          "label": "Prado",
+          "position": 39
+        },
+        {
+          "id": "medellin-laureles",
+          "cityId": "medellin",
+          "zone": "laureles-estadio",
+          "slug": "laureles",
+          "label": "Laureles",
+          "position": 40
+        },
+        {
+          "id": "medellin-estadio",
+          "cityId": "medellin",
+          "zone": "laureles-estadio",
+          "slug": "estadio",
+          "label": "Estadio",
+          "position": 41
+        },
+        {
+          "id": "medellin-suramericana",
+          "cityId": "medellin",
+          "zone": "laureles-estadio",
+          "slug": "suramericana",
+          "label": "Suramericana",
+          "position": 42
+        },
+        {
+          "id": "medellin-santa-german",
+          "cityId": "medellin",
+          "zone": "laureles-estadio",
+          "slug": "santa-german",
+          "label": "Santa Germán",
+          "position": 43
+        },
+        {
+          "id": "medellin-bolivariana",
+          "cityId": "medellin",
+          "zone": "laureles-estadio",
+          "slug": "bolivariana",
+          "label": "Bolivariana",
+          "position": 44
+        },
+        {
+          "id": "medellin-la-america",
+          "cityId": "medellin",
+          "zone": "la-america",
+          "slug": "la-america",
+          "label": "La América",
+          "position": 45
+        },
+        {
+          "id": "medellin-santa-lucia",
+          "cityId": "medellin",
+          "zone": "la-america",
+          "slug": "santa-lucia",
+          "label": "Santa Lucía",
+          "position": 46
+        },
+        {
+          "id": "medellin-calasanz",
+          "cityId": "medellin",
+          "zone": "la-america",
+          "slug": "calasanz",
+          "label": "Calasanz",
+          "position": 47
+        },
+        {
+          "id": "medellin-florida-nueva",
+          "cityId": "medellin",
+          "zone": "la-america",
+          "slug": "florida-nueva",
+          "label": "Florida Nueva",
+          "position": 48
+        },
+        {
+          "id": "medellin-san-javier",
+          "cityId": "medellin",
+          "zone": "san-javier",
+          "slug": "san-javier",
+          "label": "San Javier",
+          "position": 49
+        },
+        {
+          "id": "medellin-alfonso-lopez",
+          "cityId": "medellin",
+          "zone": "san-javier",
+          "slug": "alfonso-lopez",
+          "label": "Alfonso López",
+          "position": 50
+        },
+        {
+          "id": "medellin-las-independencias",
+          "cityId": "medellin",
+          "zone": "san-javier",
+          "slug": "las-independencias",
+          "label": "Las Independencias",
+          "position": 51
+        },
+        {
+          "id": "medellin-el-socorro",
+          "cityId": "medellin",
+          "zone": "san-javier",
+          "slug": "el-socorro",
+          "label": "El Socorro",
+          "position": 52
+        },
+        {
+          "id": "medellin-el-poblado",
+          "cityId": "medellin",
+          "zone": "el-poblado",
+          "slug": "el-poblado",
+          "label": "El Poblado",
+          "position": 53
+        },
+        {
+          "id": "medellin-manila",
+          "cityId": "medellin",
+          "zone": "el-poblado",
+          "slug": "manila",
+          "label": "Manila",
+          "position": 54
+        },
+        {
+          "id": "medellin-provenza",
+          "cityId": "medellin",
+          "zone": "el-poblado",
+          "slug": "provenza",
+          "label": "Provenza",
+          "position": 55
+        },
+        {
+          "id": "medellin-castropol",
+          "cityId": "medellin",
+          "zone": "el-poblado",
+          "slug": "castropol",
+          "label": "Castropol",
+          "position": 56
+        },
+        {
+          "id": "medellin-el-tesoro",
+          "cityId": "medellin",
+          "zone": "el-poblado",
+          "slug": "el-tesoro",
+          "label": "El Tesoro",
+          "position": 57
+        },
+        {
+          "id": "medellin-guayabal",
+          "cityId": "medellin",
+          "zone": "guayabal",
+          "slug": "guayabal",
+          "label": "Guayabal",
+          "position": 58
+        },
+        {
+          "id": "medellin-campo-amor",
+          "cityId": "medellin",
+          "zone": "guayabal",
+          "slug": "campo-amor",
+          "label": "Campo Amor",
+          "position": 59
+        },
+        {
+          "id": "medellin-olivares",
+          "cityId": "medellin",
+          "zone": "guayabal",
+          "slug": "olivares",
+          "label": "Olivares",
+          "position": 60
+        },
+        {
+          "id": "medellin-cristo-rey",
+          "cityId": "medellin",
+          "zone": "guayabal",
+          "slug": "cristo-rey",
+          "label": "Cristo Rey",
+          "position": 61
+        },
+        {
+          "id": "medellin-belen",
+          "cityId": "medellin",
+          "zone": "belen",
+          "slug": "belen",
+          "label": "Belén",
+          "position": 62
+        },
+        {
+          "id": "medellin-la-mota",
+          "cityId": "medellin",
+          "zone": "belen",
+          "slug": "la-mota",
+          "label": "La Mota",
+          "position": 63
+        },
+        {
+          "id": "medellin-rosales",
+          "cityId": "medellin",
+          "zone": "belen",
+          "slug": "rosales",
+          "label": "Rosales",
+          "position": 64
+        },
+        {
+          "id": "medellin-fatima",
+          "cityId": "medellin",
+          "zone": "belen",
+          "slug": "fatima",
+          "label": "Fátima",
+          "position": 65
+        },
+        {
+          "id": "medellin-la-palma",
+          "cityId": "medellin",
+          "zone": "belen",
+          "slug": "la-palma",
+          "label": "La Palma",
+          "position": 66
+        }
+      ]
+    }
+  ]
+}

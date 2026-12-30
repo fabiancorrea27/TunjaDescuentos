@@ -27,7 +27,7 @@ test.describe("without JavaScript", () => {
   }
 
   test("shows the form skeleton instead of an unusable form", async ({ page }) => {
-    await page.goto("/enviar", { waitUntil: "domcontentloaded" });
+    await page.goto("/tunja/enviar", { waitUntil: "domcontentloaded" });
 
     // The page itself still renders: heading and explanation are server output.
     await expect(
@@ -45,7 +45,7 @@ test.describe("without JavaScript", () => {
   test("shows the restaurant form skeleton instead of an unusable form", async ({
     page,
   }) => {
-    await page.goto("/agregar-restaurante", { waitUntil: "domcontentloaded" });
+    await page.goto("/tunja/agregar-restaurante", { waitUntil: "domcontentloaded" });
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Agrega tu restaurante" }),
@@ -63,7 +63,7 @@ test.describe("with JavaScript", () => {
   test.beforeEach(resetDatabase);
 
   test("replaces the skeleton with a working form", async ({ page }) => {
-    await page.goto("/enviar");
+    await page.goto("/tunja/enviar");
 
     await expect(page.getByLabel("Restaurante")).toBeVisible();
     await expect(page.getByTestId("form-skeleton")).toHaveCount(0);
@@ -75,7 +75,7 @@ test.describe("with JavaScript", () => {
   test("replaces the restaurant skeleton with a working form", async ({
     page,
   }) => {
-    await page.goto("/agregar-restaurante");
+    await page.goto("/tunja/agregar-restaurante");
 
     await expect(page.getByLabel("Nombre")).toBeVisible();
     await expect(page.getByTestId("form-skeleton")).toHaveCount(0);
