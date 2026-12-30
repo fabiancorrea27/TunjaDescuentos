@@ -8,6 +8,27 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [1.1.0] — 2026-12-30
+
+The first follow-up release after 1.0.0: Prisma Migrate prefers Neon's direct connection, public city links and the header city switcher show an accessible pending indicator, the offer detail back link gains the same chevron as restaurants, and the README is refreshed with current facts and screenshots.
+
+### Added
+
+- **City loading feedback (#123).** Selecting a city on the landing page or in the header city switcher shows the existing accessible spinner (`LinkPending` / `useLinkStatus`, announced as `Cargando ofertas de <ciudad>`) while navigation is pending, with an e2e test that delays `/tunja`.
+
+### Changed
+
+- **Direct Prisma Migrate URL (#121).** `prisma.config.ts` reads `DIRECT_URL` first for Prisma CLI/Migrate and falls back to `DATABASE_URL` when unset, so Vercel can point migrations at Neon's direct endpoint while the app keeps the pooled connection; `.env.example` and README document the optional variable.
+- **README refresh (#122).** README wording, quick start, configuration, stack and data-flow sections plus screenshots now match the multi-city MordisCO product and current commands.
+
+### Fixed
+
+- **Offer detail back affordance (#124).** The “Volver a las ofertas de hoy” link now shows the same left chevron as the restaurant detail back link.
+
+### Note
+
+- No Prisma schema or migration changes are included. Release CI runs the full matrix: build and drift, Postgres database suite, Playwright e2e and Lighthouse.
+
 ## [1.0.0] — 2026-12-30
 
 The first stable release: the single-city Tunja catalogue becomes the MordisCO multi-city platform, with a curated city/zone/neighbourhood catalogue, city-scoped routing and metadata, accessible admin feedback, pagination that lands on its list heading, and full-width mobile controls throughout the panel.
