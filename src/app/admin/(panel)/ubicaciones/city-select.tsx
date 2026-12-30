@@ -18,7 +18,7 @@ export function LocationCitySelect({
   const router = useRouter();
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex w-full flex-col gap-1.5 sm:w-auto">
       <label
         className="text-muted text-xs tracking-[0.12em] uppercase"
         htmlFor="ubicaciones-ciudad"
@@ -26,7 +26,7 @@ export function LocationCitySelect({
         Ciudad
       </label>
       <select
-        className="border-line bg-surface text-ink h-11 min-w-48 rounded-lg border px-3 text-sm"
+        className="border-line bg-surface text-ink h-11 w-full min-w-48 rounded-lg border px-3 text-sm sm:w-auto"
         id="ubicaciones-ciudad"
         onChange={(event) => {
           router.push(

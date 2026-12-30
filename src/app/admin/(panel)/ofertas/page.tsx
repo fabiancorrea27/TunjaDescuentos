@@ -168,7 +168,7 @@ export default async function PublishedOffers({
         className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5"
         method="get"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 sm:w-auto">
           <label
             className="text-muted text-xs tracking-[0.12em] uppercase"
             htmlFor="ofertas-buscar"
@@ -176,7 +176,7 @@ export default async function PublishedOffers({
             Buscar
           </label>
           <input
-            className="border-line bg-surface text-ink h-11 w-64 max-w-full rounded-lg border px-3 text-sm"
+            className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-sm sm:w-64"
             defaultValue={query}
             id="ofertas-buscar"
             name="buscar"
@@ -185,7 +185,7 @@ export default async function PublishedOffers({
           />
         </div>
         {cities.length > 1 ? (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
             <label
               className="text-muted text-xs tracking-[0.12em] uppercase"
               htmlFor="ofertas-ciudad"
@@ -193,7 +193,7 @@ export default async function PublishedOffers({
               Ciudad
             </label>
             <select
-              className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+              className="border-line bg-surface text-ink h-11 w-full min-w-44 rounded-lg border px-3 text-sm sm:w-auto"
               defaultValue={selectedCity ?? ""}
               id="ofertas-ciudad"
               name="ciudad"
@@ -208,7 +208,7 @@ export default async function PublishedOffers({
           </div>
         ) : null}
         {restaurants.length > 1 ? (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
             <label
               className="text-muted text-xs tracking-[0.12em] uppercase"
               htmlFor="restaurante"
@@ -216,7 +216,7 @@ export default async function PublishedOffers({
               Restaurante
             </label>
             <select
-              className="border-line bg-surface text-ink h-11 min-w-56 rounded-lg border px-3 text-sm"
+              className="border-line bg-surface text-ink h-11 w-full min-w-56 rounded-lg border px-3 text-sm sm:w-auto"
               defaultValue={selected ?? ""}
               id="restaurante"
               name="restaurante"

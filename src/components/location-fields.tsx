@@ -88,7 +88,7 @@ export function LocationFields({
           <select
             aria-describedby={errors.cityId ? cityErrorId : undefined}
             aria-invalid={errors.cityId ? true : undefined}
-            className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+            className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
             id={`${baseId}-cityId`}
             name="cityId"
             onChange={(event) => {
@@ -123,7 +123,7 @@ export function LocationFields({
         <select
           aria-describedby={errors.zone ? zoneErrorId : `${baseId}-zone-hint`}
           aria-invalid={errors.zone ? true : undefined}
-          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base disabled:opacity-60"
+          className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base disabled:opacity-60"
           disabled={city === undefined}
           id={`${baseId}-zone`}
           name="zone"
@@ -175,7 +175,7 @@ export function LocationFields({
               : `${baseId}-neighbourhood-hint`
           }
           aria-invalid={errors.neighbourhood ? true : undefined}
-          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base disabled:opacity-60"
+          className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base disabled:opacity-60"
           disabled={city === undefined}
           id={`${baseId}-neighbourhood`}
           name="neighbourhood"

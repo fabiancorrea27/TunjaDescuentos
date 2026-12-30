@@ -292,7 +292,7 @@ export default async function LocationsPage({
               >
                 <input name="ciudad" type="hidden" value={selectedCity.id} />
                 <input name="seccion" type="hidden" value="barrios" />
-                <div className="flex flex-col gap-1.5">
+                <div className="flex w-full flex-col gap-1.5 sm:w-auto">
                   <label
                     className="text-muted text-xs tracking-[0.12em] uppercase"
                     htmlFor="ubicaciones-zona"
@@ -300,7 +300,7 @@ export default async function LocationsPage({
                     Zona
                   </label>
                   <select
-                    className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                    className="border-line bg-surface text-ink h-11 w-full min-w-44 rounded-lg border px-3 text-sm sm:w-auto"
                     defaultValue={selectedZone ?? ""}
                     id="ubicaciones-zona"
                     name="zona"
@@ -313,7 +313,7 @@ export default async function LocationsPage({
                     ))}
                   </select>
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex w-full flex-col gap-1.5 sm:w-auto">
                   <label
                     className="text-muted text-xs tracking-[0.12em] uppercase"
                     htmlFor="ubicaciones-buscar"
@@ -321,7 +321,7 @@ export default async function LocationsPage({
                     Buscar barrio
                   </label>
                   <input
-                    className="border-line bg-surface text-ink h-11 w-56 rounded-lg border px-3 text-sm"
+                    className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-sm sm:w-56"
                     defaultValue={query}
                     id="ubicaciones-buscar"
                     name="buscar"

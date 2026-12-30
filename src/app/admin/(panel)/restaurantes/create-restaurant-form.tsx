@@ -57,7 +57,7 @@ function Field({
       <input
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue={defaultValue}
         id={id}
         name={name}
@@ -115,7 +115,7 @@ function SelectField({
       <select
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+        className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
         defaultValue=""
         id={id}
         name={name}
