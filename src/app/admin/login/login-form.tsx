@@ -39,7 +39,7 @@ export function LoginForm() {
           aria-describedby={invalid ? "sign-in-error" : undefined}
           aria-invalid={invalid || undefined}
           autoComplete="email"
-          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+          className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
           id="email"
           name="email"
           onChange={(event) => setEmail(event.target.value)}
@@ -57,7 +57,7 @@ export function LoginForm() {
           aria-describedby={invalid ? "sign-in-error" : undefined}
           aria-invalid={invalid || undefined}
           autoComplete="current-password"
-          className="border-line bg-surface text-ink h-11 rounded-lg border px-3 text-base"
+          className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-base"
           id="password"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
