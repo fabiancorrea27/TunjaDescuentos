@@ -58,6 +58,25 @@ test("the landing lists the cities and each city has its own page", async ({
   ).toBeVisible();
 });
 
+test("shows a loading indicator while a city is loading", async ({ page }) => {
+  await page.route(/\/tunja(?:\?.*)?$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    await route.continue();
+  });
+
+  await page.goto("/");
+  await page.waitForFunction(() => "__next_f" in window);
+
+  await page.getByRole("link", { name: "Tunja", exact: true }).click({
+    noWaitAfter: true,
+  });
+
+  await expect(
+    page.getByLabel("Cargando ofertas de Tunja"),
+  ).toBeVisible();
+  await expect(page).toHaveURL("/tunja");
+});
+
 test("scopes the forms and detail pages to their city", async ({ page, request }) => {
   await page.goto("/bogota/enviar");
   await ready(page);
