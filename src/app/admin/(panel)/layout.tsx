@@ -65,14 +65,22 @@ export default async function AdminLayout({
               </span>
             </div>
 
-            <form action={signOut}>
-              <PendingButton
-                className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-3 text-sm"
-                pendingLabel="Saliendo…"
+            <div className="flex items-center gap-3">
+              <Link
+                className="text-muted hover:text-ink inline-flex min-h-11 items-center text-xs underline underline-offset-4"
+                href="/"
               >
-                Salir
-              </PendingButton>
-            </form>
+                Ver ofertas
+              </Link>
+              <form action={signOut}>
+                <PendingButton
+                  className="border-line text-ink hover:bg-canvas inline-flex min-h-11 items-center rounded-lg border px-3 text-sm"
+                  pendingLabel="Saliendo…"
+                >
+                  Salir
+                </PendingButton>
+              </form>
+            </div>
           </div>
         </header>
 
