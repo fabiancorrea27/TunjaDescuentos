@@ -6,16 +6,37 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 ## [Unreleased]
 
+Nothing pending.
+
+## [1.0.0] — 2026-12-30
+
+The first stable release: the single-city Tunja catalogue becomes the MordisCO multi-city platform, with a curated city/zone/neighbourhood catalogue, city-scoped routing and metadata, accessible admin feedback, pagination that lands on its list heading, and full-width mobile controls throughout the panel.
+
 ### Added
 
 - **Multi-city platform under MordisCO.** Public routes move to `/tunja`, `/bogota` and `/medellin`; `/` becomes the city selector; legacy flat URLs redirect with `301` to `/tunja/...`. `OfferReader` now requires a city scope, and city/zone/neighbourhood labels drive cards, filters, JSON-LD and OpenGraph metadata.
 - **Curated location catalogue and admin CRUD.** New `City`, `Zone` and `Neighbourhood` tables are seeded by migration with Tunja (5 zones, 145 neighbourhoods), Bogotá and Medellín starter catalogues. `/admin/ubicaciones` creates, edits, archives and unarchives locations with typed validation, in-use guards, audit entries and no hard deletes.
 - **City-aware audit history.** `AuditLog.cityId` is persisted on every new audit row and backfilled for existing rows; `/admin/historial` filters by city and displays location changes.
+- **Admin toast notifications.** A shared `ToastProvider` renders an accessible top-layer popover with `aria-live` announcements, explicit close button, focus-aware auto-dismiss and reduced-motion support. Confirms restaurant creation/edit/approval, offer edit/withdraw/restore/approve/reject, restaurant archive/unarchive/reject/restore and location create/edit/archive/unarchive; editing a restaurant also refreshes the RSC row and remounts its fields.
+- **Pagination links land on their list heading.** `Pagination` now appends each list's `scrollTargetId` anchor to page links across the public offers, upcoming offers and restaurant pages, and every admin list; section headings use `scroll-mt-4`.
+- **Public site link in the admin header.** `Ver ofertas` sits beside `Salir`, grouped for narrow widths, and opens the public city selector at `/`.
 
 ### Changed
 
 - **Brand and metadata.** Global metadata, legal pages, OpenGraph cards and `WebSite` JSON-LD use MordisCO; city pages emit city-scoped canonicals, URLs and `addressLocality`/`addressRegion`.
 - **Forms and admin.** Public submissions and the admin restaurant forms are city-scoped with an optional neighbourhood and explicit zone; admin queue, published offers and directory lists display/filter by city.
+- **Full-width mobile controls in the panel.** Filter fields in the moderation queue, published offers, audit history, locations and restaurants stretch to the form width on mobile; the location city selector, shared location selects, create-restaurant fields and login inputs do the same. Desktop widths remain via `sm:w-auto` and explicit `sm:w-*` variants.
+- **Dependency refresh.** `better-auth` and `@better-auth/prisma-adapter` 1.7.31 → 1.7.32, and `@sentry/nextjs` 11.28.0 → 11.29.0 (Dependabot #112); `next` stays on 16.5.3 and the `effect`/`mysql2` overrides remain.
+
+### Fixed
+
+- **Duplicate rule under the Ubicaciones tabs.** The tab bar's bottom border is now the only rule; Ciudades and the Zonas/Barrios view drop their extra top border and start `24px` below the tabs.
+
+### Note
+
+- The multi-city migration adds the location tables and city-scoped columns (`Restaurant.cityId`, `AuditLog.cityId`). `npm run build` applies it via `prisma migrate deploy`, so the build requires `DATABASE_URL`; keep migration rehearsal and `db:drift` in the release gate.
+- Public URLs move under `/{city}` with `301` redirects preserving old links; external bookmarks and indexed legacy URLs should be checked after deploy.
+- Release CI runs the full matrix: build and drift, Postgres suite, Playwright e2e and Lighthouse.
 
 ## [0.11.1] — 2026-12-23
 
