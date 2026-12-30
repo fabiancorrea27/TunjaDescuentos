@@ -95,6 +95,18 @@ export default async function OfferPage({ params }: OfferPageProps) {
         className="text-muted hover:text-ink inline-flex min-h-11 items-center text-sm"
         href={cityPath(city.id)}
       >
+        <svg
+          aria-hidden="true"
+          className="size-4 shrink-0 translate-y-0.5"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          viewBox="0 0 24 24"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
         Volver a las ofertas de hoy
       </Link>
 
