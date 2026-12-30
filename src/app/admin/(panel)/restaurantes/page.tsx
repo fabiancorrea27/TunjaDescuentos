@@ -282,7 +282,7 @@ export default async function RestaurantsPage({
             className="border-line mt-8 flex flex-wrap items-end gap-3 border-t pt-5"
             method="get"
           >
-            <div className="flex flex-col gap-1.5">
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
               <label
                 className="text-muted text-xs tracking-[0.12em] uppercase"
                 htmlFor="restaurantes-buscar"
@@ -290,7 +290,7 @@ export default async function RestaurantsPage({
                 Buscar
               </label>
               <input
-                className="border-line bg-surface text-ink h-11 w-64 max-w-full rounded-lg border px-3 text-sm"
+                className="border-line bg-surface text-ink h-11 w-full rounded-lg border px-3 text-sm sm:w-64"
                 defaultValue={query}
                 id="restaurantes-buscar"
                 name="buscar"
@@ -298,7 +298,7 @@ export default async function RestaurantsPage({
                 type="search"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
               <label
                 className="text-muted text-xs tracking-[0.12em] uppercase"
                 htmlFor="restaurantes-ciudad"
@@ -306,7 +306,7 @@ export default async function RestaurantsPage({
                 Ciudad
               </label>
               <select
-                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                className="border-line bg-surface text-ink h-11 w-full min-w-44 rounded-lg border px-3 text-sm sm:w-auto"
                 defaultValue={selectedCity ?? ""}
                 id="restaurantes-ciudad"
                 name="ciudad"
@@ -320,7 +320,7 @@ export default async function RestaurantsPage({
                 ))}
               </select>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
               <label
                 className="text-muted text-xs tracking-[0.12em] uppercase"
                 htmlFor="restaurantes-categoria"
@@ -328,7 +328,7 @@ export default async function RestaurantsPage({
                 Categoría
               </label>
               <select
-                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                className="border-line bg-surface text-ink h-11 w-full min-w-44 rounded-lg border px-3 text-sm sm:w-auto"
                 defaultValue={selectedCategory ?? ""}
                 id="restaurantes-categoria"
                 name="categoria"
@@ -341,7 +341,7 @@ export default async function RestaurantsPage({
                 ))}
               </select>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
               <label
                 className="text-muted text-xs tracking-[0.12em] uppercase"
                 htmlFor="restaurantes-estado"
@@ -349,7 +349,7 @@ export default async function RestaurantsPage({
                 Estado
               </label>
               <select
-                className="border-line bg-surface text-ink h-11 min-w-44 rounded-lg border px-3 text-sm"
+                className="border-line bg-surface text-ink h-11 w-full min-w-44 rounded-lg border px-3 text-sm sm:w-auto"
                 defaultValue={selectedEstado}
                 id="restaurantes-estado"
                 name="estado"

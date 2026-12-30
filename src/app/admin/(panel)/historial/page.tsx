@@ -244,7 +244,7 @@ export default async function AuditPage({
         className="border-line mt-6 flex flex-wrap items-end gap-3 border-t pt-5"
         method="get"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 sm:w-auto">
           <label
             className="text-muted text-xs tracking-[0.12em] uppercase"
             htmlFor="historial-ciudad"
@@ -252,7 +252,7 @@ export default async function AuditPage({
             Ciudad
           </label>
           <select
-            className="border-line bg-surface text-ink h-11 min-w-48 rounded-lg border px-3 text-sm"
+            className="border-line bg-surface text-ink h-11 w-full min-w-48 rounded-lg border px-3 text-sm sm:w-auto"
             defaultValue={selectedCity ?? ""}
             id="historial-ciudad"
             name="ciudad"
