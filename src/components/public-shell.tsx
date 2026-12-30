@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { JsonLd } from "@/components/json-ld";
+import { LinkPending } from "@/components/link-pending";
 import { NavLinks } from "@/components/nav-links";
 import type { CityRef } from "@/lib/locations/catalog";
 import { cityPath, siteName } from "@/lib/site";
@@ -57,6 +58,7 @@ export function PublicShell({
                         key={item.id}
                       >
                         {item.name}
+                        <LinkPending label={`Cargando ofertas de ${item.name}`} />
                       </Link>
                     ))}
                   </nav>
