@@ -178,7 +178,7 @@ export default async function LocationsPage({
       </nav>
 
       {section === "ciudades" ? (
-        <section className="border-line mt-8 border-t pt-6">
+        <section className="mt-6">
           <h2 className="text-lg font-semibold tracking-tight">Ciudades</h2>
           <details className="group mt-4 max-w-3xl">
             <DisclosureTitle closed="Agregar ciudad" open="Cerrar formulario" />
@@ -224,7 +224,7 @@ export default async function LocationsPage({
       ) : selectedCity === undefined ? (
         <p className="text-muted mt-8 text-sm">Todavía no hay ciudades.</p>
       ) : (
-        <section className="border-line mt-8 border-t pt-6">
+        <section className="mt-6">
           <LocationCitySelect
             cities={cities}
             section={section === "zonas" ? "zonas" : "barrios"}
