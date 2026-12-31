@@ -165,9 +165,13 @@ describe("getCatalogRestaurants", () => {
 });
 
 describe("getScraperAccounts", () => {
-  it("returns only the accounts a visitor can see, sorted", async () => {
+  it("returns only the accounts a visitor can see, grouped by city", async () => {
     await createRestaurant(draft, actor);
     await createRestaurant({ ...draft, id: "otra", account: "otra" }, actor);
+    await createRestaurant(
+      { ...draft, id: "bogotana", account: "bogotana", cityId: "bogota" },
+      actor,
+    );
     await createRestaurant({ ...draft, id: "sin-cuenta", account: "" }, actor);
     await createRestaurant(
       { ...draft, id: "archivado", account: "archivado" },
@@ -185,7 +189,10 @@ describe("getScraperAccounts", () => {
       },
     });
 
-    expect(await getScraperAccounts()).toEqual(["otra", "saborlocal"]);
+    expect(await getScraperAccounts()).toEqual([
+      { city: "bogota", accounts: ["bogotana"] },
+      { city: "tunja", accounts: ["otra", "saborlocal"] },
+    ]);
   });
 });
 

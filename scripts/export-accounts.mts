@@ -8,7 +8,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import {
   formatAccountsFile,
-  normalizeAccounts,
+  groupAccountsByCity,
 } from "../src/lib/restaurants/accounts";
 
 if (existsSync(".env")) {
@@ -36,12 +36,13 @@ async function main(): Promise<void> {
       moderation: "approved",
       archivedAt: null,
     },
-    select: { account: true },
+    select: { account: true, cityId: true },
   });
 
-  const accounts = normalizeAccounts(rows.map((row) => row.account));
+  const groups = groupAccountsByCity(rows);
+  const total = groups.reduce((sum, group) => sum + group.accounts.length, 0);
 
-  if (accounts.length === 0) {
+  if (total === 0) {
     throw new Error(
       "No approved restaurants have an account; the file was left untouched.",
     );
@@ -52,8 +53,8 @@ async function main(): Promise<void> {
       ? fileURLToPath(new URL("../accounts.local.txt", import.meta.url))
       : resolve(process.cwd(), process.argv[2]);
 
-  await writeFile(target, formatAccountsFile(accounts), "utf8");
-  console.log(`${accounts.length} accounts written to ${target}`);
+  await writeFile(target, formatAccountsFile(groups), "utf8");
+  console.log(`${total} accounts written to ${target}`);
 }
 
 try {
