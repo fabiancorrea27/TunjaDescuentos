@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACCOUNTS_FILE_HEADER,
   formatAccountsFile,
+  groupAccountsByCity,
   normalizeAccounts,
 } from "@/lib/restaurants/accounts";
 
@@ -30,10 +31,40 @@ describe("normalizeAccounts", () => {
   });
 });
 
+describe("groupAccountsByCity", () => {
+  it("groups accounts by city and sorts cities and handles", () => {
+    expect(
+      groupAccountsByCity([
+        { account: "@beta", cityId: "tunja" },
+        { account: "alfa", cityId: "bogota" },
+        { account: "gamma", cityId: "tunja" },
+      ]),
+    ).toEqual([
+      { city: "bogota", accounts: ["alfa"] },
+      { city: "tunja", accounts: ["beta", "gamma"] },
+    ]);
+  });
+
+  it("drops empty accounts and cities left without accounts", () => {
+    expect(
+      groupAccountsByCity([
+        { account: null, cityId: "tunja" },
+        { account: "  ", cityId: "bogota" },
+        { account: "alfa", cityId: "medellin" },
+      ]),
+    ).toEqual([{ city: "medellin", accounts: ["alfa"] }]);
+  });
+});
+
 describe("formatAccountsFile", () => {
-  it("writes the header, one handle per line and a trailing newline", () => {
-    expect(formatAccountsFile(["alfa", "beta"])).toBe(
-      `${ACCOUNTS_FILE_HEADER}\nalfa\nbeta\n`,
+  it("writes the header and one [city] section per group", () => {
+    expect(
+      formatAccountsFile([
+        { city: "bogota", accounts: ["alfa", "beta"] },
+        { city: "tunja", accounts: ["gamma"] },
+      ]),
+    ).toBe(
+      `${ACCOUNTS_FILE_HEADER}\n[bogota]\nalfa\nbeta\n\n[tunja]\ngamma\n`,
     );
   });
 });
