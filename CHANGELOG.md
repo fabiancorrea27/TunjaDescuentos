@@ -8,6 +8,18 @@ Entries are grouped from the commit history by Conventional Commit type, one sec
 
 Nothing pending.
 
+## [1.1.1] — 2026-12-31
+
+A patch release that fixes the exported account list for the scraper: the "Descargar cuentas" download and `npm run accounts:export` now group handles by city, so Bogotá and Medellín accounts are no longer captured as Tunja.
+
+### Fixed
+
+- **City-grouped accounts export (#127).** Both exporters emit `[city]` sections using the scraper's account-list format, with the shared grouping in `src/lib/restaurants/accounts.ts`; `getScraperAccounts` returns groups and the CLI export reuses the same helper.
+
+### Note
+
+- No Prisma schema or migration changes are included. Release CI runs the full matrix: build and drift, Postgres database suite, Playwright e2e and Lighthouse.
+
 ## [1.1.0] — 2026-12-30
 
 The first follow-up release after 1.0.0: Prisma Migrate prefers Neon's direct connection, public city links and the header city switcher show an accessible pending indicator, the offer detail back link gains the same chevron as restaurants, and the README is refreshed with current facts and screenshots.
